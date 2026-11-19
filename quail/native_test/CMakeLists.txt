@@ -73,12 +73,18 @@ else()
     "SHELL:-include ${ZX}/quail/compat.h")
 endif()
 
+file(GLOB QUAIL_C_API_SOURCES CONFIGURE_DEPENDS ${QUAIL_ROOT}/src/c_api/*.cpp)
+add_library(quail_c_api STATIC ${QUAIL_C_API_SOURCES})
+target_include_directories(quail_c_api PUBLIC ${QUAIL_ROOT}/src/c_api)
+target_compile_definitions(quail_c_api PRIVATE QUAIL_WITH_READER=1)
+target_link_libraries(quail_c_api PUBLIC quail_core zxing_reader)
+
 file(GLOB QUAIL_TESTS CONFIGURE_DEPENDS tests/*.cpp support/*.cpp)
 add_executable(quail_tests ${QUAIL_TESTS})
 target_include_directories(quail_tests PRIVATE support)
 target_compile_definitions(quail_tests PRIVATE
   QUAIL_GOLDEN_DIR="${QUAIL_ROOT}/test/goldens")
-target_link_libraries(quail_tests PRIVATE quail_core nayuki_oracle
+target_link_libraries(quail_tests PRIVATE quail_c_api quail_core nayuki_oracle
   zxing_reader GTest::gtest_main)
 
 enable_testing()
@@ -99,6 +105,6 @@ if(QUAIL_FUZZ)
     add_executable(${name} ${source})
     target_compile_options(${name} PRIVATE -fsanitize=fuzzer)
     target_link_options(${name} PRIVATE -fsanitize=fuzzer)
-    target_link_libraries(${name} PRIVATE quail_core)
+    target_link_libraries(${name} PRIVATE quail_c_api quail_core)
   endforeach()
 endif()

@@ -5,13 +5,13 @@ import 'package:quail/src/reference/ecc_level.dart';
 import 'package:quail/src/reference/eci_policy.dart';
 import 'package:quail/src/reference/encode_exception.dart';
 import 'package:quail/src/reference/encode_options.dart';
-import 'package:quail/src/reference/qr_symbol.dart';
+import 'package:quail/src/reference/qr_code.dart';
 import 'package:quail/src/reference/reference_encoder.dart';
 import 'package:test/test.dart';
 
 import '../../helpers/random_payload.dart';
 
-Object _run(QrSymbol Function() encode) {
+Object _run(QrCode Function() encode) {
   try {
     return encode();
   } on EncodeException catch (e) {
@@ -30,9 +30,9 @@ void _expectSame(Object reference, Object native, String context) {
     );
     return;
   }
-  final r = reference as QrSymbol;
-  expect(native, isA<QrSymbol>(), reason: context);
-  final n = native as QrSymbol;
+  final r = reference as QrCode;
+  expect(native, isA<QrCode>(), reason: context);
+  final n = native as QrCode;
   expect(
     (n.version, n.ecc, n.mask),
     (r.version, r.ecc, r.mask),

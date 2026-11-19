@@ -21,9 +21,9 @@ enum class ModuleShape : uint8_t {
 
 /// Style of a module layer. `scale` is the shape size in units (1 to
 /// kUnit) for per-module shapes. Full-size squares are traced as merged
-/// outlines, so adjacent modules render without seams. `radius` is the corner radius in units: for
-/// kRounded up to scale / 2, for kConnected and kLiquid up to kUnit / 2
-/// (kLiquid also fills inner corners with it).
+/// outlines, so adjacent modules render without seams. `radius` is the corner
+/// radius in units: for kRounded up to scale / 2, for kConnected and kLiquid up
+/// to kUnit / 2 (kLiquid also fills inner corners with it).
 struct ModuleStyle {
   ModuleShape shape = ModuleShape::kSquare;
   int32_t scale = kUnit;

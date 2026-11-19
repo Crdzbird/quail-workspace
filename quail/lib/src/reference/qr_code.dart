@@ -2,15 +2,16 @@ import 'dart:typed_data';
 
 import 'package:quail/src/reference/ecc_level.dart';
 
-/// An encoded QR code: one byte per module, 1 for dark, row-major.
-final class QrSymbol {
+/// An encoded QR code: one byte per module, 1 for dark, row-major. A plain
+/// value with no native resources; safe to send between isolates.
+final class QrCode {
   /// Creates a symbol.
   const factory({
     required int version,
     required EccLevel ecc,
     required int mask,
     required Uint8List modules,
-  }) = QrSymbol._;
+  }) = QrCode._;
 
   const new _({
     required this.version,
@@ -33,4 +34,7 @@ final class QrSymbol {
 
   /// Side length in modules.
   int get size => version * 4 + 17;
+
+  /// Whether the module at column [x], row [y] is dark.
+  bool isDark(int x, int y) => modules[y * size + x] != 0;
 }

@@ -1,0 +1,55 @@
+import 'package:quail/src/api/layer_role.dart';
+import 'package:quail/src/api/qr_color.dart';
+
+/// Colours and metadata for SVG and PDF export (R7, R12).
+final class QrExportOptions {
+  /// Creates options. Layers missing from [fills] use [foreground].
+  const factory({
+    QrColor foreground,
+    Map<LayerRole, QrColor> fills,
+    QrColor background,
+    double backgroundRadius,
+    int widthPx,
+    int modulePoints,
+    String title,
+    String description,
+  }) = QrExportOptions._;
+
+  const new _({
+    this.foreground = QrColor.black,
+    this.fills = const {},
+    this.background = QrColor.white,
+    this.backgroundRadius = 0,
+    this.widthPx = 0,
+    this.modulePoints = 8,
+    this.title = '',
+    this.description = '',
+  });
+
+  /// Default fill of every layer.
+  final QrColor foreground;
+
+  /// Fill per layer role, overriding [foreground].
+  final Map<LayerRole, QrColor> fills;
+
+  /// Background; transparent means none.
+  final QrColor background;
+
+  /// Background corner radius in modules.
+  final double backgroundRadius;
+
+  /// SVG width attribute in pixels; 0 omits it.
+  final int widthPx;
+
+  /// PDF module size in points, 1 to 72.
+  final int modulePoints;
+
+  /// Accessible name (SVG title and aria-label, PDF title).
+  final String title;
+
+  /// Longer description (SVG desc).
+  final String description;
+
+  /// The fill of [role].
+  QrColor fillOf(LayerRole role) => fills[role] ?? foreground;
+}

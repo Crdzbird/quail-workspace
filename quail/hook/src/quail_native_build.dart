@@ -21,13 +21,26 @@ final class QuailNativeBuild {
 
   static const _zxing = 'third_party/zxing-cpp/';
 
-  List<String> _encoderSources() {
-    final dir = Directory.fromUri(input.packageRoot.resolve('src/encoder/'));
+  static const _coreDirectories = [
+    'c_api',
+    'encoder',
+    'roles',
+    'geometry',
+    'raster',
+    'export',
+  ];
+
+  List<String> _coreSources() => [
+    for (final folder in _coreDirectories) ..._sourcesIn(folder),
+  ];
+
+  List<String> _sourcesIn(String folder) {
+    final dir = Directory.fromUri(input.packageRoot.resolve('src/$folder/'));
     final names = [
       for (final entity in dir.listSync())
         if (entity.path.endsWith('.cpp')) entity.uri.pathSegments.last,
     ]..sort();
-    return [for (final name in names) 'src/encoder/$name'];
+    return [for (final name in names) 'src/$folder/$name'];
   }
 
   /// Compiles the library and adds it to [output] as a code asset.
@@ -49,9 +62,7 @@ final class QuailNativeBuild {
       name: 'quail',
       assetName: 'src/native/quail_native.dart',
       sources: [
-        'src/c_api/quail_abi.cpp',
-        'src/c_api/quail_encode.cpp',
-        ..._encoderSources(),
+        ..._coreSources(),
         ...zxingSources.where((s) => !s.endsWith('.c')),
       ],
       forcedIncludes: [if (options.reader) '${_zxing}quail/compat.h'],

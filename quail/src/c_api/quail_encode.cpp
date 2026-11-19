@@ -5,6 +5,7 @@
 
 #include "encoder/encoder.h"
 #include "quail.h"
+#include "quail_buffer.h"
 
 namespace {
 
@@ -61,7 +62,7 @@ extern "C" int32_t qr_encode(const uint8_t* data, int32_t length,
       !ToOptions(*options, converted)) {
     return QR_ERR_INVALID_ARGUMENT;
   }
-  try {
+  return quail::c_api::Guard([&]() -> int32_t {
     const std::span<const uint8_t> payload(data,
                                            static_cast<std::size_t>(length));
     const auto result = options->binary == 1
@@ -82,7 +83,5 @@ extern "C" int32_t qr_encode(const uint8_t* data, int32_t length,
     }
     std::ranges::copy(code.modules, modules);
     return QR_OK;
-  } catch (...) {
-    return QR_ERR_INTERNAL;
-  }
+  });
 }

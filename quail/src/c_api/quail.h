@@ -16,7 +16,7 @@ extern "C" {
 
 /// Major and minor version of the C ABI. qr_abi_version() packs them as
 /// (major << 16) | minor. The Dart side refuses a different major version.
-enum qr_abi_version_parts { QR_ABI_MAJOR = 0, QR_ABI_MINOR = 2 };
+enum qr_abi_version_parts { QR_ABI_MAJOR = 0, QR_ABI_MINOR = 3 };
 
 /// Status codes returned by every fallible function.
 enum qr_status_code {
@@ -29,7 +29,141 @@ enum qr_status_code {
   QR_ERR_CAPACITY_EXCEEDED = 6,
   QR_ERR_INVALID_UTF8 = 7,
   QR_ERR_EMPTY_PAYLOAD = 8,
+  QR_ERR_OUT_OF_MEMORY = 9,
 };
+
+/// Returns a static, NUL-terminated English description of a status code.
+/// Never returns NULL; unknown codes get "unknown status".
+QR_API const char* qr_status_message(int32_t status);
+
+/// An immutable byte buffer owned by the library (path IR, SVG, PDF, raster
+/// or roles). Free it with qr_buffer_free. Thread-safe to read.
+typedef struct qr_buffer qr_buffer;
+
+/// Start of the buffer's bytes, valid until qr_buffer_free. NULL for NULL.
+QR_API const uint8_t* qr_buffer_data(const qr_buffer* buffer);
+
+/// Size of the buffer in bytes; 0 for NULL.
+QR_API int64_t qr_buffer_size(const qr_buffer* buffer);
+
+/// Frees a buffer. NULL is ignored. Freeing twice is undefined.
+QR_API void qr_buffer_free(qr_buffer* buffer);
+
+/// Style of data, timing and decoration modules (ADR 0006 units: 1024 per
+/// module).
+typedef struct qr_module_style {
+  /// 0 square, 1 rounded, 2 circle, 3 diamond, 4 connected, 5 liquid.
+  int32_t shape;
+  /// Shape size in units, 1 to 1024.
+  int32_t scale;
+  /// Corner radius in units, 0 to 512.
+  int32_t radius;
+} qr_module_style;
+
+/// Style of a finder or alignment frame or ball.
+typedef struct qr_eye_style {
+  /// 0 square, 1 rounded, 2 circle, 3 diamond (balls only), 4 as data.
+  int32_t shape;
+  /// Corner radii in units for shape 1: top left, top right, bottom right,
+  /// bottom left, each 0 to 3584, given for the top-left finder.
+  int32_t radii[4];
+  /// 1 to mirror the radii for the other finders.
+  int32_t mirror;
+} qr_eye_style;
+
+/// Geometry options. Set struct_size to sizeof(qr_geometry_options).
+typedef struct qr_geometry_options {
+  /// Size of this struct in bytes, for versioning.
+  uint32_t struct_size;
+  /// Quiet zone in modules, 0 to 64.
+  int32_t quiet_zone;
+  /// Data module style (also used for decoration).
+  qr_module_style data;
+  /// 1 to draw timing modules with the data style in the data layer.
+  int32_t timing_as_data;
+  /// Timing module style when timing_as_data is 0.
+  qr_module_style timing;
+  /// Finder frame style.
+  qr_eye_style finder_frame;
+  /// Finder ball style.
+  qr_eye_style finder_ball;
+  /// Alignment frame style.
+  qr_eye_style alignment_frame;
+  /// Alignment ball style.
+  qr_eye_style alignment_ball;
+  /// 0 square, 1 circle with decoration.
+  int32_t silhouette;
+  /// Seed mixed into the decoration pattern.
+  uint32_t decoration_seed;
+} qr_geometry_options;
+
+/// Builds the path IR (ADR 0006) of a symbol given as `version` (1 to 40)
+/// and `modules`, one byte per module (non-zero dark), row-major, exactly
+/// size * size bytes. On QR_OK stores a new buffer in *out_ir.
+QR_API int32_t qr_geometry_build(int32_t version, const uint8_t* modules,
+                                 int32_t modules_length,
+                                 const qr_geometry_options* options,
+                                 qr_buffer** out_ir);
+
+/// An 8-bit sRGB colour with alpha.
+typedef struct qr_rgba {
+  /// Red.
+  uint8_t r;
+  /// Green.
+  uint8_t g;
+  /// Blue.
+  uint8_t b;
+  /// Alpha; 0 is transparent.
+  uint8_t a;
+} qr_rgba;
+
+/// Export options. Set struct_size to sizeof(qr_export_options).
+typedef struct qr_export_options {
+  /// Size of this struct in bytes, for versioning.
+  uint32_t struct_size;
+  /// Fill per path IR layer role (0 to 6); index 7 is reserved.
+  qr_rgba fills[8];
+  /// Background; alpha 0 means none.
+  qr_rgba background;
+  /// Background corner radius in units.
+  int32_t background_radius;
+  /// SVG width attribute in pixels; 0 omits it.
+  int32_t width_px;
+  /// PDF module size in points, 1 to 72.
+  int32_t module_points;
+  /// UTF-8 title (may be NULL when title_length is 0).
+  const char* title;
+  /// Title length in bytes, 0 to 4096.
+  int32_t title_length;
+  /// UTF-8 description (may be NULL when description_length is 0).
+  const char* description;
+  /// Description length in bytes, 0 to 4096.
+  int32_t description_length;
+} qr_export_options;
+
+/// Writes the path IR in `ir` as an SVG document into *out_svg.
+QR_API int32_t qr_export_svg(const uint8_t* ir, int64_t ir_length,
+                             const qr_export_options* options,
+                             qr_buffer** out_svg);
+
+/// Writes the path IR in `ir` as a one-page PDF into *out_pdf.
+QR_API int32_t qr_export_pdf(const uint8_t* ir, int64_t ir_length,
+                             const qr_export_options* options,
+                             qr_buffer** out_pdf);
+
+/// Rasterizes the path IR in `ir` at `pixels_per_module` (1 to 64) into an
+/// 8-bit grayscale buffer (255 light) of *out_width by *out_height pixels.
+QR_API int32_t qr_rasterize(const uint8_t* ir, int64_t ir_length,
+                            int32_t pixels_per_module, int32_t* out_width,
+                            int32_t* out_height, qr_buffer** out_gray);
+
+/// Module roles of a symbol of `version` (1 to 40), 4 bytes per module,
+/// row-major: role (0 data, 1 finder frame, 2 finder ball, 3 separator,
+/// 4 timing, 5 alignment frame, 6 alignment ball, 7 format, 8 version,
+/// 9 dark module), group, bit, and 1 when the module carries a codeword.
+/// A second section follows with one little-endian int16 codeword index per
+/// module (-1 for none).
+QR_API int32_t qr_roles(int32_t version, qr_buffer** out_roles);
 
 /// Options for qr_encode. Set struct_size to sizeof(qr_encode_options).
 typedef struct qr_encode_options {

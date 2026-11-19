@@ -1,13 +1,13 @@
 import 'dart:io';
 
 import 'package:quail/src/native/native_encode.dart';
-import 'package:quail/src/reference/qr_symbol.dart';
+import 'package:quail/src/reference/qr_code.dart';
 import 'package:quail/src/reference/reference_encoder.dart';
 import 'package:test/test.dart';
 
 import '../../helpers/golden_case.dart';
 
-String _describe(QrSymbol s) =>
+String _describe(QrCode s) =>
     '${s.version} ${s.ecc.index} ${s.mask} ${fnv1a64(s.modules)}';
 
 void main() {

@@ -5,7 +5,7 @@ import 'package:quail/src/reference/function_patterns.dart';
 import 'package:quail/src/reference/matrix_builder.dart';
 import 'package:quail/src/reference/penalty.dart';
 import 'package:quail/src/reference/placement.dart';
-import 'package:quail/src/reference/qr_symbol.dart';
+import 'package:quail/src/reference/qr_code.dart';
 import 'package:quail/src/reference/segment.dart';
 
 int _chooseMask(MatrixBuilder m, EccLevel ecc) {
@@ -26,7 +26,7 @@ int _chooseMask(MatrixBuilder m, EccLevel ecc) {
 
 /// Builds the symbol for [segments] at a fixed [version] and [ecc]; a
 /// negative [forcedMask] chooses the mask by penalty (ADR 0005 rule 6).
-QrSymbol buildSymbol(
+QrCode buildSymbol(
   List<Segment> segments,
   int version,
   EccLevel ecc,
@@ -38,5 +38,5 @@ QrSymbol buildSymbol(
   final mask = forcedMask >= 0 ? forcedMask : _chooseMask(m, ecc);
   applyMask(m, mask);
   drawFormat(m, ecc, mask);
-  return QrSymbol(version: version, ecc: ecc, mask: mask, modules: m.dark);
+  return QrCode(version: version, ecc: ecc, mask: mask, modules: m.dark);
 }
