@@ -2,6 +2,7 @@
 #include "style_catalog.h"
 
 #include <array>
+#include <cstdint>
 #include <utility>
 
 namespace quail::test {

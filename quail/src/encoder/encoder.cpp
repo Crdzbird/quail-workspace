@@ -2,6 +2,7 @@
 #include "encoder.h"
 
 #include <algorithm>
+#include <array>
 #include <cstddef>
 
 #include "penalty.h"

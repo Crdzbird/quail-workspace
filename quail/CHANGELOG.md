@@ -1,5 +1,15 @@
 # Changelog
 
+## 0.0.4-dev.0
+
+- M3: C ABI 0.3 with `qr_buffer` results, `qr_status_message`,
+  `qr_geometry_build`, `qr_export_svg`, `qr_export_pdf`, `qr_rasterize` and
+  `qr_roles`; the build hook compiles the whole core.
+- Public Dart API: `QrEncoder`, `QrRenderer`, `QrGeometry`, `QrStyle` and
+  style types, `QrExportOptions`, `QrRaster`, `QrRoles`, `QuailException`,
+  with isolate variants and an ABI version check.
+- `QrSymbol` is now the public value `QrCode`.
+
 ## 0.0.3-dev.0
 
 - M2: module roles with codeword and bit per data module; fixed-point

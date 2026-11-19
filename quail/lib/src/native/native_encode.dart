@@ -3,13 +3,13 @@ import 'dart:typed_data';
 
 import 'package:ffi/ffi.dart';
 import 'package:quail/src/native/encode_info_struct.dart';
+import 'package:quail/src/native/encode_native.dart';
 import 'package:quail/src/native/encode_options_struct.dart';
-import 'package:quail/src/native/quail_native.dart';
 import 'package:quail/src/reference/ecc_level.dart';
 import 'package:quail/src/reference/encode_error_code.dart';
 import 'package:quail/src/reference/encode_exception.dart';
 import 'package:quail/src/reference/encode_options.dart';
-import 'package:quail/src/reference/qr_symbol.dart';
+import 'package:quail/src/reference/qr_code.dart';
 
 const int _maxModules = 177 * 177;
 
@@ -23,7 +23,7 @@ const Map<int, EncodeErrorCode> _errors = {
 /// Encodes [payload] with the C++ core (UTF-8 text unless [binary]).
 ///
 /// Throws [EncodeException] with the same codes as the reference encoder.
-QrSymbol nativeEncode(
+QrCode nativeEncode(
   List<int> payload,
   EncodeOptions options, {
   bool binary = false,
@@ -60,7 +60,7 @@ QrSymbol nativeEncode(
       );
     }
     final size = info.ref.size;
-    return QrSymbol(
+    return QrCode(
       version: info.ref.version,
       ecc: EccLevel.values[info.ref.ecc],
       mask: info.ref.mask,

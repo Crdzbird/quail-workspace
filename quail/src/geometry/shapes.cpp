@@ -2,6 +2,8 @@
 #include "geometry/shapes.h"
 
 #include <algorithm>
+#include <cstddef>
+#include <cstdint>
 
 namespace quail::geometry {
 

@@ -3,6 +3,7 @@
 
 #include <algorithm>
 #include <cstddef>
+#include <cstdint>
 #include <cstdlib>
 
 #include "encoder/tables.h"
@@ -20,25 +21,32 @@ class Grid {
   [[nodiscard]] int size() const { return size_; }
 
   void Mark(int x, int y, Role role, int group) {
+    if (!Inside(x, y)) {
+      return;
+    }
     const std::size_t i = Index(x, y);
-    cells_[i] = {
+    cells_.at(i) = {
         .role = role,
         .group = static_cast<uint8_t>(group),
         .bit = 0,
         .codeword = -1,
     };
-    set_[i] = 1;
+    set_.at(i) = 1;
   }
 
   [[nodiscard]] bool IsSet(int x, int y) const {
-    return set_[Index(x, y)] != 0;
+    return !Inside(x, y) || set_.at(Index(x, y)) != 0;
   }
 
-  ModuleInfo& At(int x, int y) { return cells_[Index(x, y)]; }
+  ModuleInfo& At(int x, int y) { return cells_.at(Index(x, y)); }
 
   std::vector<ModuleInfo> Release() { return std::move(cells_); }
 
  private:
+  [[nodiscard]] bool Inside(int x, int y) const {
+    return x >= 0 && y >= 0 && x < size_ && y < size_;
+  }
+
   [[nodiscard]] std::size_t Index(int x, int y) const {
     return (static_cast<std::size_t>(y) * static_cast<std::size_t>(size_)) +
            static_cast<std::size_t>(x);

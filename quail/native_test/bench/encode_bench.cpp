@@ -3,6 +3,7 @@
 #include <chrono>
 #include <cstdio>
 #include <random>
+#include <ratio>
 #include <tuple>
 #include <vector>
 
@@ -50,13 +51,16 @@ void RunGeometry(const char* name, const quail::encoder::QrCode& code,
     quail::geometry::BuildGeometry(code, options, g);
     ir_size = quail::geometry::SerializeIr(g).size();
     const auto end = std::chrono::steady_clock::now();
-    micros.push_back(std::chrono::duration<double, std::micro>(end - start).count());
+    micros.push_back(
+        std::chrono::duration<double, std::micro>(end - start).count());
     svg_size = quail::exporter::ExportSvg(g, {}).size();
   }
   std::ranges::sort(micros);
-  std::printf("%-28s version %2d  runs %5d  p50 %8.1f us  p95 %8.1f us  IR %zu B  SVG %zu B\n",
-              name, code.version, runs, micros[micros.size() / 2],
-              micros[(micros.size() * 95) / 100], ir_size, svg_size);
+  std::printf(
+      "%-28s version %2d  runs %5d  p50 %8.1f us  p95 %8.1f us  IR %zu B  SVG "
+      "%zu B\n",
+      name, code.version, runs, micros[micros.size() / 2],
+      micros[(micros.size() * 95) / 100], ir_size, svg_size);
 }
 
 int main() {

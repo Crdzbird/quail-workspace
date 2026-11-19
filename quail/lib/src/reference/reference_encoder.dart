@@ -7,7 +7,7 @@ import 'package:quail/src/reference/eci_policy.dart';
 import 'package:quail/src/reference/encode_error_code.dart';
 import 'package:quail/src/reference/encode_exception.dart';
 import 'package:quail/src/reference/encode_options.dart';
-import 'package:quail/src/reference/qr_symbol.dart';
+import 'package:quail/src/reference/qr_code.dart';
 import 'package:quail/src/reference/segment.dart';
 import 'package:quail/src/reference/segment_factory.dart';
 import 'package:quail/src/reference/segment_mode.dart';
@@ -21,7 +21,7 @@ int _group(int version) => version <= 9 ? 0 : (version <= 26 ? 1 : 2);
 
 /// Encodes one plan per version group (1-9, 10-26, 27-40), choosing the
 /// smallest fitting version. Throws [EncodeException] on failure.
-QrSymbol encodePlans(List<List<Segment>> plans, EncodeOptions options) {
+QrCode encodePlans(List<List<Segment>> plans, EncodeOptions options) {
   if (!options.isValid) {
     throw const EncodeException(EncodeErrorCode.invalidArgument);
   }
@@ -50,15 +50,15 @@ QrSymbol encodePlans(List<List<Segment>> plans, EncodeOptions options) {
 }
 
 /// Encodes caller-built [segments] unchanged.
-QrSymbol encodeSegments(List<Segment> segments, EncodeOptions options) =>
+QrCode encodeSegments(List<Segment> segments, EncodeOptions options) =>
     encodePlans([segments, segments, segments], options);
 
 /// Encodes [data] as one byte segment without ECI.
-QrSymbol encodeBinary(List<int> data, EncodeOptions options) =>
+QrCode encodeBinary(List<int> data, EncodeOptions options) =>
     encodeSegments([makeBytes(data)], options);
 
 /// Encodes UTF-8 [bytes] with optimal segmentation (ADR 0005).
-QrSymbol encodeUtf8(List<int> bytes, EncodeOptions options) {
+QrCode encodeUtf8(List<int> bytes, EncodeOptions options) {
   final points = decodeUtf8(bytes);
   if (points == null) {
     throw const EncodeException(EncodeErrorCode.invalidUtf8);
@@ -75,7 +75,7 @@ QrSymbol encodeUtf8(List<int> bytes, EncodeOptions options) {
 
 /// Encodes [text]; throws [EncodeException] with
 /// [EncodeErrorCode.invalidUtf8] when it has an unpaired surrogate.
-QrSymbol encodeText(String text, EncodeOptions options) {
+QrCode encodeText(String text, EncodeOptions options) {
   final runes = text.runes;
   if (runes.any((r) => r >= 0xD800 && r <= 0xDFFF)) {
     throw const EncodeException(EncodeErrorCode.invalidUtf8);

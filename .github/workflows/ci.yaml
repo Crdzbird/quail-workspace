@@ -42,13 +42,12 @@ jobs:
         with:
           python-version: "3.13"
       - run: pip install clang-format==23.1.4 clang-tidy==23.1.4 cmake==4.4.5 ninja==1.13.2
-      - run: clang-format --dry-run --Werror quail/src/c_api/*.h quail/src/c_api/*.cpp
-      - run: clang-format --dry-run --Werror quail/src/encoder/* quail/native_test/*/*.h quail/native_test/*/*.cpp
+      - run: clang-format --dry-run --Werror quail/src/*/*.h quail/src/*/*.cpp quail/native_test/*/*.h quail/native_test/*/*.cpp
       - name: clang-tidy (reader on and off)
         run: |
           z=quail/third_party/zxing-cpp
           for r in 0 1; do
-            for f in quail/src/c_api/*.cpp quail/src/encoder/*.cpp; do
+            for f in quail/src/*/*.cpp; do
               clang-tidy "$f" -- -std=c++20 -x c++ \
                 -DQUAIL_WITH_READER=$r -DZXING_INTERNAL \
                 -Iquail/src -Iquail/src/c_api -I$z/quail -I$z/src

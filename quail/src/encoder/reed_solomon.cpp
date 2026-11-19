@@ -2,6 +2,8 @@
 #include "reed_solomon.h"
 
 #include <cstddef>
+#include <cstdint>
+#include <vector>
 
 namespace quail::encoder {
 

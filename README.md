@@ -3,8 +3,8 @@
 quail is a Dart and Flutter package family that generates and reads QR codes
 on one deterministic C++20 core. C++ computes, Flutter paints.
 
-Status: milestone M2 (roles, geometry and export). Nothing is published and
-no public API is stable yet.
+Status: milestone M3 (C ABI and Dart API). Nothing is published and no
+public API is stable yet.
 
 ## Packages
 
@@ -71,6 +71,19 @@ Limits: the automatic segmenter does not pick Kanji mode for Unicode text
 
 Not yet: logo excavation, gradients and images in exports (M4), the C ABI
 and Dart API for geometry (M3).
+
+## What M3 has verified
+
+- C ABI 0.3 ([docs/c-abi.md](docs/c-abi.md)): opaque result buffers, sized
+  option structs, status messages, no exceptions across the boundary. Misuse
+  tests and about 360,000 fuzzed calls under ASan with leak detection found
+  nothing.
+- Public Dart API: `QrEncoder`, `QrRenderer`, `QrGeometry` (SVG, PDF,
+  raster), `QrStyle`, `moduleRoles`, with isolate variants. Dart output
+  reproduces the C++ goldens for path IR, SVG, PDF and raster byte for byte.
+- Dart line coverage 100%; the Android library with the full core is
+  754 KB on arm64, 16 KB aligned.
+- Benchmarks: [benchmarks/api-m3.md](benchmarks/api-m3.md).
 
 ## Building the web assets
 

@@ -1,0 +1,74 @@
+# quail C ABI
+
+The C ABI in `quail/src/c_api/quail.h` is what the Dart package, the WASM
+build and any future wrapper (React, Vue, Svelte, Go) call. ABI version 0.3.
+
+## Rules
+
+- Call `qr_abi_version()` first. It returns `(major << 16) | minor`; refuse
+  a library whose major differs from the one you were written against.
+- Every fallible function returns an `int32_t` status: `QR_OK` (0) or a
+  `QR_ERR_*` code. `qr_status_message(status)` returns a static English
+  description and never returns NULL.
+- No C++ exception crosses the boundary; an internal failure becomes
+  `QR_ERR_INTERNAL` and an allocation failure `QR_ERR_OUT_OF_MEMORY`.
+- Options structs start with `uint32_t struct_size`; set it to
+  `sizeof(the struct)`. The library rejects smaller sizes, so new fields can
+  be appended without breaking old callers.
+- Inputs are UTF-8 or explicit byte buffers with lengths. Nothing reads past
+  the length you pass, and text is never assumed to be NUL-terminated.
+- Results the library allocates come back as an opaque `qr_buffer*`. Read it
+  with `qr_buffer_data` and `qr_buffer_size`, then free it exactly once with
+  `qr_buffer_free`. Everything else is caller-owned.
+- Functions are thread-safe for independent inputs; buffers are immutable.
+
+## Functions
+
+| Function | Purpose |
+|---|---|
+| `qr_encode` | Text or bytes to modules (one byte each, row-major) |
+| `qr_geometry_build` | Version plus modules plus `qr_geometry_options` to path IR |
+| `qr_export_svg` | Path IR to an SVG document |
+| `qr_export_pdf` | Path IR to a one-page PDF |
+| `qr_rasterize` | Path IR to an 8-bit grayscale image |
+| `qr_roles` | Role, group, codeword and bit of every module of a version |
+| `qr_status_message`, `qr_buffer_*`, `qr_abi_version`, `qr_has_reader` | Support |
+| `qr_spike_decode_gray8` | M0 reader spike, replaced in M6 |
+
+The path IR layout is specified in [ADR 0006](../adr/0006-path-ir-format.md).
+
+## Typical flow
+
+```c
+qr_encode_options eo = { .struct_size = sizeof eo, .ecc = 1,
+                         .min_version = 1, .max_version = 40, .mask = -1,
+                         .boost_ecc = 1 };
+qr_encode_info info = { .struct_size = sizeof info };
+uint8_t modules[177 * 177];
+if (qr_encode(text, text_len, &eo, modules, sizeof modules, &info) != QR_OK) {
+  /* report qr_status_message(status) */
+}
+qr_geometry_options go = { .struct_size = sizeof go, .quiet_zone = 4,
+                           .data = { .shape = 5, .scale = 1024, .radius = 512 },
+                           .timing_as_data = 1 };
+qr_buffer* ir = NULL;
+qr_geometry_build(info.version, modules, info.size * info.size, &go, &ir);
+qr_export_options xo = { .struct_size = sizeof xo, .module_points = 8,
+                         .background = { 255, 255, 255, 255 } };
+for (int i = 0; i < 8; ++i) xo.fills[i] = (qr_rgba){ 0, 0, 0, 255 };
+qr_buffer* svg = NULL;
+qr_export_svg(qr_buffer_data(ir), qr_buffer_size(ir), &xo, &svg);
+/* use qr_buffer_data(svg), qr_buffer_size(svg) */
+qr_buffer_free(svg);
+qr_buffer_free(ir);
+```
+
+## Dart notes
+
+The Dart bindings are written by hand in `quail/lib/src/native/` instead of
+generated with ffigen, because generated files break the project's
+100-line and no-comment rules. `test/src/native/bindings_test.dart` fails if
+any `QR_API` function lacks a binding. Results are copied once into Dart
+memory and freed at once: `Isolate.exit` transfers external typed data
+without copying while the exiting isolate frees it, so finalizer-backed
+results would be unsafe to return from `Isolate.run`.

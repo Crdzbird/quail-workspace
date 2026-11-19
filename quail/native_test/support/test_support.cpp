@@ -3,7 +3,10 @@
 
 #include <array>
 #include <cstddef>
+#include <cstdint>
 #include <cstdlib>
+#include <random>
+#include <string>
 #include <string_view>
 
 #include "ReadBarcode.h"
