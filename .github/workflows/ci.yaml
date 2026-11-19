@@ -125,6 +125,11 @@ jobs:
           flutter-version: ${{ env.FLUTTER_VERSION }}
           channel: stable
           cache: true
+      - uses: mymindstorm/setup-emsdk@4528d102f7230f0e7b276855c01ea1159be0e984
+        with:
+          version: 6.0.13
+      - name: Build quail_web assets (the gallery depends on quail_web)
+        run: tool/build_wasm.sh
       - run: flutter build apk --release
         working-directory: quail_gallery
       - name: Check 16 KB alignment and exports
@@ -143,6 +148,11 @@ jobs:
           flutter-version: ${{ env.FLUTTER_VERSION }}
           channel: stable
           cache: true
+      - uses: mymindstorm/setup-emsdk@4528d102f7230f0e7b276855c01ea1159be0e984
+        with:
+          version: 6.0.13
+      - name: Build quail_web assets (the gallery depends on quail_web)
+        run: tool/build_wasm.sh
       - run: flutter build ios --release --no-codesign
         working-directory: quail_gallery
       - run: flutter build ios --simulator --debug

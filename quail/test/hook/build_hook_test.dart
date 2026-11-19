@@ -2,6 +2,7 @@
 library;
 
 import 'dart:ffi';
+import 'dart:io';
 
 import 'package:code_assets/code_assets.dart';
 import 'package:hooks/hooks.dart';
@@ -21,8 +22,12 @@ PackageUserDefines _defines(Map<String, Object?> defines) {
 }
 
 int _hasReader(BuildOutput output) {
-  final asset = output.assets.code.single;
-  final library = DynamicLibrary.open(asset.file!.toFilePath());
+  final built = File.fromUri(output.assets.code.single.file!);
+  final copy = built.copySync(
+    '${Directory.systemTemp.createTempSync('quail_hook_').path}'
+    '${Platform.pathSeparator}${built.uri.pathSegments.last}',
+  );
+  final library = DynamicLibrary.open(copy.path);
   return library
       .lookupFunction<Int32 Function(), _HasReader>('qr_has_reader')
       .call();
