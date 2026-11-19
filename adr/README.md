@@ -3,14 +3,14 @@
 | ADR | Title | Status |
 |---|---|---|
 | [0001](0001-name-license-sdk.md) | Name, license and minimum SDK | Accepted |
-| [0002](0002-native-build-and-prebuilts.md) | Native build tool and prebuilt binaries | Proposed |
-| [0003](0003-decoder-backend.md) | Decoder backend and in-house matrix decoder scope | Proposed |
+| [0002](0002-native-build-and-prebuilts.md) | Native build tool and prebuilt binaries | Accepted |
+| [0003](0003-decoder-backend.md) | Decoder backend and in-house matrix decoder scope | Accepted |
 | [0004](0004-web-strategy.md) | Web strategy | Accepted |
-| 0005 | Integer and fixed-point maths for determinism | To write before M1 |
+| [0005](0005-determinism-and-encoder-rules.md) | Determinism and encoder interpretation rules | Accepted |
 | 0006 | Path IR binary format and versioning | To write before M2 |
 | 0007 | PNG writer in the core or Flutter only | To write before M2 |
 | 0008 | Reader threading and frame transport | To write before M6 |
-| [0009](0009-camera-strategy.md) | Camera strategy and platform matrix | Proposed |
+| [0009](0009-camera-strategy.md) | Camera strategy and platform matrix | Accepted |
 | 0010 | Default reader formats and their size cost | To write before M6 |
 | 0011 | Binary size budget per ABI | To write before M6 |
 | 0012 | Content parser design and ContentGuard policies | To write before M6 |

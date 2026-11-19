@@ -12,6 +12,9 @@ which only the zint writer backend uses (quail builds with
 Files added by quail:
 
 - `quail/Version.h` replaces the CMake-generated header.
+- `quail/compat.h` is force-included in every C++ zxing-cpp translation unit.
+  `src/librscpp/poly.h` calls `std::abs` without including `<cstdlib>`, which
+  fails with the libc++ of LLVM 23; the vendored file stays unmodified.
 - `quail_sources.json` lists the sources per barcode format. Regenerate it
   with `python3 -I tool/zxing_manifest.py <zxing-cpp checkout> <work dir>`
   from the workspace root.

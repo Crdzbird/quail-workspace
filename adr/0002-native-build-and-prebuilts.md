@@ -1,6 +1,6 @@
 # ADR 0002: Native build tool and prebuilt binaries
 
-Status: Proposed (2026-11-19)
+Status: Accepted (2026-11-19)
 
 ## Context
 

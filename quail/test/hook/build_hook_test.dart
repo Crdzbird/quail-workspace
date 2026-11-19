@@ -1,3 +1,6 @@
+@Timeout(Duration(minutes: 5))
+library;
+
 import 'dart:ffi';
 
 import 'package:code_assets/code_assets.dart';

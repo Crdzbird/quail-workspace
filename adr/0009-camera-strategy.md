@@ -1,6 +1,6 @@
 # ADR 0009: Camera strategy and platform matrix
 
-Status: Proposed (2026-11-19)
+Status: Accepted (2026-11-19)
 
 ## Context
 
