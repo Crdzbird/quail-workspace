@@ -26,13 +26,13 @@ void reportBrushContrast(QuailCode widget) {
   final report = brushContrast(
     widget.brushes.foreground,
     widget.background.brush,
-    threshold: widget.contrastThreshold,
+    threshold: widget.contrast.threshold,
   );
   if (report == null) {
     return;
   }
   _warn(report);
-  final callback = widget.onContrastReport;
+  final callback = widget.contrast.onReport;
   if (callback != null) {
     WidgetsBinding.instance.addPostFrameCallback((_) => callback(report));
   }
@@ -57,9 +57,28 @@ Future<QrContrastReport?> measureImageContrast(
     foreground: colors.reduce(
       (a, b) => a.computeLuminance() >= b.computeLuminance() ? a : b,
     ),
-    threshold: widget.contrastThreshold,
-    adjust: widget.adjustContrast,
+    threshold: widget.contrast.threshold,
+    adjust: widget.contrast.adjust,
   );
   _warn(report);
   return report;
+}
+
+/// Measures [image] under [scene] for [widget] and, while [isMounted],
+/// applies the veil through [setVeil] and reports.
+Future<void> applyImageContrast(
+  ui.Image image,
+  QuailScene? scene,
+  QuailCode widget, {
+  required bool Function() isMounted,
+  required void Function(double veil) setVeil,
+}) async {
+  final report = scene == null
+      ? null
+      : await measureImageContrast(image, scene, widget);
+  if (!isMounted() || report == null) {
+    return;
+  }
+  setVeil(widget.contrast.adjust ? report.veil : 0);
+  widget.contrast.onReport?.call(report);
 }

@@ -3,7 +3,7 @@
 quail is a Dart and Flutter package family that generates and reads QR codes
 on one deterministic C++20 core. C++ computes, Flutter paints.
 
-Status: milestone M4 (Flutter widgets and logo solver). Nothing is
+Status: milestone M5 (animation and render caching). Nothing is
 published and no public API is stable yet.
 
 ## Packages
@@ -12,7 +12,7 @@ published and no public API is stable yet.
 |---|---|---|
 | `quail` | Headless Dart API, FFI bindings, build hook, C++ core | M1: spec encoder in C++ and a byte-identical pure-Dart reference encoder; reader spike from M0 |
 | `quail_web` | WASM backend through `dart:js_interop` | M0 spike: loads `quail.wasm` and decodes in the browser |
-| `quail_flutter` | Widgets, painters, animation, scanner UI | M4: `QuailCode` widget, brushes, backgrounds, logos, contrast guard |
+| `quail_flutter` | Widgets, painters, animation, scanner UI | M5: `QuailCode` with brushes, backgrounds, logos, contrast guard, animation (`QuailMotion`) and background scene builds |
 | `quail_camera` | `FrameSource` on the official `camera` plugin | skeleton |
 | `quail_cli` | Batch render and export | skeleton |
 | `quail_gallery` | Example and spike app | shows the M0 spike on each platform |
@@ -100,8 +100,24 @@ and Dart API for geometry (M3).
 - quail_flutter line coverage 100%; four golden images (compared on macOS).
 - Benchmarks and the margin study: [benchmarks/flutter-m4.md](benchmarks/flutter-m4.md).
 
-Not yet: isolate scene builds for large codes and animation (M5), phone
-timings (M11), frame and caption helpers.
+Not yet at M4: frame and caption helpers.
+
+## What M5 has verified
+
+- Animation (ADR 0016): payload morphs keep shared modules still, shape
+  morphs, colour and gradient cross-fades and reveals (fade, scale, ripple,
+  wave, typewriter) run from a module field shader; no geometry is rebuilt
+  per frame. The settled frame is pixel-identical to the static frame.
+- Repeating animations with a floor of 0.8 decode at every phase for
+  squares, dots and liquid modules in widget tests, and mid-animation
+  frames decode on device (see the benchmark file for which devices).
+- Animation ticks repaint only the code layer: in 30 frames the
+  background painted once and no widget rebuilt (R9).
+- Payloads of 256 UTF-8 bytes or more build in a background isolate.
+- Benchmarks: [benchmarks/flutter-m5.md](benchmarks/flutter-m5.md).
+
+Not yet: styled codes and animation on the web (M10), frame and caption
+helpers.
 
 ## Building the web assets
 

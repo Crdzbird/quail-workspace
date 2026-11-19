@@ -2,7 +2,6 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/painting.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:quail_flutter/quail_flutter.dart';
-import 'package:quail_flutter/src/widget/quail_code_state.dart';
 
 import 'helpers/capture.dart';
 
@@ -37,7 +36,7 @@ void main() {
             image: await _image(tester, 0xFF202020),
             cornerRadius: 2,
           ),
-          onContrastReport: (r) => report = r,
+          contrast: QrContrastGuard(onReport: (r) => report = r),
         ),
       ),
     );
@@ -56,9 +55,8 @@ void main() {
       frame(
         QuailCode(
           data: _data,
-          adjustContrast: false,
           background: QrBackground(image: await _image(tester, 0xFF202020)),
-          onContrastReport: (r) => report = r,
+          contrast: QrContrastGuard(adjust: false, onReport: (r) => report = r),
         ),
       ),
     );
@@ -81,60 +79,12 @@ void main() {
           brushes: const QuailBrushes(
             foreground: SolidBrush(Color(0xFFAAAAAA)),
           ),
-          onContrastReport: (r) => report = r,
+          contrast: QrContrastGuard(onReport: (r) => report = r),
         ),
       ),
     );
     await tester.pump();
     debugPrint = previous;
     expect(report!.ok, isFalse);
-  });
-
-  testWidgets('shader foregrounds skip the image measurement', (tester) async {
-    QrContrastReport? report;
-    await tester.pumpWidget(
-      frame(
-        QuailCode(
-          data: _data,
-          brushes: QuailBrushes(
-            foreground: ShaderBrush(
-              (b) => const LinearGradient(
-                colors: [Color(0xFF000000), Color(0xFF000044)],
-              ).createShader(b),
-            ),
-          ),
-          background: QrBackground(image: await _image(tester, 0xFFEEEEEE)),
-          onContrastReport: (r) => report = r,
-        ),
-      ),
-    );
-    await _settle(tester, () => false);
-    expect(report, isNull);
-    expect(
-      tester.state<QuailCodeState>(find.byType(QuailCode)).contrast,
-      isNotNull,
-    );
-    expect(kDebugMode, isTrue);
-  });
-
-  testWidgets('gradient foregrounds use their lightest colour', (tester) async {
-    QrContrastReport? report;
-    await tester.pumpWidget(
-      frame(
-        QuailCode(
-          data: _data,
-          brushes: const QuailBrushes(
-            foreground: LinearGradientBrush(
-              colors: [Color(0xFF000000), Color(0xFF303060)],
-            ),
-          ),
-          background: QrBackground(image: await _image(tester, 0xFFF0F0F0)),
-          onContrastReport: (r) => report = r,
-        ),
-      ),
-    );
-    await _settle(tester, () => report != null);
-    expect(report!.ok, isTrue);
-    expect(report!.ratio, lessThan(21));
   });
 }

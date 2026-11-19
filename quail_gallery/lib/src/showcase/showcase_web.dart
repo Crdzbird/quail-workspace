@@ -12,3 +12,6 @@ Widget fillsPage() => _pending();
 
 /// Logo page; pending on the web.
 Widget logoPage() => _pending();
+
+/// Motion page; pending on the web.
+Widget motionPage() => _pending();

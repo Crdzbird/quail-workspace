@@ -32,3 +32,18 @@ String sceneKey({
             '${l.keepAlignment}|$autoRaiseEcc';
   return '$encode#$look#$mark#$data';
 }
+
+/// A key for the style of one layer, equal when two scenes of the same
+/// version draw that layer identically.
+String layerStyleKey(QrStyle s, LayerRole role) {
+  final frame = '${s.quietZone}|${s.silhouette.index}|${s.timingAsData}';
+  final look = switch (role) {
+    LayerRole.data || LayerRole.decoration => _module(s.data),
+    LayerRole.timing => _module(s.timing),
+    LayerRole.finderFrame => _eye(s.finderFrame),
+    LayerRole.finderBall => _eye(s.finderBall),
+    LayerRole.alignmentFrame => _eye(s.alignmentFrame),
+    LayerRole.alignmentBall => _eye(s.alignmentBall),
+  };
+  return '$frame#$look';
+}

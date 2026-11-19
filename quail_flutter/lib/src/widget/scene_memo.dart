@@ -1,3 +1,7 @@
+import 'dart:convert';
+import 'dart:ui';
+
+import 'package:quail/quail.dart';
 import 'package:quail_flutter/src/scene/quail_scene.dart';
 import 'package:quail_flutter/src/scene/scene_builder.dart';
 import 'package:quail_flutter/src/scene/scene_key.dart';
@@ -13,43 +17,84 @@ final class SceneMemo {
 
   String? _key;
 
-  /// The current scene, or null after an encoding error.
+  /// The scene, or null after an error or before a first background build.
   QuailScene? scene;
 
   /// The last encoding error, if any.
   Object? error;
 
-  /// How many scenes were built; tests use it to check caching.
+  /// How many scenes were started; tests use it to check caching.
   int builds = 0;
 
-  /// Updates [scene] for [widget] when its inputs changed.
-  void update(QuailCode widget) {
-    final logo = widget.logo;
+  /// The latest background build, if any.
+  Future<void>? pending;
+
+  /// How many background builds are running.
+  int building = 0;
+
+  /// Rebuilds for changed inputs; a background build calls [onReady].
+  void update(QuailCode widget, VoidCallback onReady) {
     final key = sceneKey(
       data: widget.data,
       options: widget.encodeOptions,
       style: widget.style,
-      logo: logo?.spec,
-      autoRaiseEcc: logo?.autoRaiseEcc ?? true,
+      logo: widget.logo?.spec,
+      autoRaiseEcc: widget.logo?.autoRaiseEcc ?? true,
     );
     if (key == _key) {
       return;
     }
     _key = key;
     builds++;
+    if (widget.buildInBackground &&
+        utf8.encode(widget.data).length >= backgroundBuildBytes) {
+      pending = _later(widget, key, onReady);
+      return;
+    }
     try {
-      scene = buildScene(
-        data: widget.data,
-        encodeOptions: widget.encodeOptions,
-        style: widget.style,
-        logo: logo?.spec,
-        autoRaiseEcc: logo?.autoRaiseEcc ?? true,
-      );
-      error = null;
-      reportBrushContrast(widget);
+      _set(key, widget, _run(widget, buildScene));
     } on Exception catch (e) {
-      scene = null;
-      error = e;
+      _set(key, widget, null, e);
+    }
+  }
+
+  Future<void> _later(QuailCode w, String key, VoidCallback onReady) async {
+    building++;
+    try {
+      _set(key, w, await _run(w, buildSceneInBackground));
+    } on Object catch (e) {
+      _set(key, w, null, e);
+    }
+    building--;
+    onReady();
+  }
+
+  T _run<T>(
+    QuailCode w,
+    T Function({
+      required String data,
+      EncodeOptions encodeOptions,
+      QrStyle style,
+      QrLogo? logo,
+      bool autoRaiseEcc,
+    })
+    build,
+  ) => build(
+    data: w.data,
+    encodeOptions: w.encodeOptions,
+    style: w.style,
+    logo: w.logo?.spec,
+    autoRaiseEcc: w.logo?.autoRaiseEcc ?? true,
+  );
+
+  void _set(String key, QuailCode widget, QuailScene? built, [Object? e]) {
+    if (key != _key) {
+      return;
+    }
+    scene = built;
+    error = e;
+    if (built != null) {
+      reportBrushContrast(widget);
     }
   }
 }

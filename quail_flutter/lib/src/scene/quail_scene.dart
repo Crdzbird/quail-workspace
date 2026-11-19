@@ -1,3 +1,4 @@
+import 'dart:typed_data';
 import 'dart:ui';
 
 import 'package:quail/quail.dart';
@@ -13,6 +14,9 @@ final class QuailScene {
     required double width,
     required double height,
     required List<(LayerRole, Path)> layers,
+    QrStyle style,
+    double gridOrigin,
+    Uint8List? hidden,
     Rect? logoRect,
     Path? logoClip,
     LogoVerdict? logoVerdict,
@@ -23,6 +27,9 @@ final class QuailScene {
     required this.width,
     required this.height,
     required this.layers,
+    this.style = const QrStyle(),
+    this.gridOrigin = 0,
+    this.hidden,
     this.logoRect,
     this.logoClip,
     this.logoVerdict,
@@ -40,6 +47,15 @@ final class QuailScene {
   /// Filled layers in paint order.
   final List<(LayerRole, Path)> layers;
 
+  /// The style the geometry was built with.
+  final QrStyle style;
+
+  /// Offset of the symbol's first module from the top left, in units.
+  final double gridOrigin;
+
+  /// Modules the logo excavated (one byte per module), or null.
+  final Uint8List? hidden;
+
   /// Where the logo image goes, or null without a logo.
   final Rect? logoRect;
 
@@ -51,4 +67,14 @@ final class QuailScene {
 
   /// The bounds of the whole code.
   Rect get bounds => Rect.fromLTWH(0, 0, width, height);
+
+  /// The path of [role], or null when the scene has no such layer.
+  Path? layer(LayerRole role) {
+    for (final (r, path) in layers) {
+      if (r == role) {
+        return path;
+      }
+    }
+    return null;
+  }
 }
