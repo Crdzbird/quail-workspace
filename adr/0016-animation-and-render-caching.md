@@ -1,6 +1,6 @@
 # ADR 0016: Animation and render caching
 
-Status: Proposed (2026-11-19)
+Status: Accepted (2026-11-19)
 
 ## Context
 

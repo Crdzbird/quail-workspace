@@ -1,0 +1,87 @@
+import 'package:meta/meta.dart';
+import 'package:quail/src/reader/qr_binarizer.dart';
+import 'package:quail/src/reader/qr_format.dart';
+
+/// Settings of one reader pass, mapped onto zxing-cpp v3.1.1 (R15).
+@immutable
+final class QrReadOptions {
+  /// Creates options.
+  const factory({
+    Set<QrFormat> formats,
+    bool tryHarder,
+    bool tryRotate,
+    bool tryInvert,
+    bool tryDownscale,
+    bool isPure,
+    bool returnErrors,
+    QrBinarizer binarizer,
+    int downscaleThreshold,
+    int downscaleFactor,
+    int maxSymbols,
+  }) = QrReadOptions._;
+
+  const new _({
+    this.formats = const {QrFormat.qrCode},
+    this.tryHarder = true,
+    this.tryRotate = true,
+    this.tryInvert = true,
+    this.tryDownscale = true,
+    this.isPure = false,
+    this.returnErrors = false,
+    this.binarizer = QrBinarizer.localAverage,
+    this.downscaleThreshold = 500,
+    this.downscaleFactor = 3,
+    this.maxSymbols = 1,
+  });
+
+  /// Formats to look for.
+  final Set<QrFormat> formats;
+
+  /// Spend more time looking.
+  final bool tryHarder;
+
+  /// Also try 90 degree rotations.
+  final bool tryRotate;
+
+  /// Also try light-on-dark images.
+  final bool tryInvert;
+
+  /// Also try downscaled copies of large images.
+  final bool tryDownscale;
+
+  /// The image is one clean, unrotated symbol (fastest).
+  final bool isPure;
+
+  /// Also return symbols that were found but not decoded.
+  final bool returnErrors;
+
+  /// The binarizer.
+  final QrBinarizer binarizer;
+
+  /// Downscale images whose larger side exceeds this (0 to 65535).
+  final int downscaleThreshold;
+
+  /// Downscale step (2 to 8).
+  final int downscaleFactor;
+
+  /// Most symbols per frame (1 to 16).
+  final int maxSymbols;
+
+  /// Format bits for the C ABI.
+  int get formatBits => formats.fold(0, (bits, f) => bits | f.bit);
+
+  /// A copy with [returnErrors] set, for adaptive escalation.
+  QrReadOptions withErrors() => QrReadOptions(
+    formats: formats,
+    tryHarder: tryHarder,
+    tryRotate: tryRotate,
+    tryInvert: tryInvert,
+    tryDownscale: tryDownscale,
+    isPure: isPure,
+    returnErrors: true,
+    binarizer: binarizer,
+    downscaleThreshold: downscaleThreshold,
+    downscaleFactor: downscaleFactor,
+    maxSymbols: maxSymbols,
+  );
+}

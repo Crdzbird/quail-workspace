@@ -1,7 +1,7 @@
 # quail C ABI
 
 The C ABI in `quail/src/c_api/quail.h` is what the Dart package, the WASM
-build and any future wrapper (React, Vue, Svelte, Go) call. ABI version 0.3.
+build and any future wrapper (React, Vue, Svelte, Go) call. ABI version 0.5.
 
 ## Rules
 
@@ -32,10 +32,40 @@ build and any future wrapper (React, Vue, Svelte, Go) call. ABI version 0.3.
 | `qr_export_pdf` | Path IR to a one-page PDF |
 | `qr_rasterize` | Path IR to an 8-bit grayscale image |
 | `qr_roles` | Role, group, codeword and bit of every module of a version |
+| `qr_logo_solve` | Logo placement against the Reed-Solomon budget (ADR 0015) |
+| `qr_read` | Every symbol in a `qr_frame` with `qr_read_options` (ADR 0008) |
 | `qr_status_message`, `qr_buffer_*`, `qr_abi_version`, `qr_has_reader` | Support |
-| `qr_spike_decode_gray8` | M0 reader spike, replaced in M6 |
+| `qr_spike_decode_gray8` | M0 reader spike, kept for the gallery spike page |
 
 The path IR layout is specified in [ADR 0006](../adr/0006-path-ir-format.md).
+
+## Reading
+
+`qr_read` validates the frame before touching its pixels: width and height
+1 to 8192, at most 33,554,432 pixels, a row stride of at least one row,
+`length` covering `row_stride * (height - 1)` plus one row, rotation 0, 90,
+180 or 270 and a crop inside the frame. Invalid frames or options return
+`QR_ERR_INVALID_ARGUMENT`; Micro QR and rMQR return `QR_ERR_UNSUPPORTED`
+until phase 2; formats not compiled in return `QR_ERR_FORMAT_NOT_COMPILED`
+(10). Finding nothing is `QR_OK` with zero results.
+
+The result buffer is little-endian: `u32` magic `0x31525251` ("QRR1"),
+`u32` count (0 to 16), then for each symbol:
+
+| Field | Type |
+|---|---|
+| error (0 none, 1 format, 2 checksum, 3 unsupported) | `i32` |
+| version (-1 unknown), level (0 L to 3 H, -1), mask (-1) | 3 x `i32` |
+| unused error correction in thousandths (-1 unknown) | `i32` |
+| orientation in degrees | `i32` |
+| flags (1 mirrored, 2 inverted, 4 has ECI, 8 reader init) | `u32` |
+| content type (0 text, 1 binary, 2 mixed, 3 GS1, 4 ISO 15434, 5 unknown ECI) | `i32` |
+| sequence size and index (-1 when not structured append) | 2 x `i32` |
+| corners x, y for top left, top right, bottom right, bottom left, in source pixels | 8 x `i32` |
+| format name, symbology identifier, sequence id, text, raw bytes, ECI bytes, error message | 7 x (`u32` length, bytes) |
+
+Corners are mapped back through the crop and rotation to the frame the
+caller passed.
 
 ## Typical flow
 

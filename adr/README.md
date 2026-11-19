@@ -9,15 +9,15 @@
 | [0005](0005-determinism-and-encoder-rules.md) | Determinism and encoder interpretation rules | Accepted |
 | [0006](0006-path-ir-format.md) | Path IR binary format and geometry determinism | Accepted |
 | [0007](0007-png-and-rasterizing.md) | PNG output and rasterizing | Accepted |
-| 0008 | Reader threading and frame transport | To write before M6 |
+| [0008](0008-reader-threading-and-frames.md) | Reader threading and frame transport | Accepted |
 | [0009](0009-camera-strategy.md) | Camera strategy and platform matrix | Accepted |
-| 0010 | Default reader formats and their size cost | To write before M6 |
-| 0011 | Binary size budget per ABI | To write before M6 |
-| 0012 | Content parser design and ContentGuard policies | To write before M6 |
+| [0010](0010-default-reader-formats.md) | Default reader formats and their size cost | Accepted |
+| [0011](0011-binary-size-budget.md) | Binary size budget per ABI | Accepted |
+| [0012](0012-content-parsers-and-guard.md) | Content parsers, payload builders and ContentGuard | Accepted |
 | 0013 | Micro QR, rMQR and structured append scope | Accepted in principle: phase 2 |
 | 0014 | Go bridge | Accepted in principle: not in v1 |
 | [0015](0015-logo-solver.md) | Logo solver and excavation | Accepted |
-| [0016](0016-animation-and-render-caching.md) | Animation and render caching | Proposed |
+| [0016](0016-animation-and-render-caching.md) | Animation and render caching | Accepted |
 
 Measurements recorded so far (M0, release builds, QR-only reader, `-O3`):
 
