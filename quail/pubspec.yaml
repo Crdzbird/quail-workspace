@@ -2,7 +2,7 @@ name: quail
 description: >-
   Dynamic QR code generator and reader on a deterministic C++20 core, with
   vector geometry, logo-aware error correction and a configurable reader.
-version: 0.0.5-dev.0
+version: 0.0.6-dev.0
 repository: https://github.com/Crdzbird/quail-workspace/tree/main/quail
 publish_to: none
 
@@ -13,6 +13,7 @@ dependencies:
   code_assets: ^2.2.0
   ffi: ^2.2.0
   hooks: ^2.2.0
+  meta: ^1.16.0
   native_toolchain_c: ^0.19.6
 
 dev_dependencies:

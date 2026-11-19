@@ -16,7 +16,7 @@ extern "C" {
 
 /// Major and minor version of the C ABI. qr_abi_version() packs them as
 /// (major << 16) | minor. The Dart side refuses a different major version.
-enum qr_abi_version_parts { QR_ABI_MAJOR = 0, QR_ABI_MINOR = 4 };
+enum qr_abi_version_parts { QR_ABI_MAJOR = 0, QR_ABI_MINOR = 5 };
 
 /// Status codes returned by every fallible function.
 enum qr_status_code {
@@ -30,6 +30,7 @@ enum qr_status_code {
   QR_ERR_INVALID_UTF8 = 7,
   QR_ERR_EMPTY_PAYLOAD = 8,
   QR_ERR_OUT_OF_MEMORY = 9,
+  QR_ERR_FORMAT_NOT_COMPILED = 10,
 };
 
 /// Returns a static, NUL-terminated English description of a status code.
@@ -291,6 +292,69 @@ QR_API int32_t qr_spike_decode_gray8(const uint8_t* pixels, int32_t width,
 QR_API int32_t qr_encode(const uint8_t* data, int32_t length,
                          const qr_encode_options* options, uint8_t* modules,
                          int32_t modules_capacity, qr_encode_info* info);
+
+/// A caller-owned image to read (ADR 0008). Set struct_size to
+/// sizeof(qr_frame). The reader crops to the crop rectangle (all zero means
+/// the whole frame), then rotates clockwise by rotation degrees.
+typedef struct qr_frame {
+  /// Size of this struct in bytes, for versioning.
+  uint32_t struct_size;
+  /// First byte of the first row.
+  const uint8_t* pixels;
+  /// Bytes readable at pixels; at least row_stride * (height - 1) plus one
+  /// row.
+  int64_t length;
+  /// Width and height in pixels, 1 to 8192 each, at most 33554432 pixels.
+  int32_t width;
+  int32_t height;
+  /// Bytes from one row to the next, at least width times bytes per pixel.
+  int32_t row_stride;
+  /// 0 gray8 (also the Y plane of YUV), 1 RGBA8888, 2 BGRA8888.
+  int32_t format;
+  /// 0, 90, 180 or 270.
+  int32_t rotation;
+  /// Crop rectangle in pixels; all zero for the whole frame.
+  int32_t crop_left;
+  int32_t crop_top;
+  int32_t crop_width;
+  int32_t crop_height;
+} qr_frame;
+
+/// Reader options (zxing-cpp v3.1.1 ReaderOptions). Set struct_size to
+/// sizeof(qr_read_options).
+typedef struct qr_read_options {
+  /// Size of this struct in bytes, for versioning.
+  uint32_t struct_size;
+  /// Format bits: 1 QR, 2 Micro QR, 4 rMQR, 8 linear, 16 Aztec, 32 Data
+  /// Matrix, 64 MaxiCode, 128 PDF417. Micro QR and rMQR return
+  /// QR_ERR_UNSUPPORTED until phase 2; formats not compiled in return
+  /// QR_ERR_FORMAT_NOT_COMPILED.
+  int32_t formats;
+  /// 1 to enable each zxing-cpp pass, 0 to skip it.
+  int32_t try_harder;
+  int32_t try_rotate;
+  int32_t try_invert;
+  int32_t try_downscale;
+  /// 1 when the image is a clean, unrotated rendering of one symbol.
+  int32_t is_pure;
+  /// 1 to also return symbols found but not decoded, with an error type.
+  int32_t return_errors;
+  /// 0 local average, 1 global histogram, 2 fixed threshold, 3 bool cast.
+  int32_t binarizer;
+  /// Downscale images whose larger side exceeds this, 0 to 65535.
+  int32_t downscale_threshold;
+  /// Downscale step, 2 to 8.
+  int32_t downscale_factor;
+  /// Most symbols to return, 1 to 16.
+  int32_t max_symbols;
+} qr_read_options;
+
+/// Reads every symbol in frame and stores the results in a new buffer at
+/// *out (format in docs/c-abi.md); finding nothing is QR_OK with zero
+/// results. Returns QR_ERR_INVALID_ARGUMENT for a bad frame or options and
+/// QR_ERR_UNSUPPORTED in builds without the reader. Thread-safe.
+QR_API int32_t qr_read(const qr_frame* frame, const qr_read_options* options,
+                       qr_buffer** out);
 
 #ifdef __cplusplus
 }

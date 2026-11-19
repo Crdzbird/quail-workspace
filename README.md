@@ -3,14 +3,14 @@
 quail is a Dart and Flutter package family that generates and reads QR codes
 on one deterministic C++20 core. C++ computes, Flutter paints.
 
-Status: milestone M5 (animation and render caching). Nothing is
+Status: milestone M6 (reader core). Nothing is
 published and no public API is stable yet.
 
 ## Packages
 
 | Folder | What it is | State |
 |---|---|---|
-| `quail` | Headless Dart API, FFI bindings, build hook, C++ core | M1: spec encoder in C++ and a byte-identical pure-Dart reference encoder; reader spike from M0 |
+| `quail` | Headless Dart API, FFI bindings, build hook, C++ core | Generator (M1 to M4) and reader core (M6): `QuailReader`, pipelines, multi-code tracking, typed content and `ContentGuard` |
 | `quail_web` | WASM backend through `dart:js_interop` | M0 spike: loads `quail.wasm` and decodes in the browser |
 | `quail_flutter` | Widgets, painters, animation, scanner UI | M5: `QuailCode` with brushes, backgrounds, logos, contrast guard, animation (`QuailMotion`) and background scene builds |
 | `quail_camera` | `FrameSource` on the official `camera` plugin | skeleton |
@@ -118,6 +118,28 @@ Not yet at M4: frame and caption helpers.
 
 Not yet: styled codes and animation on the web (M10), frame and caption
 helpers.
+
+## What M6 has verified
+
+- `qr_read` (C ABI 0.5) round-trips ASCII, CJK, Hangul, emoji and binary
+  payloads at all 160 version and level pairs, reads gray8, RGBA and BGRA
+  with padded rows, maps corners back through crop and rotation, and finds
+  up to 16 codes per frame (native tests with clang, GCC and ASan).
+- Malformed frames and options are rejected before any pixel is read; a
+  libFuzzer run of 3.6 million inputs under ASan and UBSan found no crash.
+- `QuailReader` decodes on a worker isolate with latest-frame-wins
+  back-pressure, runtime pipeline changes and clean shutdown.
+- Content parsers and builders round-trip every special character of their
+  formats; malformed input becomes `MalformedContent`, never an exception;
+  `ContentGuard` flags dangerous schemes, `user@host` tricks, homograph
+  hosts, shorteners, bad IBANs and bad Bech32 addresses (ADR 0012).
+- quail line coverage 100% over 256 tests.
+- A clean 1280 x 720 frame decodes in under 1 ms on a Pixel 7 Pro; the
+  library stays within the ADR 0011 size budgets. Details:
+  [benchmarks/reader-m6.md](benchmarks/reader-m6.md).
+
+Not yet: the corpus, quality hints and styled-code second chance (M7),
+camera and scanner UI (M8), EIP-55 and Base58Check address checksums.
 
 ## Building the web assets
 

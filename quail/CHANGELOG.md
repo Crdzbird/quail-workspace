@@ -1,5 +1,28 @@
 # Changelog
 
+## 0.0.6-dev.0
+
+- M6 reader core. C ABI 0.5 adds `qr_read` (frames in gray8, RGBA or BGRA
+  with stride, crop and rotation; every zxing-cpp reader option) and
+  `QR_ERR_FORMAT_NOT_COMPILED`.
+- `QuailReader` decodes on a worker isolate with one copy per frame and
+  latest-frame-wins scanning (ADR 0008); `decodeFrame` reads on the
+  calling isolate; `decodeImage` takes an injected codec.
+- `QrReadResult` with text (UTF-8 by default, ECI aware, invalid text
+  reported), raw and ECI bytes, version, level, mask, unused error
+  correction, orientation, mirrored and inverted flags, structured-append
+  info and corners in source pixels.
+- `QrReadPipeline` presets (`fast`, `balanced`, `thorough`, `stillImage`)
+  with adaptive escalation inside a time budget.
+- Multi-code selection (`QrSelection`) and cross-frame tracking
+  (`ScanTracker`, `scanEvents`): confirmation, dedupe, cooldown, once mode
+  and lifecycle events.
+- Typed content (`QrContent`) with parsers and builders for URLs, Wi-Fi,
+  vCard, MeCard, calendar events, geo, tel, SMS, email, EPC payments,
+  otpauth, crypto payment URIs and deep links, and an offline advisory
+  `ContentGuard` (ADR 0012).
+- Linux and Android builds link libm, which the reader needs.
+
 ## 0.0.5-dev.0
 
 - M4: logo solver (ADR 0015) with per-block budget, function pattern checks,

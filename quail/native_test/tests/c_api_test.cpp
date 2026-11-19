@@ -70,7 +70,7 @@ std::string Text(const qr_buffer* b) {
 }
 
 TEST(CApi, StatusMessagesAndNullBuffers) {
-  for (int32_t s = 0; s <= QR_ERR_OUT_OF_MEMORY; ++s) {
+  for (int32_t s = 0; s <= QR_ERR_FORMAT_NOT_COMPILED; ++s) {
     EXPECT_NE(std::string(qr_status_message(s)), "unknown status");
   }
   EXPECT_STREQ(qr_status_message(-1), "unknown status");
@@ -78,7 +78,7 @@ TEST(CApi, StatusMessagesAndNullBuffers) {
   EXPECT_EQ(qr_buffer_data(nullptr), nullptr);
   EXPECT_EQ(qr_buffer_size(nullptr), 0);
   qr_buffer_free(nullptr);
-  EXPECT_EQ(qr_abi_version(), 4U);
+  EXPECT_EQ(qr_abi_version(), 5U);
 }
 
 TEST(CApi, PipelineMatchesTheCoreByteForByte) {
