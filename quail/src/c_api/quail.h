@@ -16,7 +16,7 @@ extern "C" {
 
 /// Major and minor version of the C ABI. qr_abi_version() packs them as
 /// (major << 16) | minor. The Dart side refuses a different major version.
-enum qr_abi_version_parts { QR_ABI_MAJOR = 0, QR_ABI_MINOR = 5 };
+enum qr_abi_version_parts { QR_ABI_MAJOR = 0, QR_ABI_MINOR = 6 };
 
 /// Status codes returned by every fallible function.
 enum qr_status_code {
@@ -347,6 +347,14 @@ typedef struct qr_read_options {
   int32_t downscale_factor;
   /// Most symbols to return, 1 to 16.
   int32_t max_symbols;
+  /// 1 to run the second chance (ADR 0018) when the primary passes decode
+  /// nothing.
+  int32_t second_chance;
+  /// Optional style hint: one byte per module of the expected symbol, non
+  /// zero where the caller knows modules are hidden (a logo); NULL with
+  /// length 0 for none. At most 31329 bytes.
+  const uint8_t* hint_hidden;
+  int64_t hint_hidden_length;
 } qr_read_options;
 
 /// Reads every symbol in frame and stores the results in a new buffer at
@@ -355,6 +363,25 @@ typedef struct qr_read_options {
 /// QR_ERR_UNSUPPORTED in builds without the reader. Thread-safe.
 QR_API int32_t qr_read(const qr_frame* frame, const qr_read_options* options,
                        qr_buffer** out);
+
+/// Frame quality (R18). Set struct_size to sizeof(qr_quality).
+typedef struct qr_quality {
+  /// Size of this struct in bytes, for versioning.
+  uint32_t struct_size;
+  /// Mean squared Laplacian of the luminance over the squared contrast;
+  /// low values mean blur.
+  double sharpness;
+  /// 5th to 95th luminance percentile spread, 0 to 255.
+  double contrast;
+  /// Mean luminance, 0 to 255.
+  double brightness;
+  /// Share of 16-pixel tiles whose mean is 245 or more, 0 to 1.
+  double glare;
+} qr_quality;
+
+/// Measures the quality of the cropped and rotated frame. Same frame rules
+/// as qr_read; QR_ERR_UNSUPPORTED in builds without the reader.
+QR_API int32_t qr_measure(const qr_frame* frame, qr_quality* out);
 
 #ifdef __cplusplus
 }

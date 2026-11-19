@@ -49,4 +49,15 @@ final class ReadOptionsStruct extends Struct {
   /// Most symbols to return.
   @Int32()
   external int maxSymbols;
+
+  /// 1 to run the second chance.
+  @Int32()
+  external int secondChance;
+
+  /// Optional hidden-module hint.
+  external Pointer<Uint8> hintHidden;
+
+  /// Bytes at [hintHidden].
+  @Int64()
+  external int hintHiddenLength;
 }

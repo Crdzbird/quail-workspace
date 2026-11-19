@@ -46,6 +46,14 @@ class Matrix {
   std::vector<uint8_t> function_;
 };
 
+/// The 15-bit format information word for `ecc` and `mask`, masked with
+/// 0x5412 (ISO/IEC 18004:2015 section 7.9).
+uint32_t FormatWord(EccLevel ecc, int mask);
+
+/// The 18-bit version information word for `version` 7 to 40 (section
+/// 7.10).
+uint32_t VersionWord(int version);
+
 /// True when mask pattern `mask` inverts the module in row `y`, column `x`
 /// (ISO/IEC 18004:2015 Table 10).
 bool MaskInverts(int mask, int x, int y);

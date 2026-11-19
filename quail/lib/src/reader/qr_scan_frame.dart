@@ -1,3 +1,4 @@
+import 'package:quail/src/reader/qr_frame_quality.dart';
 import 'package:quail/src/reader/qr_read_result.dart';
 
 /// Everything one frame produced.
@@ -13,6 +14,7 @@ final class QrScanFrame {
     int height,
     Duration? timestamp,
     int dropped,
+    QrFrameQuality? quality,
   }) = QrScanFrame._;
 
   const new _({
@@ -25,6 +27,7 @@ final class QrScanFrame {
     this.height = 0,
     this.timestamp,
     this.dropped = 0,
+    this.quality,
   });
 
   /// Decoded symbols (and undecoded ones when the caller asked for them).
@@ -55,6 +58,9 @@ final class QrScanFrame {
   /// Frames skipped before this one because the reader was busy.
   final int dropped;
 
+  /// Frame quality, when the pipeline measures it.
+  final QrFrameQuality? quality;
+
   /// A copy reporting [count] dropped frames.
   QrScanFrame withDropped(int count) => QrScanFrame(
     results: results,
@@ -66,5 +72,6 @@ final class QrScanFrame {
     height: height,
     timestamp: timestamp,
     dropped: count,
+    quality: quality,
   );
 }

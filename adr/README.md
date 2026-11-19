@@ -18,6 +18,8 @@
 | 0014 | Go bridge | Accepted in principle: not in v1 |
 | [0015](0015-logo-solver.md) | Logo solver and excavation | Accepted |
 | [0016](0016-animation-and-render-caching.md) | Animation and render caching | Accepted |
+| 0017 | quail_crypto sub-package (hashlib, cipherlib) | Open question to the owner |
+| [0018](0018-reader-intelligence.md) | Reader intelligence: second chance, quality, geometry, corpus | Accepted |
 
 Measurements recorded so far (M0, release builds, QR-only reader, `-O3`):
 

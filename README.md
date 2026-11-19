@@ -3,7 +3,7 @@
 quail is a Dart and Flutter package family that generates and reads QR codes
 on one deterministic C++20 core. C++ computes, Flutter paints.
 
-Status: milestone M6 (reader core). Nothing is
+Status: milestone M7 (reader intelligence). Nothing is
 published and no public API is stable yet.
 
 ## Packages
@@ -138,8 +138,24 @@ helpers.
   library stays within the ADR 0011 size budgets. Details:
   [benchmarks/reader-m6.md](benchmarks/reader-m6.md).
 
-Not yet: the corpus, quality hints and styled-code second chance (M7),
-camera and scanner UI (M8), EIP-55 and Base58Check address checksums.
+Not yet at M6: EIP-55 and Base58Check address checksums.
+
+## What M7 has verified
+
+- A reproducible generated corpus (693 images: 51 styles under 13
+  conditions, plus code-free images) with an evaluation harness.
+- The second chance (ADR 0018) reads styled eyes that zxing-cpp misses:
+  decode rate 89.4% to 97.9% on the corpus, no wrong payloads, no false
+  positives. Its Reed-Solomon decoder handles errors and erasures (12,000
+  random blocks at the bound) and the matrix decoder reads all 160
+  version and level pairs with injected errors.
+- Frame quality and debounced scan hints, calibrated on the corpus.
+- Overlay geometry checked on rendered pixels for every rotation, mirror
+  and fit combination.
+- Details: [benchmarks/reader-m7.md](benchmarks/reader-m7.md).
+
+Not yet: photographed corpus images (need licensed photos), camera and
+scanner UI (M8), EIP-55 and Base58Check address checksums.
 
 ## Building the web assets
 

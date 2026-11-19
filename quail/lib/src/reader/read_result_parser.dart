@@ -70,6 +70,7 @@ QrReadResult readOneResult(
       inverted: flags & 2 != 0,
       readerInit: flags & 8 != 0,
       contentType: type,
+      secondChance: flags & 16 != 0,
       structuredAppend: sequenceSize > 0 && sequenceIndex >= 0
           ? QrStructuredAppend(
               index: sequenceIndex,

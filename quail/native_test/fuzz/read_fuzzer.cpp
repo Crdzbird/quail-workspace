@@ -26,6 +26,12 @@ extern "C" int LLVMFuzzerTestOneInput(const uint8_t* data, std::size_t size) {
   frame.struct_size = (pick & 1U) != 0 ? sizeof(frame) : frame.struct_size;
   options.struct_size =
       (pick & 2U) != 0 ? sizeof(options) : options.struct_size;
+  options.hint_hidden = nullptr;
+  options.hint_hidden_length = 0;
+  if ((pick & 8U) != 0 && size > 0) {
+    options.hint_hidden = data;
+    options.hint_hidden_length = static_cast<int64_t>(size < 441 ? size : 441);
+  }
   frame.pixels = size == 0 ? nullptr : data;
   frame.length = static_cast<int64_t>(size);
   if ((pick & 4U) != 0) {

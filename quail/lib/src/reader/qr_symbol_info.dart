@@ -20,6 +20,7 @@ final class QrSymbolInfo {
     required bool readerInit,
     required QrContentType contentType,
     QrStructuredAppend? structuredAppend,
+    bool secondChance,
   }) = QrSymbolInfo._;
 
   const new _({
@@ -36,6 +37,7 @@ final class QrSymbolInfo {
     required this.readerInit,
     required this.contentType,
     this.structuredAppend,
+    this.secondChance = false,
   });
 
   /// zxing-cpp's name of the format, for example `QR Code`.
@@ -77,4 +79,7 @@ final class QrSymbolInfo {
 
   /// Structured-append position, if any.
   final QrStructuredAppend? structuredAppend;
+
+  /// Whether quail's second chance decoded it (ADR 0018).
+  final bool secondChance;
 }

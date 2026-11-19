@@ -1,7 +1,7 @@
 # quail C ABI
 
 The C ABI in `quail/src/c_api/quail.h` is what the Dart package, the WASM
-build and any future wrapper (React, Vue, Svelte, Go) call. ABI version 0.5.
+build and any future wrapper (React, Vue, Svelte, Go) call. ABI version 0.6.
 
 ## Rules
 
@@ -34,6 +34,7 @@ build and any future wrapper (React, Vue, Svelte, Go) call. ABI version 0.5.
 | `qr_roles` | Role, group, codeword and bit of every module of a version |
 | `qr_logo_solve` | Logo placement against the Reed-Solomon budget (ADR 0015) |
 | `qr_read` | Every symbol in a `qr_frame` with `qr_read_options` (ADR 0008) |
+| `qr_measure` | Sharpness, contrast, brightness and glare of a `qr_frame` (ADR 0018) |
 | `qr_status_message`, `qr_buffer_*`, `qr_abi_version`, `qr_has_reader` | Support |
 | `qr_spike_decode_gray8` | M0 reader spike, kept for the gallery spike page |
 
@@ -65,7 +66,11 @@ The result buffer is little-endian: `u32` magic `0x31525251` ("QRR1"),
 | format name, symbology identifier, sequence id, text, raw bytes, ECI bytes, error message | 7 x (`u32` length, bytes) |
 
 Corners are mapped back through the crop and rotation to the frame the
-caller passed.
+caller passed. Flag 16 marks a symbol decoded by the second chance (ADR
+0018), which runs when `second_chance` is 1 and the zxing-cpp passes
+decoded nothing. `hint_hidden` (at most 31,329 bytes, one per module of
+the expected symbol) marks modules a logo hides; the second chance
+corrects their codewords as erasures.
 
 ## Typical flow
 

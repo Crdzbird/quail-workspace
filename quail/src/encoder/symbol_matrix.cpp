@@ -16,6 +16,8 @@ bool Bit(uint32_t value, int index) {
   return ((value >> static_cast<unsigned>(index)) & 1U) != 0;
 }
 
+}
+
 uint32_t FormatWord(EccLevel ecc, int mask) {
   const auto data = (static_cast<uint32_t>(FormatBits(ecc)) << 3U) |
                     static_cast<uint32_t>(mask);
@@ -33,8 +35,6 @@ uint32_t VersionWord(int version) {
     remainder = (remainder << 1U) ^ ((remainder >> 11U) * 0x1F25U);
   }
   return (data << 12U) | remainder;
-}
-
 }
 
 bool MaskInverts(int mask, int x, int y) {

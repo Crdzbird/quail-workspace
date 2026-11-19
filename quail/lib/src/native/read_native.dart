@@ -4,6 +4,7 @@ library;
 import 'dart:ffi';
 
 import 'package:quail/src/native/frame_struct.dart';
+import 'package:quail/src/native/quality_struct.dart';
 import 'package:quail/src/native/read_options_struct.dart';
 
 /// Reads every symbol in a frame; see `qr_read`. Not a leaf call, so a long
@@ -20,3 +21,9 @@ external int qrRead(
   Pointer<ReadOptionsStruct> options,
   Pointer<Pointer<Void>> out,
 );
+
+/// Measures frame quality; see `qr_measure`.
+@Native<Int32 Function(Pointer<FrameStruct>, Pointer<QualityStruct>)>(
+  symbol: 'qr_measure',
+)
+external int qrMeasure(Pointer<FrameStruct> frame, Pointer<QualityStruct> out);

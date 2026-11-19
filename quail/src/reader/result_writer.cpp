@@ -1,6 +1,8 @@
 /* SPDX-License-Identifier: Apache-2.0 */
 #include "reader/result_writer.h"
 
+#include <algorithm>
+#include <cstddef>
 #include <cstdint>
 #include <string>
 #include <string_view>
@@ -10,6 +12,7 @@
 #include "Barcode.h"
 #include "BarcodeFormat.h"
 #include "reader/frame.h"
+#include "reader/symbol.h"
 
 namespace quail::reader {
 namespace {
@@ -91,46 +94,64 @@ int32_t UecPerMille(std::string_view text) {
   return value > 1000 ? -1 : value;
 }
 
-void WriteOne(Writer& w, const ZXing::Barcode& b, const Frame& frame) {
-  const auto& error = b.error();
-  w.I32(static_cast<int32_t>(error.type()));
-  w.I32(ToInt(b.extra(ZXing::BarcodeExtra::Version)));
-  w.I32(EccIndex(b.extra(ZXing::BarcodeExtra::ECLevel)));
-  w.I32(ToInt(b.extra(ZXing::BarcodeExtra::DataMask)));
-  w.I32(UecPerMille(b.extra(ZXing::BarcodeExtra::UEC)));
-  w.I32(b.orientation());
-  const uint32_t flags = (b.isMirrored() ? 1U : 0U) |
-                         (b.isInverted() ? 2U : 0U) | (b.hasECI() ? 4U : 0U) |
-                         (b.readerInit() ? 8U : 0U);
-  w.U32(flags);
-  w.I32(static_cast<int32_t>(b.contentType()));
-  w.I32(b.sequenceSize());
-  w.I32(b.sequenceIndex());
-  for (const auto& corner : b.position()) {
-    const Point p = ToSource(frame, {.x = corner.x, .y = corner.y});
+void WriteOne(Writer& w, const Symbol& s, const Frame& frame) {
+  for (const int32_t v :
+       {s.error, s.version, s.ecc, s.mask, s.uec, s.orientation}) {
+    w.I32(v);
+  }
+  w.U32(s.flags);
+  for (const int32_t v : {s.content_type, s.sequence_size, s.sequence_index}) {
+    w.I32(v);
+  }
+  for (const Point& corner : s.corners) {
+    const Point p = ToSource(frame, corner);
     w.I32(p.x);
     w.I32(p.y);
   }
-  w.Text(ZXing::Name(b.format()));
-  w.Text(b.symbologyIdentifier());
-  w.Text(b.sequenceId());
-  w.Text(b.text());
-  const auto& raw = b.bytes();
-  w.Bytes(raw.data(), raw.size());
-  const auto eci = b.bytesECI();
-  w.Bytes(eci.data(), eci.size());
-  w.Text(error.msg());
+  w.Text(s.format);
+  w.Text(s.symbology);
+  w.Text(s.sequence_id);
+  w.Text(s.text);
+  w.Bytes(s.bytes.data(), s.bytes.size());
+  w.Bytes(s.bytes_eci.data(), s.bytes_eci.size());
+  w.Text(s.error_message);
 }
 
 }
 
-std::vector<uint8_t> WriteResults(const ZXing::Barcodes& barcodes,
+Symbol FromBarcode(const ZXing::Barcode& b) {
+  Symbol s;
+  s.error = static_cast<int32_t>(b.error().type());
+  s.version = ToInt(b.extra(ZXing::BarcodeExtra::Version));
+  s.ecc = EccIndex(b.extra(ZXing::BarcodeExtra::ECLevel));
+  s.mask = ToInt(b.extra(ZXing::BarcodeExtra::DataMask));
+  s.uec = UecPerMille(b.extra(ZXing::BarcodeExtra::UEC));
+  s.orientation = b.orientation();
+  s.flags = (b.isMirrored() ? 1U : 0U) | (b.isInverted() ? 2U : 0U) |
+            (b.hasECI() ? 4U : 0U) | (b.readerInit() ? 8U : 0U);
+  s.content_type = static_cast<int32_t>(b.contentType());
+  s.sequence_size = b.sequenceSize();
+  s.sequence_index = b.sequenceIndex();
+  std::ranges::transform(b.position(), s.corners.begin(), [](const auto& c) {
+    return Point{.x = c.x, .y = c.y};
+  });
+  s.format = std::string(ZXing::Name(b.format()));
+  s.symbology = b.symbologyIdentifier();
+  s.sequence_id = b.sequenceId();
+  s.text = b.text();
+  s.bytes = b.bytes();
+  s.bytes_eci = b.bytesECI();
+  s.error_message = b.error().msg();
+  return s;
+}
+
+std::vector<uint8_t> WriteSymbols(const std::vector<Symbol>& symbols,
                                   const Frame& frame) {
   Writer w;
   w.U32(kResultMagic);
-  w.U32(static_cast<uint32_t>(barcodes.size()));
-  for (const auto& barcode : barcodes) {
-    WriteOne(w, barcode, frame);
+  w.U32(static_cast<uint32_t>(symbols.size()));
+  for (const auto& symbol : symbols) {
+    WriteOne(w, symbol, frame);
   }
   return w.Take();
 }

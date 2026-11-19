@@ -3,6 +3,7 @@
 #define QUAIL_READER_READ_OPTIONS_H_
 
 #include <cstdint>
+#include <span>
 
 #include "ReaderOptions.h"
 
@@ -43,6 +44,12 @@ struct ReadOptions {
   int32_t downscale_threshold = 500;
   int32_t downscale_factor = 3;
   int32_t max_symbols = 1;
+  /// Run the second chance (ADR 0018) when the primary passes decode
+  /// nothing.
+  bool second_chance = false;
+  /// Modules the caller knows are hidden (a style hint), one byte per
+  /// module of the expected symbol, or empty.
+  std::span<const uint8_t> hidden;
 };
 
 /// Checks `options` and fills `out`: kInvalidArgument for out-of-range

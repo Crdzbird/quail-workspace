@@ -1,5 +1,7 @@
 /* SPDX-License-Identifier: Apache-2.0 */
+#include <cstddef>
 #include <cstdint>
+#include <span>
 #include <utility>
 #include <vector>
 
@@ -7,7 +9,9 @@
 #include "quail_buffer.h"
 
 #if QUAIL_WITH_READER
+#include "ImageView.h"
 #include "reader/frame.h"
+#include "reader/quality.h"
 #include "reader/read_options.h"
 #include "reader/reader.h"
 #endif
@@ -61,12 +65,29 @@ quail::reader::ReadOptions ToOptions(const qr_read_options& o) {
       .downscale_threshold = o.downscale_threshold,
       .downscale_factor = o.downscale_factor,
       .max_symbols = o.max_symbols,
+      .second_chance = o.second_chance != 0,
+      .hidden = o.hint_hidden_length > 0
+                    ? std::span<const uint8_t>(
+                          o.hint_hidden,
+                          static_cast<std::size_t>(o.hint_hidden_length))
+                    : std::span<const uint8_t>(),
   };
+}
+
+ZXing::ImageFormat ViewFormat(quail::reader::PixelFormat format) {
+  switch (format) {
+    case quail::reader::PixelFormat::kGray8:
+      return ZXing::ImageFormat::Lum;
+    case quail::reader::PixelFormat::kRgba8888:
+      return ZXing::ImageFormat::RGBA;
+    case quail::reader::PixelFormat::kBgra8888:
+      break;
+  }
+  return ZXing::ImageFormat::BGRA;
 }
 #endif
 
 bool ValidFormatValue(int32_t format) { return format >= 0 && format <= 2; }
-
 }
 
 extern "C" {
@@ -80,7 +101,9 @@ int32_t qr_read(const qr_frame* frame, const qr_read_options* options,
   if (frame == nullptr || options == nullptr ||
       frame->struct_size < sizeof(qr_frame) ||
       options->struct_size < sizeof(qr_read_options) ||
-      !ValidFormatValue(frame->format)) {
+      !ValidFormatValue(frame->format) || options->hint_hidden_length < 0 ||
+      options->hint_hidden_length > 31329 ||
+      (options->hint_hidden_length > 0 && options->hint_hidden == nullptr)) {
     return QR_ERR_INVALID_ARGUMENT;
   }
 #if QUAIL_WITH_READER
@@ -94,6 +117,40 @@ int32_t qr_read(const qr_frame* frame, const qr_read_options* options,
     return quail::c_api::Emit(std::move(bytes), out);
   });
 #else
+  return QR_ERR_UNSUPPORTED;
+#endif
+}
+
+int32_t qr_measure(const qr_frame* frame, qr_quality* out) {
+  if (frame == nullptr || out == nullptr ||
+      out->struct_size < sizeof(qr_quality) ||
+      frame->struct_size < sizeof(qr_frame) ||
+      !ValidFormatValue(frame->format)) {
+    return QR_ERR_INVALID_ARGUMENT;
+  }
+#if QUAIL_WITH_READER
+  return quail::c_api::Guard([&] {
+    const auto f = ToFrame(*frame);
+    if (!quail::reader::ValidFrame(f)) {
+      return static_cast<int32_t>(QR_ERR_INVALID_ARGUMENT);
+    }
+    const auto crop = quail::reader::EffectiveCrop(f);
+    const auto view =
+        ZXing::ImageView(f.pixels, f.width, f.height, ViewFormat(f.format),
+                         f.row_stride)
+            .cropped(crop.left, crop.top, crop.width, crop.height);
+    const auto q = quail::reader::Measure(view);
+    out->sharpness = q.sharpness;
+    out->contrast = q.contrast;
+    out->brightness = q.brightness;
+    out->glare = q.glare;
+    return static_cast<int32_t>(QR_OK);
+  });
+#else
+  out->sharpness = 0;
+  out->contrast = 0;
+  out->brightness = 0;
+  out->glare = 0;
   return QR_ERR_UNSUPPORTED;
 #endif
 }

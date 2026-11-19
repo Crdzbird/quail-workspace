@@ -1,3 +1,5 @@
+import 'dart:typed_data';
+
 import 'package:meta/meta.dart';
 import 'package:quail/src/reader/qr_binarizer.dart';
 import 'package:quail/src/reader/qr_format.dart';
@@ -18,6 +20,8 @@ final class QrReadOptions {
     int downscaleThreshold,
     int downscaleFactor,
     int maxSymbols,
+    bool secondChance,
+    Uint8List? hiddenModules,
   }) = QrReadOptions._;
 
   const new _({
@@ -32,6 +36,8 @@ final class QrReadOptions {
     this.downscaleThreshold = 500,
     this.downscaleFactor = 3,
     this.maxSymbols = 1,
+    this.secondChance = true,
+    this.hiddenModules,
   });
 
   /// Formats to look for.
@@ -67,8 +73,12 @@ final class QrReadOptions {
   /// Most symbols per frame (1 to 16).
   final int maxSymbols;
 
-  /// Format bits for the C ABI.
-  int get formatBits => formats.fold(0, (bits, f) => bits | f.bit);
+  /// Run quail's second chance for styled codes when this pass decodes
+  /// nothing (ADR 0018).
+  final bool secondChance;
+
+  /// A style hint: one byte per module, non-zero where a logo hides it.
+  final Uint8List? hiddenModules;
 
   /// A copy with [returnErrors] set, for adaptive escalation.
   QrReadOptions withErrors() => QrReadOptions(
@@ -83,5 +93,7 @@ final class QrReadOptions {
     downscaleThreshold: downscaleThreshold,
     downscaleFactor: downscaleFactor,
     maxSymbols: maxSymbols,
+    secondChance: secondChance,
+    hiddenModules: hiddenModules,
   );
 }
