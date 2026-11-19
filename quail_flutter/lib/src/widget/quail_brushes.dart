@@ -1,10 +1,13 @@
 import 'dart:ui';
 
+import 'package:flutter/foundation.dart' show immutable, mapEquals;
+
 import 'package:quail/quail.dart';
 import 'package:quail_flutter/src/brush/qr_brush.dart';
 import 'package:quail_flutter/src/brush/solid_brush.dart';
 
 /// The brush of every layer: [foreground] unless [layers] overrides it.
+@immutable
 final class QuailBrushes {
   /// Creates brushes.
   const factory({QrBrush foreground, Map<LayerRole, QrBrush> layers}) =
@@ -23,4 +26,18 @@ final class QuailBrushes {
 
   /// The brush of [role].
   QrBrush of(LayerRole role) => layers[role] ?? foreground;
+
+  @override
+  bool operator ==(Object other) =>
+      other is QuailBrushes &&
+      other.foreground == foreground &&
+      mapEquals(other.layers, layers);
+
+  @override
+  int get hashCode => Object.hash(
+    foreground,
+    Object.hashAllUnordered([
+      for (final MapEntry(:key, :value) in layers.entries) (key, value),
+    ]),
+  );
 }

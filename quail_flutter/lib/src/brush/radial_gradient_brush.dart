@@ -2,10 +2,12 @@ import 'dart:math' as math;
 
 import 'dart:ui';
 
+import 'package:flutter/foundation.dart' show immutable, listEquals;
 import 'package:flutter/painting.dart' show Alignment;
 import 'package:quail_flutter/src/brush/qr_brush.dart';
 
 /// A radial gradient; [radius] is a fraction of the shorter side.
+@immutable
 final class RadialGradientBrush implements QrBrush {
   /// Creates a gradient through [colors] at optional [stops].
   const factory({
@@ -42,4 +44,20 @@ final class RadialGradientBrush implements QrBrush {
       colors,
       stops,
     );
+
+  @override
+  bool operator ==(Object other) =>
+      other is RadialGradientBrush &&
+      listEquals(other.colors, colors) &&
+      listEquals(other.stops, stops) &&
+      other.center == center &&
+      other.radius == radius;
+
+  @override
+  int get hashCode => Object.hash(
+    Object.hashAll(colors),
+    stops == null ? null : Object.hashAll(stops!),
+    center,
+    radius,
+  );
 }

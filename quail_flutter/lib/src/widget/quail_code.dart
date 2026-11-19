@@ -1,12 +1,13 @@
 import 'package:flutter/widgets.dart';
 import 'package:quail/quail.dart';
-import 'package:quail_flutter/src/contrast/contrast_report.dart';
+import 'package:quail_flutter/src/contrast/qr_contrast_guard.dart';
+import 'package:quail_flutter/src/motion/quail_motion.dart';
 import 'package:quail_flutter/src/widget/qr_background.dart';
 import 'package:quail_flutter/src/widget/quail_brushes.dart';
 import 'package:quail_flutter/src/widget/quail_code_state.dart';
 import 'package:quail_flutter/src/widget/quail_logo.dart';
 
-/// Paints [data] as a styled QR code (R3, R4, R5, R9, R12).
+/// Paints [data] as a styled QR code (R3, R4, R5, R8, R9, R12).
 ///
 /// Geometry is built by the C++ core once per change of data, options,
 /// style or logo and cached as paths; repaints only fill those paths.
@@ -20,11 +21,11 @@ final class QuailCode extends StatefulWidget {
     QuailBrushes brushes,
     QrBackground background,
     QuailLogo? logo,
+    QuailMotion? motion,
     String? semanticsLabel,
     bool hideDataFromSemantics,
-    double contrastThreshold,
-    bool adjustContrast,
-    ValueChanged<QrContrastReport>? onContrastReport,
+    QrContrastGuard contrast,
+    bool buildInBackground,
     Widget Function(BuildContext context, Object error)? errorBuilder,
   }) = QuailCode._;
 
@@ -36,11 +37,11 @@ final class QuailCode extends StatefulWidget {
     this.brushes = const QuailBrushes(),
     this.background = const QrBackground(),
     this.logo,
+    this.motion,
     this.semanticsLabel,
     this.hideDataFromSemantics = false,
-    this.contrastThreshold = 3,
-    this.adjustContrast = true,
-    this.onContrastReport,
+    this.contrast = const QrContrastGuard(),
+    this.buildInBackground = true,
     this.errorBuilder,
   });
 
@@ -62,20 +63,21 @@ final class QuailCode extends StatefulWidget {
   /// Optional logo placed by the error correction budget.
   final QuailLogo? logo;
 
+  /// Transitions and reveal animation; null paints changes at once.
+  final QuailMotion? motion;
+
   /// Accessible label; defaults to "QR code: [data]".
   final String? semanticsLabel;
 
   /// Use "QR code" as the label so screen readers do not read the payload.
   final bool hideDataFromSemantics;
 
-  /// Contrast ratio the guard asks for (WCAG, 1 to 21).
-  final double contrastThreshold;
+  /// Contrast guard settings.
+  final QrContrastGuard contrast;
 
-  /// Lay a white veil over an image background that is too dark.
-  final bool adjustContrast;
-
-  /// Receives the contrast guard's report after each change.
-  final ValueChanged<QrContrastReport>? onContrastReport;
+  /// Build payloads of `backgroundBuildBytes` or more off the UI isolate;
+  /// the previous code stays on screen meanwhile.
+  final bool buildInBackground;
 
   /// Builds a replacement when the data cannot be encoded.
   final Widget Function(BuildContext context, Object error)? errorBuilder;

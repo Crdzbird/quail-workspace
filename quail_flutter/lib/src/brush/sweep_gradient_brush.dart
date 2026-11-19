@@ -2,10 +2,12 @@ import 'dart:math' as math;
 
 import 'dart:ui';
 
+import 'package:flutter/foundation.dart' show immutable, listEquals;
 import 'package:flutter/painting.dart' show Alignment;
 import 'package:quail_flutter/src/brush/qr_brush.dart';
 
 /// A sweep (conic) gradient around [center].
+@immutable
 final class SweepGradientBrush implements QrBrush {
   /// Creates a gradient through [colors] at optional [stops].
   const factory({
@@ -49,4 +51,22 @@ final class SweepGradientBrush implements QrBrush {
       startAngle,
       endAngle,
     );
+
+  @override
+  bool operator ==(Object other) =>
+      other is SweepGradientBrush &&
+      listEquals(other.colors, colors) &&
+      listEquals(other.stops, stops) &&
+      other.center == center &&
+      other.startAngle == startAngle &&
+      other.endAngle == endAngle;
+
+  @override
+  int get hashCode => Object.hash(
+    Object.hashAll(colors),
+    stops == null ? null : Object.hashAll(stops!),
+    center,
+    startAngle,
+    endAngle,
+  );
 }

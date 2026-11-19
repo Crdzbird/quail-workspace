@@ -1,8 +1,10 @@
+import 'package:flutter/foundation.dart' show immutable;
 import 'package:flutter/painting.dart';
 import 'package:quail_flutter/src/brush/qr_brush.dart';
 import 'package:quail_flutter/src/brush/solid_brush.dart';
 
 /// What sits behind the code (R4).
+@immutable
 final class QrBackground {
   /// Creates a background. [cornerRadius] is in modules.
   const factory({
@@ -40,4 +42,18 @@ final class QrBackground {
 
   /// Corner radius of the background in modules.
   final double cornerRadius;
+
+  @override
+  bool operator ==(Object other) =>
+      other is QrBackground &&
+      other.brush == brush &&
+      other.image == image &&
+      other.fit == fit &&
+      other.opacity == opacity &&
+      other.blendMode == blendMode &&
+      other.cornerRadius == cornerRadius;
+
+  @override
+  int get hashCode =>
+      Object.hash(brush, image, fit, opacity, blendMode, cornerRadius);
 }

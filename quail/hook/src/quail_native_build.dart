@@ -79,7 +79,10 @@ final class QuailNativeBuild {
         if (options.reader) ...ZxingManifest.definesFor(options.formats),
       },
       flags: [...flags.compile(cpp: true), ...flags.link],
-      libraries: [if (cSources.isNotEmpty) ZxingCLibrary.name],
+      libraries: [
+        if (cSources.isNotEmpty) ZxingCLibrary.name,
+        if (os == OS.android || os == OS.linux) 'm',
+      ],
       frameworks: const [],
       std: 'c++20',
       language: Language.cpp,

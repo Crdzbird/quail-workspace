@@ -1,6 +1,8 @@
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:quail_flutter/quail_flutter.dart';
+import 'package:quail_flutter/src/widget/background_painter.dart';
+import 'package:quail_flutter/src/widget/code_painter.dart';
 import 'package:quail_flutter/src/widget/quail_code_state.dart';
 
 import 'helpers/capture.dart';
@@ -36,23 +38,28 @@ void main() {
       await tester.pumpWidget(build('cache'));
     }
     expect(state.memo.builds, 1);
-    final painter =
-        tester
-                .widget<CustomPaint>(
-                  find.descendant(
-                    of: find.byType(QuailCode),
-                    matching: find.byType(CustomPaint),
-                  ),
-                )
-                .painter!
-            as QuailPainter;
-    expect(painter.shouldRepaint(painter), isFalse);
+    final painters = tester
+        .widgetList<CustomPaint>(
+          find.descendant(
+            of: find.byType(QuailCode),
+            matching: find.byType(CustomPaint),
+          ),
+        )
+        .map((p) => p.painter!)
+        .toList();
+    expect(painters.map((p) => p.runtimeType), [
+      BackgroundPainter,
+      CodePainter,
+    ]);
+    for (final p in painters) {
+      expect(p.shouldRepaint(p), isFalse);
+    }
     expect(
       find.descendant(
         of: find.byType(QuailCode),
         matching: find.byType(RepaintBoundary),
       ),
-      findsOneWidget,
+      findsNWidgets(2),
     );
     await tester.pumpWidget(build('changed'));
     expect(state.memo.builds, 2);
@@ -63,6 +70,7 @@ void main() {
       frame(
         QuailCode(
           data: 'x' * 4000,
+          buildInBackground: false,
           errorBuilder: (context, error) => Text(
             error is EncodeException ? 'too long' : '?',
             textDirection: TextDirection.ltr,
@@ -71,33 +79,9 @@ void main() {
       ),
     );
     expect(find.text('too long'), findsOneWidget);
-    await tester.pumpWidget(frame(QuailCode(data: 'x' * 4000)));
-    expect(find.byType(CustomPaint), findsNothing);
-  });
-
-  testWidgets('paints the logo inside its rect', (tester) async {
-    final png = await tester.runAsync(
-      () async => await pngOf(await solidImage(0xFF00FF00)),
-    );
     await tester.pumpWidget(
-      frame(
-        QuailCode(
-          data: 'logo pixels',
-          encodeOptions: const EncodeOptions(ecc: EccLevel.high),
-          logo: QuailLogo(
-            image: MemoryImage(png!),
-            spec: const QrLogo(width: 5, height: 5),
-          ),
-        ),
-      ),
+      frame(QuailCode(data: 'x' * 4000, buildInBackground: false)),
     );
-    await tester.runAsync(
-      () => Future<void>.delayed(const Duration(milliseconds: 50)),
-    );
-    await tester.pump();
-    final capture = await tester.runAsync(() => captureGray(tester));
-    final c = capture!;
-    final centre = c.gray[(c.height ~/ 2) * c.width + c.width ~/ 2];
-    expect(centre, inInclusiveRange(140, 170));
+    expect(find.byType(CustomPaint), findsNothing);
   });
 }

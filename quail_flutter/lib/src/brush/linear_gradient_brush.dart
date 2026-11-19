@@ -1,9 +1,11 @@
 import 'dart:ui';
 
+import 'package:flutter/foundation.dart' show immutable, listEquals;
 import 'package:flutter/painting.dart' show Alignment;
 import 'package:quail_flutter/src/brush/qr_brush.dart';
 
 /// A linear gradient between two alignments of the code's bounds.
+@immutable
 final class LinearGradientBrush implements QrBrush {
   /// Creates a gradient through [colors] at optional [stops].
   const factory({
@@ -40,4 +42,20 @@ final class LinearGradientBrush implements QrBrush {
       colors,
       stops,
     );
+
+  @override
+  bool operator ==(Object other) =>
+      other is LinearGradientBrush &&
+      listEquals(other.colors, colors) &&
+      listEquals(other.stops, stops) &&
+      other.begin == begin &&
+      other.end == end;
+
+  @override
+  int get hashCode => Object.hash(
+    Object.hashAll(colors),
+    stops == null ? null : Object.hashAll(stops!),
+    begin,
+    end,
+  );
 }

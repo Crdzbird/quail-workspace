@@ -17,6 +17,7 @@
 | 0013 | Micro QR, rMQR and structured append scope | Accepted in principle: phase 2 |
 | 0014 | Go bridge | Accepted in principle: not in v1 |
 | [0015](0015-logo-solver.md) | Logo solver and excavation | Accepted |
+| [0016](0016-animation-and-render-caching.md) | Animation and render caching | Proposed |
 
 Measurements recorded so far (M0, release builds, QR-only reader, `-O3`):
 
