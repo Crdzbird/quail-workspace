@@ -64,6 +64,7 @@ final class QuailNativeBuild {
       assetName: 'src/native/quail_native.dart',
       sources: [
         ..._coreSources(),
+        if (options.reader) ..._sourcesIn('reader'),
         ...zxingSources.where((s) => !s.endsWith('.c')),
       ],
       forcedIncludes: [if (options.reader) '${_zxing}quail/compat.h'],

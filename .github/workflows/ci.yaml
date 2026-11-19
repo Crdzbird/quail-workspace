@@ -176,12 +176,23 @@ jobs:
         run: tool/build_wasm.sh
       - run: flutter build apk --release
         working-directory: quail_gallery
-      - name: Check 16 KB alignment and exports
+      - name: Check 16 KB alignment, exports and size budget (ADR 0011)
         run: |
           llvm=$(ls -d "$ANDROID_NDK_LATEST_HOME"/toolchains/llvm/prebuilt/*/bin)
           tool/check_android_so.sh \
             quail_gallery/build/app/outputs/flutter-apk/app-release.apk \
-            "$llvm/llvm-readelf" "$llvm/llvm-nm"
+            "$llvm/llvm-readelf" "$llvm/llvm-nm" reader
+      - name: Build without the reader
+        working-directory: quail_gallery
+        run: |
+          printf '\nhooks:\n  user_defines:\n    quail:\n      reader: false\n' >> pubspec.yaml
+          flutter build apk --release
+      - name: Check the generator-only size budget (ADR 0011)
+        run: |
+          llvm=$(ls -d "$ANDROID_NDK_LATEST_HOME"/toolchains/llvm/prebuilt/*/bin)
+          tool/check_android_so.sh \
+            quail_gallery/build/app/outputs/flutter-apk/app-release.apk \
+            "$llvm/llvm-readelf" "$llvm/llvm-nm" generator
 
   apple:
     runs-on: macos-latest

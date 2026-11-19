@@ -4,8 +4,8 @@ import 'package:test/test.dart';
 
 void main() {
   group('C ABI', () {
-    test('reports version 0.4', () {
-      expect(quailAbiVersion(), equals(0x00000004));
+    test('reports version 0.5', () {
+      expect(quailAbiVersion(), equals(0x00000005));
     });
 
     test('is compatible with these bindings', () {
