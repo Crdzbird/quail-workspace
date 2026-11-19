@@ -1,0 +1,6 @@
+{
+  global:
+    qr_*;
+  local:
+    *;
+};

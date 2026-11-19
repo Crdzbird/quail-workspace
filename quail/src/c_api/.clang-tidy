@@ -1,0 +1,6 @@
+InheritParentConfig: true
+Checks: >
+  -cppcoreguidelines-use-enum-class,
+  -cppcoreguidelines-macro-usage,
+  -modernize-use-using,
+  -modernize-deprecated-headers

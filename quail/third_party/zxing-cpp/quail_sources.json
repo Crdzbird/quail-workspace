@@ -1,0 +1,99 @@
+{
+  "zxing_cpp": "v3.1.1",
+  "commit": "287c85df6f961c8efbfb5ffd736cd9457b8b890e",
+  "common": [
+    "Barcode.cpp",
+    "BarcodeFormat.cpp",
+    "BinaryBitmap.cpp",
+    "BitArray.cpp",
+    "BitMatrix.cpp",
+    "BitMatrixIO.cpp",
+    "BitSource.cpp",
+    "CharacterSet.cpp",
+    "ConcentricFinder.cpp",
+    "Content.cpp",
+    "CreateBarcode.cpp",
+    "ECI.cpp",
+    "Error.cpp",
+    "GTIN.cpp",
+    "GlobalHistogramBinarizer.cpp",
+    "GridSampler.cpp",
+    "HRI.cpp",
+    "HybridBinarizer.cpp",
+    "JSON.cpp",
+    "LocalGrid.cpp",
+    "MultiFormatReader.cpp",
+    "PerspectiveTransform.cpp",
+    "ReadBarcode.cpp",
+    "ReedSolomon.cpp",
+    "ResultPoint.cpp",
+    "TextDecoder.cpp",
+    "Utf.cpp",
+    "WhiteRectDetector.cpp",
+    "WriteBarcode.cpp",
+    "ZXingCpp.cpp",
+    "libzueci/zueci.c"
+  ],
+  "formats": {
+    "qrcode": [
+      "qrcode/QRBitMatrixParser.cpp",
+      "qrcode/QRCodecMode.cpp",
+      "qrcode/QRDataBlock.cpp",
+      "qrcode/QRDecoder.cpp",
+      "qrcode/QRDetector.cpp",
+      "qrcode/QRErrorCorrectionLevel.cpp",
+      "qrcode/QRFormatInformation.cpp",
+      "qrcode/QRReader.cpp",
+      "qrcode/QRVersion.cpp"
+    ],
+    "1d": [
+      "oned/ODCodabarReader.cpp",
+      "oned/ODCode128Reader.cpp",
+      "oned/ODCode39Reader.cpp",
+      "oned/ODCode93Reader.cpp",
+      "oned/ODDXFilmEdgeReader.cpp",
+      "oned/ODDataBarCommon.cpp",
+      "oned/ODDataBarExpandedBitDecoder.cpp",
+      "oned/ODDataBarExpandedReader.cpp",
+      "oned/ODDataBarLimitedReader.cpp",
+      "oned/ODDataBarReader.cpp",
+      "oned/ODITFReader.cpp",
+      "oned/ODMultiUPCEANReader.cpp",
+      "oned/ODReader.cpp",
+      "oned/ODTelepenReader.cpp",
+      "oned/ODUPCEANCommon.cpp"
+    ],
+    "aztec": [
+      "aztec/AZDecoder.cpp",
+      "aztec/AZDetector.cpp",
+      "aztec/AZReader.cpp"
+    ],
+    "datamatrix": [
+      "datamatrix/DMBitLayout.cpp",
+      "datamatrix/DMDataBlock.cpp",
+      "datamatrix/DMDecoder.cpp",
+      "datamatrix/DMDetector.cpp",
+      "datamatrix/DMReader.cpp",
+      "datamatrix/DMVersion.cpp"
+    ],
+    "maxicode": [
+      "maxicode/MCBitMatrixParser.cpp",
+      "maxicode/MCDecoder.cpp",
+      "maxicode/MCReader.cpp"
+    ],
+    "pdf417": [
+      "pdf417/MicroPDFReader.cpp",
+      "pdf417/PDF417.cpp",
+      "pdf417/PDFBarcodeValue.cpp",
+      "pdf417/PDFBoundingBox.cpp",
+      "pdf417/PDFCodewordDecoder.cpp",
+      "pdf417/PDFDecoder.cpp",
+      "pdf417/PDFDetectionResult.cpp",
+      "pdf417/PDFDetectionResultColumn.cpp",
+      "pdf417/PDFDetector.cpp",
+      "pdf417/PDFReader.cpp",
+      "pdf417/PDFScanningDecoder.cpp",
+      "pdf417/ZXBigInteger.cpp"
+    ]
+  }
+}

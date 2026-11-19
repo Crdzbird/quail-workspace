@@ -1,0 +1,21 @@
+name: quail_flutter
+description: >-
+  Flutter widgets, painters, animation and scanner UI for quail QR codes.
+version: 0.0.1-dev.0
+repository: https://github.com/Crdzbird/quail-workspace/tree/main/quail_flutter
+publish_to: none
+
+environment:
+  sdk: ^3.13.0
+  flutter: ">=3.47.0"
+
+dependencies:
+  flutter:
+    sdk: flutter
+  quail:
+    path: ../quail
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+  very_good_analysis: ^11.0.0

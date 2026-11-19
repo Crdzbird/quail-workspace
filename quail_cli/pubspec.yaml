@@ -1,0 +1,17 @@
+name: quail_cli
+description: >-
+  Command line batch rendering and export for quail QR codes.
+version: 0.0.1-dev.0
+repository: https://github.com/Crdzbird/quail-workspace/tree/main/quail_cli
+publish_to: none
+
+environment:
+  sdk: ^3.13.0
+
+dependencies:
+  quail:
+    path: ../quail
+
+dev_dependencies:
+  test: ^1.33.0
+  very_good_analysis: ^11.0.0

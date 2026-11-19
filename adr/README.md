@@ -1,0 +1,29 @@
+# Architecture decision records
+
+| ADR | Title | Status |
+|---|---|---|
+| [0001](0001-name-license-sdk.md) | Name, license and minimum SDK | Accepted |
+| [0002](0002-native-build-and-prebuilts.md) | Native build tool and prebuilt binaries | Proposed |
+| [0003](0003-decoder-backend.md) | Decoder backend and in-house matrix decoder scope | Proposed |
+| [0004](0004-web-strategy.md) | Web strategy | Accepted |
+| 0005 | Integer and fixed-point maths for determinism | To write before M1 |
+| 0006 | Path IR binary format and versioning | To write before M2 |
+| 0007 | PNG writer in the core or Flutter only | To write before M2 |
+| 0008 | Reader threading and frame transport | To write before M6 |
+| [0009](0009-camera-strategy.md) | Camera strategy and platform matrix | Proposed |
+| 0010 | Default reader formats and their size cost | To write before M6 |
+| 0011 | Binary size budget per ABI | To write before M6 |
+| 0012 | Content parser design and ContentGuard policies | To write before M6 |
+| 0013 | Micro QR, rMQR and structured append scope | Accepted in principle: phase 2 |
+| 0014 | Go bridge | Accepted in principle: not in v1 |
+
+Measurements recorded so far (M0, release builds, QR-only reader, `-O3`):
+
+| Target | libquail size | Exports |
+|---|---|---|
+| Android arm64-v8a | 635,264 bytes | 3 (`qr_*`) |
+| Android armeabi-v7a | 519,796 bytes | 3 |
+| Android x86_64 | 663,664 bytes | 3 |
+| iOS arm64 (device, not yet stripped) | 440,000 bytes | 3 |
+| macOS arm64 (dart test build) | 451,152 bytes | 3 |
+| Web `quail.wasm` (`-Os`) | 347,785 bytes, 201,042 gzip -9 | n/a |

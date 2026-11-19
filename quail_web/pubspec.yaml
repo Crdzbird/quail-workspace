@@ -1,0 +1,26 @@
+name: quail_web
+description: >-
+  Web backend for quail. Loads the quail C++ core compiled to WebAssembly
+  through dart:js_interop.
+version: 0.0.1-dev.0
+repository: https://github.com/Crdzbird/quail-workspace/tree/main/quail_web
+publish_to: none
+
+environment:
+  sdk: ^3.13.0
+  flutter: ">=3.47.0"
+
+dependencies:
+  flutter:
+    sdk: flutter
+  web: ^1.1.2
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+  very_good_analysis: ^11.0.0
+
+flutter:
+  assets:
+    - assets/quail.js
+    - assets/quail.wasm
