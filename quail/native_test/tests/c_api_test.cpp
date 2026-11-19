@@ -78,7 +78,7 @@ TEST(CApi, StatusMessagesAndNullBuffers) {
   EXPECT_EQ(qr_buffer_data(nullptr), nullptr);
   EXPECT_EQ(qr_buffer_size(nullptr), 0);
   qr_buffer_free(nullptr);
-  EXPECT_EQ(qr_abi_version(), 3U);
+  EXPECT_EQ(qr_abi_version(), 4U);
 }
 
 TEST(CApi, PipelineMatchesTheCoreByteForByte) {

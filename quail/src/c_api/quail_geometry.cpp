@@ -61,6 +61,10 @@ bool ToGeometry(const qr_geometry_options& in,
   out.timing_as_data = in.timing_as_data == 1;
   out.silhouette = static_cast<quail::geometry::Silhouette>(in.silhouette);
   out.decoration_seed = in.decoration_seed;
+  if (in.hidden_length < 0 || (in.hidden == nullptr && in.hidden_length > 0)) {
+    return false;
+  }
+  out.hidden.assign(in.hidden, in.hidden + in.hidden_length);
   return ToModule(in.data, out.data) && ToModule(in.timing, out.timing) &&
          ToEye(in.finder_frame, out.finder_frame) &&
          ToEye(in.finder_ball, out.finder_ball) &&

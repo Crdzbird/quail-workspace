@@ -42,4 +42,11 @@ final class GeometryOptionsStruct extends Struct {
   /// Decoration seed.
   @Uint32()
   external int decorationSeed;
+
+  /// Data modules to leave out, one byte per module.
+  external Pointer<Uint8> hidden;
+
+  /// Bytes in [hidden]: 0 or size * size.
+  @Int32()
+  external int hiddenLength;
 }

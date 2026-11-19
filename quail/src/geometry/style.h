@@ -3,6 +3,7 @@
 #define QUAIL_GEOMETRY_STYLE_H_
 
 #include <cstdint>
+#include <vector>
 
 #include "geometry/path.h"
 #include "geometry/shapes.h"
@@ -65,6 +66,10 @@ struct GeometryOptions {
   EyeStyle alignment_ball;
   Silhouette silhouette = Silhouette::kSquare;
   uint32_t decoration_seed = 0;
+  /// Data modules to leave out (logo excavation, ADR 0015): empty, or one
+  /// byte per module of the symbol, non-zero to hide. Only data modules are
+  /// hidden; function patterns are always drawn.
+  std::vector<uint8_t> hidden;
 };
 
 /// Whether every option is in range.

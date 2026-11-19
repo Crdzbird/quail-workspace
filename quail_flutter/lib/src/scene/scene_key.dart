@@ -1,0 +1,34 @@
+import 'package:quail/quail.dart';
+
+String _module(ModuleStyle m) => '${m.shape.index},${m.scale},${m.radius}';
+
+String _eye(EyeStyle e) =>
+    '${e.shape.index},${e.radii.values.join('/')},${e.mirror}';
+
+/// A stable text key for every input that changes a scene, so widgets
+/// rebuild geometry only when something relevant changes (R9).
+String sceneKey({
+  required String data,
+  required EncodeOptions options,
+  required QrStyle style,
+  required QrLogo? logo,
+  required bool autoRaiseEcc,
+}) {
+  final o = options;
+  final s = style;
+  final encode =
+      '${o.ecc.index}|${o.minVersion}|${o.maxVersion}|${o.mask}|'
+      '${o.boostEcc}|${o.eci.index}';
+  final look =
+      '${s.quietZone}|${_module(s.data)}|${s.timingAsData}|'
+      '${_module(s.timing)}|${_eye(s.finderFrame)}|${_eye(s.finderBall)}|'
+      '${_eye(s.alignmentFrame)}|${_eye(s.alignmentBall)}|'
+      '${s.silhouette.index}|${s.decorationSeed}';
+  final l = logo;
+  final mark = l == null
+      ? '-'
+      : '${l.width}|${l.height}|${l.shape.index}|${l.cornerRadius}|'
+            '${l.padding}|${l.centerX}|${l.centerY}|${l.budget}|'
+            '${l.keepAlignment}|$autoRaiseEcc';
+  return '$encode#$look#$mark#$data';
+}
