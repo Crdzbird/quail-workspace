@@ -28,6 +28,7 @@ final class QuailNativeBuild {
     'geometry',
     'raster',
     'export',
+    'solver',
   ];
 
   List<String> _coreSources() => [

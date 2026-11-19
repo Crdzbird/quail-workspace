@@ -23,6 +23,8 @@ T Take(const uint8_t*& data, std::size_t& size) {
 extern "C" int LLVMFuzzerTestOneInput(const uint8_t* data, std::size_t size) {
   auto geometry = Take<qr_geometry_options>(data, size);
   auto exports = Take<qr_export_options>(data, size);
+  geometry.hidden = nullptr;
+  geometry.hidden_length = 0;
   const auto pick = Take<uint8_t>(data, size);
   geometry.struct_size =
       (pick & 1U) != 0 ? sizeof(geometry) : geometry.struct_size;
@@ -60,6 +62,16 @@ extern "C" int LLVMFuzzerTestOneInput(const uint8_t* data, std::size_t size) {
       qr_buffer_free(out);
     }
     qr_buffer_free(ir);
+  }
+  auto logo = Take<qr_logo_options>(data, size);
+  logo.struct_size = sizeof(logo);
+  logo.shape = static_cast<int32_t>(static_cast<uint32_t>(logo.shape) % 3U);
+  logo.keep_alignment = pick & 1U;
+  qr_logo_result result{};
+  result.struct_size = sizeof(result);
+  qr_buffer* hidden = nullptr;
+  if (qr_logo_solve(version, pick % 4, &logo, &result, &hidden) == QR_OK) {
+    qr_buffer_free(hidden);
   }
   qr_buffer* raw = nullptr;
   if (qr_export_svg(data, static_cast<int64_t>(size), &exports, &raw) ==

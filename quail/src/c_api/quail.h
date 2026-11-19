@@ -16,7 +16,7 @@ extern "C" {
 
 /// Major and minor version of the C ABI. qr_abi_version() packs them as
 /// (major << 16) | minor. The Dart side refuses a different major version.
-enum qr_abi_version_parts { QR_ABI_MAJOR = 0, QR_ABI_MINOR = 3 };
+enum qr_abi_version_parts { QR_ABI_MAJOR = 0, QR_ABI_MINOR = 4 };
 
 /// Status codes returned by every fallible function.
 enum qr_status_code {
@@ -95,6 +95,11 @@ typedef struct qr_geometry_options {
   int32_t silhouette;
   /// Seed mixed into the decoration pattern.
   uint32_t decoration_seed;
+  /// Data modules to leave out (logo excavation), one byte per module,
+  /// non-zero to hide; NULL with hidden_length 0 for none.
+  const uint8_t* hidden;
+  /// Bytes in hidden: 0 or size * size.
+  int32_t hidden_length;
 } qr_geometry_options;
 
 /// Builds the path IR (ADR 0006) of a symbol given as `version` (1 to 40)
@@ -104,6 +109,63 @@ QR_API int32_t qr_geometry_build(int32_t version, const uint8_t* modules,
                                  int32_t modules_length,
                                  const qr_geometry_options* options,
                                  qr_buffer** out_ir);
+
+/// A logo for qr_logo_solve, in units of 1/1024 module relative to the
+/// top-left corner of module (0, 0). Set struct_size to
+/// sizeof(qr_logo_options).
+typedef struct qr_logo_options {
+  /// Size of this struct in bytes, for versioning.
+  uint32_t struct_size;
+  /// Centre of the logo.
+  int32_t center_x;
+  /// Centre of the logo.
+  int32_t center_y;
+  /// Logo width.
+  int32_t width;
+  /// Logo height.
+  int32_t height;
+  /// 0 rectangle, 1 rounded rectangle, 2 circle (diameter min(w, h)).
+  int32_t shape;
+  /// Corner radius for shape 1.
+  int32_t corner_radius;
+  /// Padding ring added around the logo before excavating.
+  int32_t padding;
+  /// Share of each block's correction capacity the logo may use:
+  /// numerator / denominator, 0 <= numerator <= denominator.
+  int32_t budget_numerator;
+  /// See budget_numerator.
+  int32_t budget_denominator;
+  /// 1 to keep alignment patterns under the logo (drawn above it, artwork
+  /// clipped out of their 5x5 area); 0 to refuse any overlap.
+  int32_t keep_alignment;
+} qr_logo_options;
+
+/// The answer of qr_logo_solve (ADR 0015).
+typedef struct qr_logo_result {
+  /// Size of this struct in bytes, for versioning.
+  uint32_t struct_size;
+  /// 0 fits, 1 touches function patterns or the quiet zone, 2 exceeds the
+  /// error correction budget.
+  int32_t verdict;
+  /// Most codewords touched in one block.
+  int32_t worst_affected;
+  /// Codewords allowed per block.
+  int32_t allowed;
+  /// Largest width that fits with the same shape, aspect and centre.
+  int32_t max_width;
+  /// Height matching max_width.
+  int32_t max_height;
+  /// Alignment pattern modules under the logo that were kept.
+  int32_t kept_alignment;
+} qr_logo_result;
+
+/// Checks a logo against the Reed-Solomon budget of a symbol of `version`
+/// (1 to 40) and `ecc` (0 L to 3 H). Fills *result; when verdict is 0
+/// stores the excavation mask (one byte per module) in *out_hidden,
+/// otherwise sets it to NULL.
+QR_API int32_t qr_logo_solve(int32_t version, int32_t ecc,
+                             const qr_logo_options* options,
+                             qr_logo_result* result, qr_buffer** out_hidden);
 
 /// An 8-bit sRGB colour with alpha.
 typedef struct qr_rgba {

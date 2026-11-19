@@ -212,9 +212,11 @@ int32_t CircleMargin(int32_t side) {
 
 bool BuildGeometry(const encoder::QrCode& code, const GeometryOptions& options,
                    Geometry& out) {
+  const auto modules =
+      static_cast<std::size_t>(code.size) * static_cast<std::size_t>(code.size);
   if (!ValidOptions(options) || code.size <= 0 ||
-      code.modules.size() != static_cast<std::size_t>(code.size) *
-                                 static_cast<std::size_t>(code.size)) {
+      code.modules.size() != modules ||
+      (!options.hidden.empty() && options.hidden.size() != modules)) {
     return false;
   }
   const int32_t side = code.size + (2 * options.quiet_zone);
@@ -235,7 +237,9 @@ bool BuildGeometry(const encoder::QrCode& code, const GeometryOptions& options,
       const std::size_t i =
           (static_cast<std::size_t>(y) * static_cast<std::size_t>(code.size)) +
           static_cast<std::size_t>(x);
-      if (code.modules[i] == 0) {
+      const bool hidden = !options.hidden.empty() && options.hidden[i] != 0 &&
+                          info[i].role == Role::kData;
+      if (code.modules[i] == 0 || hidden) {
         continue;
       }
       if (info[i].role == Role::kTiming && !options.timing_as_data) {

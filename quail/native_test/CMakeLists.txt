@@ -42,7 +42,7 @@ FetchContent_MakeAvailable(googletest nayuki)
 file(GLOB QUAIL_CORE_SOURCES CONFIGURE_DEPENDS
   ${QUAIL_ROOT}/src/encoder/*.cpp ${QUAIL_ROOT}/src/roles/*.cpp
   ${QUAIL_ROOT}/src/geometry/*.cpp ${QUAIL_ROOT}/src/raster/*.cpp
-  ${QUAIL_ROOT}/src/export/*.cpp)
+  ${QUAIL_ROOT}/src/export/*.cpp ${QUAIL_ROOT}/src/solver/*.cpp)
 add_library(quail_core STATIC ${QUAIL_CORE_SOURCES})
 target_include_directories(quail_core PUBLIC ${QUAIL_ROOT}/src)
 target_compile_options(quail_core PRIVATE
@@ -94,6 +94,11 @@ gtest_discover_tests(quail_tests DISCOVERY_TIMEOUT 60)
 add_executable(export_samples tools/export_samples.cpp support/style_catalog.cpp)
 target_include_directories(export_samples PRIVATE support)
 target_link_libraries(export_samples PRIVATE quail_core)
+
+add_executable(logo_margin_study tools/logo_margin_study.cpp
+  support/logo_render.cpp support/test_support.cpp)
+target_include_directories(logo_margin_study PRIVATE support)
+target_link_libraries(logo_margin_study PRIVATE quail_core zxing_reader)
 
 add_executable(encode_bench bench/encode_bench.cpp)
 target_link_libraries(encode_bench PRIVATE quail_core)

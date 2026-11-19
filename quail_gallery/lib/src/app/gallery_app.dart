@@ -1,5 +1,5 @@
 import 'package:material_ui/material_ui.dart';
-import 'package:quail_gallery/src/spike/spike_page.dart';
+import 'package:quail_gallery/src/home/gallery_home.dart';
 
 /// The quail gallery application.
 final class GalleryApp extends StatelessWidget {
@@ -10,6 +10,10 @@ final class GalleryApp extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return const MaterialApp(title: 'quail gallery', home: SpikePage());
+    return MaterialApp(
+      title: 'quail gallery',
+      theme: ThemeData(colorSchemeSeed: const Color(0xFF3949AB)),
+      home: const GalleryHome(),
+    );
   }
 }

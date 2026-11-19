@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.0.5-dev.0
+
+- M4: logo solver (ADR 0015) with per-block budget, function pattern checks,
+  kept alignment patterns and largest safe size; C ABI 0.4 adds
+  `qr_logo_solve` and a `hidden` mask in `qr_geometry_options`.
+- Dart: `QrLogo`, `solveLogo`, `QrLogoSolution`, `LogoShape`, `LogoVerdict`;
+  `QrRenderer.geometry` takes the excavation mask.
+
 ## 0.0.4-dev.0
 
 - M3: C ABI 0.3 with `qr_buffer` results, `qr_status_message`,

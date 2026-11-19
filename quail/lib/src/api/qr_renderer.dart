@@ -1,5 +1,6 @@
 import 'dart:ffi';
 import 'dart:isolate';
+import 'dart:typed_data';
 
 import 'package:ffi/ffi.dart';
 import 'package:quail/src/api/native_status.dart';
@@ -21,15 +22,22 @@ final class QrRenderer {
   /// The style applied to every code.
   final QrStyle style;
 
-  /// Builds the geometry of [code] on the calling isolate.
+  /// Builds the geometry of [code] on the calling isolate. [hidden] is an
+  /// excavation mask from `solveLogo` (one byte per module), or null.
   ///
   /// The core's buffer is copied once into Dart memory and freed, so the
   /// geometry can move between isolates. Throws a `QuailException` when the
   /// core rejects the style.
-  QrGeometry geometry(QrCode code) => using((arena) {
+  QrGeometry geometry(QrCode code, {Uint8List? hidden}) => using((arena) {
     ensureAbi();
     final options = arena<GeometryOptionsStruct>();
     writeStyle(options, style);
+    final mask = hidden ?? Uint8List(0);
+    final maskPtr = arena<Uint8>(mask.length + 1);
+    maskPtr.asTypedList(mask.length).setAll(0, mask);
+    options.ref
+      ..hidden = maskPtr
+      ..hiddenLength = mask.length;
     final out = arena<Pointer<Void>>();
     final status = qrGeometryBuild(
       code.version,
@@ -43,6 +51,6 @@ final class QrRenderer {
   });
 
   /// Builds the geometry of [code] on a short-lived isolate.
-  Future<QrGeometry> geometryInIsolate(QrCode code) =>
-      Isolate.run(() => geometry(code));
+  Future<QrGeometry> geometryInIsolate(QrCode code, {Uint8List? hidden}) =>
+      Isolate.run(() => geometry(code, hidden: hidden));
 }

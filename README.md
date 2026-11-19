@@ -3,8 +3,8 @@
 quail is a Dart and Flutter package family that generates and reads QR codes
 on one deterministic C++20 core. C++ computes, Flutter paints.
 
-Status: milestone M3 (C ABI and Dart API). Nothing is published and no
-public API is stable yet.
+Status: milestone M4 (Flutter widgets and logo solver). Nothing is
+published and no public API is stable yet.
 
 ## Packages
 
@@ -12,7 +12,7 @@ public API is stable yet.
 |---|---|---|
 | `quail` | Headless Dart API, FFI bindings, build hook, C++ core | M1: spec encoder in C++ and a byte-identical pure-Dart reference encoder; reader spike from M0 |
 | `quail_web` | WASM backend through `dart:js_interop` | M0 spike: loads `quail.wasm` and decodes in the browser |
-| `quail_flutter` | Widgets, painters, animation, scanner UI | skeleton |
+| `quail_flutter` | Widgets, painters, animation, scanner UI | M4: `QuailCode` widget, brushes, backgrounds, logos, contrast guard |
 | `quail_camera` | `FrameSource` on the official `camera` plugin | skeleton |
 | `quail_cli` | Batch render and export | skeleton |
 | `quail_gallery` | Example and spike app | shows the M0 spike on each platform |
@@ -84,6 +84,24 @@ and Dart API for geometry (M3).
 - Dart line coverage 100%; the Android library with the full core is
   754 KB on arm64, 16 KB aligned.
 - Benchmarks: [benchmarks/api-m3.md](benchmarks/api-m3.md).
+
+## What M4 has verified
+
+- Logo solver (ADR 0015): logos are placed from each Reed-Solomon block's
+  budget, never over finders, timing, format or version modules; alignment
+  patterns under a logo stay visible. Maximum-size logos decode under blur
+  and noise at all 160 version and level pairs.
+- `QuailCode` paints cached paths with solid, gradient, image and shader
+  brushes, image backgrounds and logos. Codes rendered by Flutter decode in
+  widget tests, including gradients and logos.
+- Contrast guard (WCAG ratio) for brushes and image backgrounds, with an
+  optional white veil; semantics labels by default; repaint boundary and
+  scene cache (30 rebuilds, one scene build).
+- quail_flutter line coverage 100%; four golden images (compared on macOS).
+- Benchmarks and the margin study: [benchmarks/flutter-m4.md](benchmarks/flutter-m4.md).
+
+Not yet: isolate scene builds for large codes and animation (M5), phone
+timings (M11), frame and caption helpers.
 
 ## Building the web assets
 

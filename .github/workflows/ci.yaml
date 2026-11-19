@@ -34,6 +34,35 @@ jobs:
       - run: dart analyze --fatal-infos
       - run: dart test --coverage-path=coverage/lcov.info
 
+  quail_flutter:
+    name: quail_flutter (${{ matrix.os }})
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, macos-latest, windows-latest]
+    defaults:
+      run:
+        working-directory: quail_flutter
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+      - uses: subosito/flutter-action@1a449444c387b1966244ae4d4f8c696479add0b2
+        with:
+          flutter-version: ${{ env.FLUTTER_VERSION }}
+          channel: stable
+          cache: true
+      - run: flutter pub get
+      - run: dart format --output=none --set-exit-if-changed lib test benchmark
+      - run: flutter analyze
+      - name: Tests (goldens are compared on macOS only)
+        shell: bash
+        run: |
+          if [ "$RUNNER_OS" = "macOS" ]; then
+            flutter test
+          else
+            flutter test --exclude-tags golden
+          fi
+
   native-lint:
     runs-on: ubuntu-latest
     steps:

@@ -16,6 +16,7 @@
 | 0012 | Content parser design and ContentGuard policies | To write before M6 |
 | 0013 | Micro QR, rMQR and structured append scope | Accepted in principle: phase 2 |
 | 0014 | Go bridge | Accepted in principle: not in v1 |
+| [0015](0015-logo-solver.md) | Logo solver and excavation | Accepted |
 
 Measurements recorded so far (M0, release builds, QR-only reader, `-O3`):
 
