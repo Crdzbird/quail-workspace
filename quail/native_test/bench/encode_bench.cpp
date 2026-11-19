@@ -3,6 +3,7 @@
 #include <chrono>
 #include <cstdio>
 #include <random>
+#include <ratio>
 #include <tuple>
 #include <vector>
 

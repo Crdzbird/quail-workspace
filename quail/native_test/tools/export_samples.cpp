@@ -1,6 +1,7 @@
 /* SPDX-License-Identifier: Apache-2.0 */
 #include <cstdio>
 #include <fstream>
+#include <ios>
 #include <string>
 
 #include "encoder/encoder.h"

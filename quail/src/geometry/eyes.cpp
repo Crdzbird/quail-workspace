@@ -2,6 +2,8 @@
 #include "geometry/eyes.h"
 
 #include <algorithm>
+#include <cstddef>
+#include <cstdint>
 
 #include "geometry/shapes.h"
 
