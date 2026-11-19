@@ -3,9 +3,13 @@
 #include <chrono>
 #include <cstdio>
 #include <random>
+#include <tuple>
 #include <vector>
 
 #include "encoder/encoder.h"
+#include "export/svg_writer.h"
+#include "geometry/builder.h"
+#include "geometry/path_ir.h"
 
 namespace {
 
@@ -35,6 +39,26 @@ void Run(const char* name, const std::vector<uint8_t>& payload,
 
 }
 
+void RunGeometry(const char* name, const quail::encoder::QrCode& code,
+                 const quail::geometry::GeometryOptions& options, int runs) {
+  std::vector<double> micros;
+  std::size_t ir_size = 0;
+  std::size_t svg_size = 0;
+  for (int i = 0; i < runs; ++i) {
+    const auto start = std::chrono::steady_clock::now();
+    quail::geometry::Geometry g;
+    quail::geometry::BuildGeometry(code, options, g);
+    ir_size = quail::geometry::SerializeIr(g).size();
+    const auto end = std::chrono::steady_clock::now();
+    micros.push_back(std::chrono::duration<double, std::micro>(end - start).count());
+    svg_size = quail::exporter::ExportSvg(g, {}).size();
+  }
+  std::ranges::sort(micros);
+  std::printf("%-28s version %2d  runs %5d  p50 %8.1f us  p95 %8.1f us  IR %zu B  SVG %zu B\n",
+              name, code.version, runs, micros[micros.size() / 2],
+              micros[(micros.size() * 95) / 100], ir_size, svg_size);
+}
+
 int main() {
   std::mt19937_64 rng(42);
   const auto bytes = [&](int n) {
@@ -62,5 +86,22 @@ int main() {
   Run("40-L full (auto mask)", bytes(2953), v40, 500);
   v40.mask = 3;
   Run("40-L full (forced mask)", bytes(2953), v40, 500);
+  quail::geometry::GeometryOptions squares;
+  quail::geometry::GeometryOptions dots;
+  dots.data.shape = quail::geometry::ModuleShape::kCircle;
+  quail::geometry::GeometryOptions liquid;
+  liquid.data.shape = quail::geometry::ModuleShape::kLiquid;
+  liquid.data.radius = quail::geometry::kUnit / 2;
+  for (const auto& [ecc, n, v] : {std::tuple{EccLevel::kHigh, 119, 10},
+                                  std::tuple{EccLevel::kLow, 2953, 40}}) {
+    EncodeOptions o;
+    o.ecc = ecc;
+    o.min_version = v;
+    o.boost_ecc = false;
+    const auto code = quail::encoder::EncodeBinary(bytes(n), o).value();
+    RunGeometry("geometry squares", code, squares, 500);
+    RunGeometry("geometry circles", code, dots, 500);
+    RunGeometry("geometry liquid", code, liquid, 500);
+  }
   return 0;
 }

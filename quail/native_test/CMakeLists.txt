@@ -39,10 +39,13 @@ set(INSTALL_GTEST OFF CACHE BOOL "" FORCE)
 set(gtest_force_shared_crt ON CACHE BOOL "" FORCE)
 FetchContent_MakeAvailable(googletest nayuki)
 
-file(GLOB QUAIL_ENCODER_SOURCES CONFIGURE_DEPENDS ${QUAIL_ROOT}/src/encoder/*.cpp)
-add_library(quail_encoder STATIC ${QUAIL_ENCODER_SOURCES})
-target_include_directories(quail_encoder PUBLIC ${QUAIL_ROOT}/src)
-target_compile_options(quail_encoder PRIVATE
+file(GLOB QUAIL_CORE_SOURCES CONFIGURE_DEPENDS
+  ${QUAIL_ROOT}/src/encoder/*.cpp ${QUAIL_ROOT}/src/roles/*.cpp
+  ${QUAIL_ROOT}/src/geometry/*.cpp ${QUAIL_ROOT}/src/raster/*.cpp
+  ${QUAIL_ROOT}/src/export/*.cpp)
+add_library(quail_core STATIC ${QUAIL_CORE_SOURCES})
+target_include_directories(quail_core PUBLIC ${QUAIL_ROOT}/src)
+target_compile_options(quail_core PRIVATE
   $<$<CXX_COMPILER_ID:Clang,AppleClang,GNU>:-Wall -Wextra -Wconversion -Werror>)
 
 add_library(nayuki_oracle STATIC ${nayuki_SOURCE_DIR}/cpp/qrcodegen.cpp)
@@ -75,15 +78,19 @@ add_executable(quail_tests ${QUAIL_TESTS})
 target_include_directories(quail_tests PRIVATE support)
 target_compile_definitions(quail_tests PRIVATE
   QUAIL_GOLDEN_DIR="${QUAIL_ROOT}/test/goldens")
-target_link_libraries(quail_tests PRIVATE quail_encoder nayuki_oracle
+target_link_libraries(quail_tests PRIVATE quail_core nayuki_oracle
   zxing_reader GTest::gtest_main)
 
 enable_testing()
 include(GoogleTest)
 gtest_discover_tests(quail_tests DISCOVERY_TIMEOUT 60)
 
+add_executable(export_samples tools/export_samples.cpp support/style_catalog.cpp)
+target_include_directories(export_samples PRIVATE support)
+target_link_libraries(export_samples PRIVATE quail_core)
+
 add_executable(encode_bench bench/encode_bench.cpp)
-target_link_libraries(encode_bench PRIVATE quail_encoder)
+target_link_libraries(encode_bench PRIVATE quail_core)
 
 if(QUAIL_FUZZ)
   file(GLOB QUAIL_FUZZERS CONFIGURE_DEPENDS fuzz/*_fuzzer.cpp)
@@ -92,6 +99,6 @@ if(QUAIL_FUZZ)
     add_executable(${name} ${source})
     target_compile_options(${name} PRIVATE -fsanitize=fuzzer)
     target_link_options(${name} PRIVATE -fsanitize=fuzzer)
-    target_link_libraries(${name} PRIVATE quail_encoder)
+    target_link_libraries(${name} PRIVATE quail_core)
   endforeach()
 endif()

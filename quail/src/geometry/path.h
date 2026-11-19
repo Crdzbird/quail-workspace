@@ -1,0 +1,86 @@
+/* SPDX-License-Identifier: Apache-2.0 */
+#ifndef QUAIL_GEOMETRY_PATH_H_
+#define QUAIL_GEOMETRY_PATH_H_
+
+#include <cstdint>
+#include <vector>
+
+namespace quail::geometry {
+
+/// Fixed-point units per module (ADR 0006).
+constexpr int32_t kUnit = 1024;
+
+/// Cubic Bezier control offset for a quarter circle of radius `r`.
+/// `r` must not be negative.
+constexpr int32_t Kappa(int32_t r) {
+  return static_cast<int32_t>(((static_cast<uint64_t>(r) * 36195U) + 32768U) >>
+                              16U);
+}
+
+enum class Verb : uint8_t {
+  kMove = 0,
+  kLine = 1,
+  kQuad = 2,
+  kCubic = 3,
+  kClose = 4,
+};
+
+/// Layer roles of the path IR (ADR 0006).
+enum class LayerRole : uint8_t {
+  kData = 0,
+  kTiming = 1,
+  kFinderFrame = 2,
+  kFinderBall = 3,
+  kAlignmentFrame = 4,
+  kAlignmentBall = 5,
+  kDecoration = 6,
+};
+
+constexpr int kLayerRoleCount = 7;
+
+/// A sequence of subpaths in fixed-point units, filled even-odd.
+class Path {
+ public:
+  /// Starts a subpath with group id `group`.
+  void MoveTo(int32_t x, int32_t y, uint16_t group);
+  /// Adds a line; a line to the current point is skipped.
+  void LineTo(int32_t x, int32_t y);
+  void CubicTo(int32_t x1, int32_t y1, int32_t x2, int32_t y2, int32_t x3,
+               int32_t y3);
+  void Close();
+
+  [[nodiscard]] const std::vector<uint8_t>& verbs() const { return verbs_; }
+  [[nodiscard]] const std::vector<int32_t>& points() const { return points_; }
+  [[nodiscard]] const std::vector<uint16_t>& groups() const { return groups_; }
+  [[nodiscard]] bool empty() const { return verbs_.empty(); }
+
+  /// Rebuilds a path from serialized arrays without validation.
+  static Path FromParts(std::vector<uint8_t> verbs, std::vector<int32_t> points,
+                        std::vector<uint16_t> groups);
+
+ private:
+  std::vector<uint8_t> verbs_;
+  std::vector<int32_t> points_;
+  std::vector<uint16_t> groups_;
+  int32_t x_ = 0;
+  int32_t y_ = 0;
+  int32_t start_x_ = 0;
+  int32_t start_y_ = 0;
+};
+
+/// One filled layer.
+struct Layer {
+  LayerRole role = LayerRole::kData;
+  Path path;
+};
+
+/// The vector geometry of a styled symbol.
+struct Geometry {
+  int32_t width = 0;
+  int32_t height = 0;
+  std::vector<Layer> layers;
+};
+
+}
+
+#endif

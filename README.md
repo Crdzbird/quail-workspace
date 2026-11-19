@@ -3,8 +3,8 @@
 quail is a Dart and Flutter package family that generates and reads QR codes
 on one deterministic C++20 core. C++ computes, Flutter paints.
 
-Status: milestone M1 (encoder). Nothing is published and no public API is
-stable yet.
+Status: milestone M2 (roles, geometry and export). Nothing is published and
+no public API is stable yet.
 
 ## Packages
 
@@ -53,6 +53,24 @@ Packages are flat sibling folders linked with `path:` dependencies.
 Limits: the automatic segmenter does not pick Kanji mode for Unicode text
 (Kanji works from Shift JIS input), and empty payloads are rejected
 (ADR 0005).
+
+## What M2 has verified
+
+- Module roles (finders, separators, timing, alignment, format, version, dark
+  module, data with codeword and bit) match the encoder's function modules
+  for all 40 versions and the codeword placement bit for bit.
+- Geometry: square, rounded, circle, diamond, connected and liquid modules;
+  square, rounded, leaf, circle and diamond eyes; separate timing styling; a
+  circle silhouette with decoration; integer-only (ADR 0006).
+- Path IR round-trips for every style and its parser rejects malformed
+  input; about 1.5 million fuzzed IR and geometry inputs found nothing.
+- SVG and PDF renders from cairosvg, poppler and Chrome equal the core
+  rasterizer at every module centre for all 51 catalogue styles.
+- zxing-cpp reads every style inside the envelope; finders drawn as gapped
+  modules are outside it. See [benchmarks/geometry-m2.md](benchmarks/geometry-m2.md).
+
+Not yet: logo excavation, gradients and images in exports (M4), the C ABI
+and Dart API for geometry (M3).
 
 ## Building the web assets
 

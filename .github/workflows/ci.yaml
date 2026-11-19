@@ -92,10 +92,26 @@ jobs:
       - run: cmake -S quail/native_test -B build -G Ninja -DCMAKE_BUILD_TYPE=RelWithDebInfo -DQUAIL_SANITIZE=ON -DQUAIL_FUZZ=ON
       - run: cmake --build build
       - run: ctest --test-dir build --output-on-failure
-      - name: Fuzz smoke (60 s)
+      - name: Fuzz smoke (60 s per target)
         run: |
-          mkdir -p corpus
-          build/encoder_fuzzer -max_total_time=60 -max_len=4096 corpus
+          for fuzzer in build/*_fuzzer; do
+            mkdir -p "corpus/$(basename "$fuzzer")"
+            "$fuzzer" -max_total_time=60 -max_len=4096 "corpus/$(basename "$fuzzer")"
+          done
+
+  render-check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
+        with:
+          python-version: "3.13"
+      - run: sudo apt-get update && sudo apt-get install -y poppler-utils libcairo2
+      - run: pip install cmake==4.4.5 ninja==1.13.2 cairosvg==2.9.1 opencv-python-headless==5.1.0.95
+      - run: cmake -S quail/native_test -B build -G Ninja -DCMAKE_BUILD_TYPE=Release
+      - run: cmake --build build --target export_samples
+      - run: mkdir samples && build/export_samples samples
+      - run: python3 -I quail/tool/render_check.py samples "$(command -v google-chrome)"
 
   independent-decoder:
     runs-on: ubuntu-latest

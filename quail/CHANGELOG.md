@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.0.3-dev.0
+
+- M2: module roles with codeword and bit per data module; fixed-point
+  geometry (ADR 0006) with per-module, connected and liquid shapes, eye and
+  alignment styles, circle silhouette; path IR serializer and validating
+  parser; deterministic rasterizer (ADR 0007); SVG and PDF exporters.
+- Full-size square modules are traced as merged outlines (no seams).
+
 ## 0.0.2-dev.0
 
 - M1 encoder: ISO/IEC 18004 Model 2 versions 1-40, levels L/M/Q/H,
