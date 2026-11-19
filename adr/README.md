@@ -7,8 +7,8 @@
 | [0003](0003-decoder-backend.md) | Decoder backend and in-house matrix decoder scope | Accepted |
 | [0004](0004-web-strategy.md) | Web strategy | Accepted |
 | [0005](0005-determinism-and-encoder-rules.md) | Determinism and encoder interpretation rules | Accepted |
-| 0006 | Path IR binary format and versioning | To write before M2 |
-| 0007 | PNG writer in the core or Flutter only | To write before M2 |
+| [0006](0006-path-ir-format.md) | Path IR binary format and geometry determinism | Accepted |
+| [0007](0007-png-and-rasterizing.md) | PNG output and rasterizing | Accepted |
 | 0008 | Reader threading and frame transport | To write before M6 |
 | [0009](0009-camera-strategy.md) | Camera strategy and platform matrix | Accepted |
 | 0010 | Default reader formats and their size cost | To write before M6 |

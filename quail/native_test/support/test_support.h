@@ -8,6 +8,7 @@
 #include <vector>
 
 #include "encoder/types.h"
+#include "raster/rasterizer.h"
 
 namespace quail::test {
 
@@ -22,6 +23,9 @@ struct Decoded {
 /// Renders `code` as gray8 with `scale` pixels per module and a 4-module
 /// quiet zone, then decodes it with the vendored zxing-cpp reader.
 Decoded DecodeWithZxing(const encoder::QrCode& code, int scale = 2);
+
+/// Decodes a rendered raster with zxing-cpp (not assuming a pure image).
+Decoded DecodeRaster(const raster::Raster& image);
 
 /// The payload families used by property and differential tests.
 enum class PayloadKind : uint8_t {

@@ -22,6 +22,9 @@ tag and that the source manifest is current.
 | GoogleTest | v1.18.0 (2026-08-10) | archive SHA-256 `6e3191c1455468b3fc35a417fb565c1c5071aee1b7e7f85e30cf48a98d37d8b5` | BSD-3-Clause | C++ unit tests |
 | OpenCV (opencv-python-headless) | 5.1.0.95 | PyPI wheel | Apache-2.0 | independent decoder check in CI (`quail/tool/independent_decode.py`) |
 | zxing-cpp (as decoder) | v3.1.1 | as above | Apache-2.0 | round-trip decoding in the C++ tests |
+| cairosvg | 2.9.1 | PyPI | LGPL-3.0-or-later | SVG renderer in `quail/tool/render_check.py` (CI only, never linked or shipped) |
+| poppler `pdftoppm` | 26.09.0 locally, distribution package in CI | n/a | GPL-2.0-or-later | PDF renderer in `render_check.py` (CI only, separate process) |
+| Google Chrome (headless) | runner default | n/a | proprietary | second SVG renderer in `render_check.py` (CI only) |
 
 ## Dart and Flutter packages
 

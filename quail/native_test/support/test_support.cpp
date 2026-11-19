@@ -80,6 +80,19 @@ Decoded DecodeWithZxing(const encoder::QrCode& code, int scale) {
   return {true, barcode.bytes(), barcode.ecLevel(), barcode.version()};
 }
 
+Decoded DecodeRaster(const raster::Raster& image) {
+  const ZXing::ImageView view(image.gray.data(), image.width, image.height,
+                              ZXing::ImageFormat::Lum);
+  const auto options = ZXing::ReaderOptions()
+                           .formats(ZXing::BarcodeFormat::QRCode)
+                           .tryHarder(true);
+  const auto barcode = ZXing::ReadBarcode(view, options);
+  if (!barcode.isValid()) {
+    return {};
+  }
+  return {true, barcode.bytes(), barcode.ecLevel(), barcode.version()};
+}
+
 std::vector<uint8_t> RandomPayload(std::mt19937_64& rng, PayloadKind kind,
                                    int length) {
   std::vector<uint8_t> out;

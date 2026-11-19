@@ -1,0 +1,58 @@
+/* SPDX-License-Identifier: Apache-2.0 */
+#ifndef QUAIL_EXPORT_EXPORT_STYLE_H_
+#define QUAIL_EXPORT_EXPORT_STYLE_H_
+
+#include <array>
+#include <cstdint>
+#include <string>
+#include <vector>
+
+#include "geometry/path.h"
+
+namespace quail::exporter {
+
+/// An 8-bit sRGB colour with alpha.
+struct Rgba {
+  uint8_t r = 0;
+  uint8_t g = 0;
+  uint8_t b = 0;
+  uint8_t a = 255;
+};
+
+/// Whether two colours are equal.
+constexpr bool operator==(const Rgba& x, const Rgba& y) {
+  return x.r == y.r && x.g == y.g && x.b == y.b && x.a == y.a;
+}
+
+/// Colours shared by the SVG and PDF exporters.
+struct ExportStyle {
+  /// Fill per layer role (index = geometry::LayerRole).
+  std::array<Rgba, geometry::kLayerRoleCount> fills{};
+  /// Background; alpha 0 means no background.
+  Rgba background{.r = 255, .g = 255, .b = 255, .a = 255};
+  /// Corner radius of the background in units (rounded-rectangle silhouette).
+  int32_t background_radius = 0;
+};
+
+/// Layers grouped by fill colour, in first-seen order, so that each fill is
+/// written as one path.
+struct FillGroup {
+  Rgba fill;
+  std::vector<const geometry::Path*> paths;
+};
+
+/// Groups the layers of `geometry` by their fill in `style`.
+std::vector<FillGroup> GroupByFill(const geometry::Geometry& geometry,
+                                   const ExportStyle& style);
+
+/// The background as a path, or an empty path when it is transparent.
+geometry::Path BackgroundPath(const geometry::Geometry& geometry,
+                              const ExportStyle& style);
+
+/// Writes `numerator / 10^decimals` without trailing zeros, for example
+/// 9765625 with 10 decimals is "0.0009765625".
+std::string FormatDecimal(int64_t numerator, int decimals);
+
+}
+
+#endif
