@@ -18,7 +18,10 @@ tag and that the source manifest is current.
 
 | Component | Version | Commit | License | Use |
 |---|---|---|---|---|
-| Nayuki QR-Code-generator | v1.8.0 (2022-04-17) | `720f62bddb7226106071d4728c292cb1df519ceb` | MIT (stated in its README; no LICENSE file) | produced `quail/test/fixtures/spike_v1_m.txt` |
+| Nayuki QR-Code-generator | v1.8.0 (2022-04-17) | `720f62bddb7226106071d4728c292cb1df519ceb`; archive SHA-256 `2ec0a4d33d6f521c942eeaf473d42d5fe139abcfa57d2beffe10c5cf7d34ae60` | MIT (stated in its README; no LICENSE file) | C++ differential oracle in `quail/native_test`; produced `quail/test/fixtures/spike_v1_m.txt` |
+| GoogleTest | v1.18.0 (2026-08-10) | archive SHA-256 `6e3191c1455468b3fc35a417fb565c1c5071aee1b7e7f85e30cf48a98d37d8b5` | BSD-3-Clause | C++ unit tests |
+| OpenCV (opencv-python-headless) | 5.1.0.95 | PyPI wheel | Apache-2.0 | independent decoder check in CI (`quail/tool/independent_decode.py`) |
+| zxing-cpp (as decoder) | v3.1.1 | as above | Apache-2.0 | round-trip decoding in the C++ tests |
 
 ## Dart and Flutter packages
 
@@ -47,5 +50,6 @@ Evaluated and not used: `native_toolchain_cmake` 0.3.2, `native_prebuilt`
 | CMake | 4.5.0 | 4.4.3 | used only by the vendor check; CI uses 4.4.5, the newest on PyPI |
 | Xcode | not pinned yet | 27.2 | |
 | Android NDK | chosen by Flutter | 30.0.16248370 installed | 16 KB alignment verified on every ABI |
-| GoogleTest / Google Benchmark | v1.18.0 / v1.10.0 | not yet used | from M1 |
+| GoogleTest | v1.18.0 | fetched by CMake | used from M1 |
+| Google Benchmark | v1.10.0 | not used | M1 timing uses `std::chrono` in `encode_bench` |
 | miniz | not used | | 3.1.2 is current (2026-07-01); only if ADR 0007 puts PNG in the core |

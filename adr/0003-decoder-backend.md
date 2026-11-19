@@ -1,6 +1,6 @@
 # ADR 0003: Decoder backend and in-house matrix decoder scope
 
-Status: Proposed (2026-11-19)
+Status: Accepted (2026-11-19)
 
 ## Context
 

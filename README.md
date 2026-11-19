@@ -3,14 +3,14 @@
 quail is a Dart and Flutter package family that generates and reads QR codes
 on one deterministic C++20 core. C++ computes, Flutter paints.
 
-Status: milestone M0 (spikes and decisions). Nothing is published and no
-public API is stable yet.
+Status: milestone M1 (encoder). Nothing is published and no public API is
+stable yet.
 
 ## Packages
 
 | Folder | What it is | State |
 |---|---|---|
-| `quail` | Headless Dart API, FFI bindings, build hook, C++ core | M0 spike: ABI version and a grayscale decode through vendored zxing-cpp |
+| `quail` | Headless Dart API, FFI bindings, build hook, C++ core | M1: spec encoder in C++ and a byte-identical pure-Dart reference encoder; reader spike from M0 |
 | `quail_web` | WASM backend through `dart:js_interop` | M0 spike: loads `quail.wasm` and decodes in the browser |
 | `quail_flutter` | Widgets, painters, animation, scanner UI | skeleton |
 | `quail_camera` | `FrameSource` on the official `camera` plugin | skeleton |
@@ -30,6 +30,29 @@ Packages are flat sibling folders linked with `path:` dependencies.
   (`dart test`), in the iOS simulator and in a browser through WASM.
 - Not yet verified: Windows and Linux builds (CI only), Android at runtime
   (no emulator on the development machine), any physical device.
+
+## What M1 has verified
+
+- Conformance: ISO/IEC 18004 examples (sections 7.4.3 and 7.4.4, Annex I)
+  and Table 7 capacities at versions 1, 10 and 40.
+- Tables cross-checked against zxing-cpp's version tables for all 40
+  versions and 4 levels.
+- One million random payloads give matrices identical to the Nayuki
+  reference encoder for the same segments, version and mask.
+- zxing-cpp reads random payloads at every version, level and mask, and the
+  maximum capacity of all 160 version and level pairs.
+- OpenCV 5.1.0 (not part of quail) reads 988 of 989 random text symbols with
+  no wrong payload; the one miss is an ECI symbol that zxing-cpp reads.
+- The pure-Dart reference encoder matches the C++ core byte for byte, and
+  both reproduce 181 committed golden hashes on macOS. The CI jobs that
+  repeat this on Linux and Windows have not run yet.
+- Ten minutes of libFuzzer with ASan and UBSan found nothing; line coverage
+  is 100% for Dart and 98% for the C++ encoder.
+- Benchmarks: see [benchmarks/encoder-m1.md](benchmarks/encoder-m1.md).
+
+Limits: the automatic segmenter does not pick Kanji mode for Unicode text
+(Kanji works from Shift JIS input), and empty payloads are rejected
+(ADR 0005).
 
 ## Building the web assets
 

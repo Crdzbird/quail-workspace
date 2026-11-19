@@ -1,3 +1,5 @@
+import 'dart:io';
+
 import 'package:code_assets/code_assets.dart';
 import 'package:hooks/hooks.dart';
 import 'package:native_toolchain_c/native_toolchain_c.dart';
@@ -19,6 +21,15 @@ final class QuailNativeBuild {
 
   static const _zxing = 'third_party/zxing-cpp/';
 
+  List<String> _encoderSources() {
+    final dir = Directory.fromUri(input.packageRoot.resolve('src/encoder/'));
+    final names = [
+      for (final entity in dir.listSync())
+        if (entity.path.endsWith('.cpp')) entity.uri.pathSegments.last,
+    ]..sort();
+    return [for (final name in names) 'src/encoder/$name'];
+  }
+
   /// Compiles the library and adds it to [output] as a code asset.
   Future<void> run(BuildOutputBuilder output) async {
     final options = BuildOptions.fromInput(input);
@@ -39,10 +50,14 @@ final class QuailNativeBuild {
       assetName: 'src/native/quail_native.dart',
       sources: [
         'src/c_api/quail_abi.cpp',
+        'src/c_api/quail_encode.cpp',
+        ..._encoderSources(),
         ...zxingSources.where((s) => !s.endsWith('.c')),
       ],
+      forcedIncludes: [if (options.reader) '${_zxing}quail/compat.h'],
       includes: [
         'src/c_api',
+        'src',
         if (options.reader) '${_zxing}quail',
         if (options.reader) '${_zxing}src',
       ],
