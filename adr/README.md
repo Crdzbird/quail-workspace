@@ -22,6 +22,7 @@
 | [0018](0018-reader-intelligence.md) | Reader intelligence: second chance, quality, geometry, corpus | Accepted |
 | [0019](0019-frame-sources-and-package-layering.md) | Frame sources and scanner package layering | Accepted |
 | [0020](0020-scanner-widget-and-controller.md) | Scanner widget, controller and lifecycle | Accepted |
+| [0021](0021-silhouettes-backgrounds-and-padding.md) | Code silhouettes, shaped backgrounds, padding and matching scan windows | Proposed (after M8) |
 
 Measurements recorded so far (M0, release builds, QR-only reader, `-O3`):
 
