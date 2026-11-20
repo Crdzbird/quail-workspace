@@ -2,7 +2,8 @@
 
 ## 0.0.7-dev.0
 
-- Seamless silhouettes paint and read back (`SilhouetteFit.seamless`).
+- Seamless silhouettes paint and read back (`SilhouetteFit.seamless`),
+  with the decoration clipped to the outline, also during transitions.
 
 ## 0.0.6-dev.0
 

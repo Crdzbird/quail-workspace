@@ -176,4 +176,7 @@ framework can load it under a strict Content Security Policy that allows
 reads as one shape of modules. The outline contains the symbol and one
 module around it; the cells of that ring along the outer sides of the
 three finder patterns stay light. `quiet_zone` is ignored for this fit.
-No struct changed; only the accepted values of `silhouette_fit`.
+No struct changed; only the accepted values of `silhouette_fit`. The
+decoration of a seamless code is in path IR layer role 8
+(`decorationEdge`): draw it with the decoration fill, clipped to the
+outline (role 7). The SVG and PDF exports and `qr_rasterize` already do.

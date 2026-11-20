@@ -11,6 +11,9 @@ std::vector<FillGroup> GroupByFill(const geometry::Geometry& geometry,
                                    const ExportStyle& style) {
   std::vector<FillGroup> groups;
   for (const auto& layer : geometry.layers) {
+    if (layer.role == geometry::LayerRole::kDecorationEdge) {
+      continue;
+    }
     const Rgba fill = style.fills.at(static_cast<std::size_t>(layer.role));
     bool added = false;
     for (FillGroup& group : groups) {
@@ -24,6 +27,18 @@ std::vector<FillGroup> GroupByFill(const geometry::Geometry& geometry,
     }
   }
   return groups;
+}
+
+const geometry::Path* EdgePath(const geometry::Geometry& geometry) {
+  if (geometry.outline.empty()) {
+    return nullptr;
+  }
+  for (const auto& layer : geometry.layers) {
+    if (layer.role == geometry::LayerRole::kDecorationEdge) {
+      return &layer.path;
+    }
+  }
+  return nullptr;
 }
 
 geometry::Path BackgroundPath(const geometry::Geometry& geometry,

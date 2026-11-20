@@ -116,7 +116,8 @@ TEST(Silhouette, SeamlessDecorationRunsUpToTheSymbolButNotTheEyes) {
     const int32_t origin = (Cells(g) - code.size) / 2;
     const Path* decoration = nullptr;
     for (const Layer& l : g.layers) {
-      decoration = l.role == LayerRole::kDecoration ? &l.path : decoration;
+      decoration = l.role == LayerRole::kDecorationEdge ? &l.path : decoration;
+      EXPECT_NE(l.role, LayerRole::kDecoration);
     }
     ASSERT_NE(decoration, nullptr);
     bool touches = false;

@@ -5,7 +5,9 @@
 - `SilhouetteFit.seamless` (ADR 0024, C ABI 0.9): decoration runs up to
   the symbol in the data's style, so a heart or a circle reads as one
   shape of modules; a light L outside each finder keeps it readable (every
-  measured code decodes).
+  measured code decodes). Decoration cells crossing the outline are
+  clipped to it (path IR layer `LayerRole.decorationEdge`), so every shape
+  has a smooth edge.
 - The analyzer's quiet zone check measures the light margin around the
   finder patterns.
 

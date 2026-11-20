@@ -43,7 +43,9 @@ String sceneKey({
 String layerStyleKey(QrStyle s, LayerRole role) {
   final frame = '${s.quietZone}|${_shape(s)}|${s.timingAsData}';
   final look = switch (role) {
-    LayerRole.data || LayerRole.decoration => _module(s.data),
+    LayerRole.data ||
+    LayerRole.decoration ||
+    LayerRole.decorationEdge => _module(s.data),
     LayerRole.timing => _module(s.timing),
     LayerRole.finderFrame => _eye(s.finderFrame),
     LayerRole.finderBall => _eye(s.finderBall),

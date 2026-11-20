@@ -58,7 +58,7 @@ bool ReadEntry(std::span<const uint8_t> b, std::size_t at, Entry& e) {
   const auto fits = [&](uint64_t start, uint64_t length) {
     return start % 4 == 0 && start + length <= b.size();
   };
-  return e.role <= static_cast<uint32_t>(LayerRole::kOutline) &&
+  return e.role <= static_cast<uint32_t>(LayerRole::kDecorationEdge) &&
          fits(e.groups_at, 2ULL * e.subpaths) && fits(e.verbs_at, e.verbs) &&
          fits(e.points_at, 8ULL * e.points);
 }
@@ -163,7 +163,7 @@ bool ParseIr(std::span<const uint8_t> bytes, Geometry& out) {
     return false;
   }
   const uint32_t count = Get32(bytes, 20);
-  if (count > kLayerRoleCount + 1 ||
+  if (count > kLayerRoleCount + 2 ||
       kIrHeaderSize + (static_cast<uint64_t>(count) * kIrLayerEntrySize) >
           bytes.size()) {
     return false;

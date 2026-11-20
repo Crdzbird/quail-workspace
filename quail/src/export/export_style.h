@@ -44,7 +44,12 @@ struct FillGroup {
   std::vector<const geometry::Path*> paths;
 };
 
-/// Groups the layers of `geometry` by their fill in `style`.
+/// The decoration edge layer of `geometry`, drawn clipped to the outline
+/// with the decoration fill (ADR 0024), or null when there is none.
+const geometry::Path* EdgePath(const geometry::Geometry& geometry);
+
+/// Groups the layers of `geometry` by their fill in `style`, leaving out
+/// the decoration edge layer.
 std::vector<FillGroup> GroupByFill(const geometry::Geometry& geometry,
                                    const ExportStyle& style);
 

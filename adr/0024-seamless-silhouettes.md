@@ -82,6 +82,15 @@ symbol, so the outer sides need light around them.
   is the same: 395 of 400 suite codes measure exactly as before; the other
   five are custom polygon outlines that clip the margin away from the
   finders and now measure higher. The calibrated thresholds stay.
+- Smooth edges for any outline (owner review, 2026-11-20): under
+  `seamless` a decoration cell is drawn when its centre is inside the
+  outline, and all seamless decoration goes to a new path IR layer role,
+  `decorationEdge` (8), which every renderer clips to the outline: the
+  core rasterizer, the SVG export (a `clipPath` with a content-derived id)
+  and the PDF export (`W n`), and Flutter painting. The owner compared a
+  plain edge, a lighter fill and a border and chose the plain edge with an
+  even texture. Other fits draw no edge layer, so their output is
+  unchanged; readers that do not know role 8 skip it.
 - Native goldens gain two rows (a seamless heart and circle); every other
   row is unchanged.
 - Numbers: [benchmarks/silhouettes-0024.md](../benchmarks/silhouettes-0024.md).

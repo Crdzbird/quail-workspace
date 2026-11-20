@@ -142,6 +142,22 @@ class PathData {
   int32_t sy_ = 0;
 };
 
+/// A short id for the clip path with data `d`: FNV-1a 32 in hex, so
+/// several codes can share one HTML page.
+std::string ClipId(const std::string& d) {
+  uint32_t h = 2166136261U;
+  for (const char c : d) {
+    h ^= static_cast<uint8_t>(c);
+    h *= 16777619U;
+  }
+  constexpr std::string_view kHex = "0123456789abcdef";
+  std::string out(8, '0');
+  for (std::size_t i = 0; i < 8; ++i) {
+    out[7 - i] = kHex.at((h >> (4U * i)) & 0xFU);
+  }
+  return out;
+}
+
 std::string PathElement(const Rgba& fill, const std::string& data) {
   std::string out = "<path fill=\"" + Hex(fill) + "\"";
   if (fill.a < 255) {
@@ -190,6 +206,19 @@ std::string ExportSvg(const geometry::Geometry& geometry,
       data.Append(*path);
     }
     out += PathElement(group.fill, data.str());
+  }
+  if (const geometry::Path* edge = EdgePath(geometry)) {
+    PathData clip;
+    clip.Append(geometry.outline);
+    PathData cells;
+    cells.Append(*edge);
+    const std::string id = "quail-outline-" + ClipId(clip.str());
+    out += "<clipPath id=\"" + id + "\"><path d=\"" + clip.str() +
+           "\"/></clipPath><g clip-path=\"url(#" + id + ")\">" +
+           PathElement(options.style.fills.at(static_cast<std::size_t>(
+                           geometry::LayerRole::kDecoration)),
+                       cells.str()) +
+           "</g>";
   }
   return out + "</svg>\n";
 }

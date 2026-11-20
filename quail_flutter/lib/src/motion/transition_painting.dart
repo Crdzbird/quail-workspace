@@ -34,7 +34,16 @@ void paintTransition(
         pixel(to),
       ));
     } else {
+      final clip = role == LayerRole.decorationEdge ? to.outline : null;
+      canvas.save();
+      if (clip != null) {
+        canvas
+          ..scale(ts.dx, ts.dy)
+          ..clipPath(clip)
+          ..scale(1 / ts.dx, 1 / ts.dy);
+      }
       tr.fades[role]?.paint(canvas, area, fs, ts, layerT);
+      canvas.restore();
     }
     if (role == LayerRole.timing) {
       _logo(canvas, tr, fs, ts, layerT, logo);

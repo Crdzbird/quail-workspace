@@ -24,6 +24,7 @@ struct Canvas {
   std::vector<uint8_t> data;
   std::vector<uint8_t> timing;
   std::vector<uint8_t> decoration;
+  std::vector<uint8_t> edge;
   std::vector<uint8_t> guard;
 };
 
@@ -71,8 +72,12 @@ uint32_t Finalize(uint32_t h) {
   return h;
 }
 
+/// Fills decoration cells of a seeded half of the canvas outside the
+/// protected square. Cells wholly inside the outline go to the decoration
+/// mask; with `by_centre` (seamless) every cell whose centre is inside goes
+/// to the edge mask instead, which renderers clip to the outline.
 void FillDecoration(Canvas& c, const SilhouetteSpec& spec, int32_t side,
-                    int32_t span, int32_t pad, uint32_t seed) {
+                    int32_t span, int32_t pad, uint32_t seed, bool by_centre) {
   for (int32_t y = 0; y < c.cells; ++y) {
     for (int32_t x = 0; x < c.cells; ++x) {
       const bool inner = x >= c.origin && y >= c.origin &&
@@ -82,14 +87,24 @@ void FillDecoration(Canvas& c, const SilhouetteSpec& spec, int32_t side,
                    (static_cast<uint32_t>(y) * 0x85EBCA77U));
       const int64_t sx = x - pad;
       const int64_t sy = y - pad;
+      const auto i =
+          (static_cast<std::size_t>(y) * static_cast<std::size_t>(c.cells)) +
+          static_cast<std::size_t>(x);
+      if (inner || c.guard[i] != 0 || (h >> 31U) == 0) {
+        continue;
+      }
+      if (by_centre) {
+        c.edge[i] =
+            ShapeContains(spec, (2 * sx) + 1, (2 * sy) + 1, int64_t{2} * span)
+                ? 1
+                : 0;
+        continue;
+      }
       const bool whole = ShapeContains(spec, sx, sy, span) &&
                          ShapeContains(spec, sx + 1, sy, span) &&
                          ShapeContains(spec, sx, sy + 1, span) &&
                          ShapeContains(spec, sx + 1, sy + 1, span);
-      const bool guarded = c.guard[(static_cast<std::size_t>(y) *
-                                    static_cast<std::size_t>(c.cells)) +
-                                   static_cast<std::size_t>(x)] != 0;
-      if (!inner && !guarded && (h >> 31U) != 0 && whole) {
+      if (whole) {
         Mark(c.cells, c.decoration, x, y);
       }
     }
@@ -304,6 +319,7 @@ bool BuildGeometry(const encoder::QrCode& code, const GeometryOptions& options,
   c.data.assign(area, 0);
   c.timing.assign(area, 0);
   c.decoration.assign(area, 0);
+  c.edge.assign(area, 0);
   c.guard.assign(area, 0);
   const std::vector<roles::ModuleInfo> info = roles::Classify(code.version);
   const int32_t origin = c.origin + quiet;
@@ -313,7 +329,7 @@ bool BuildGeometry(const encoder::QrCode& code, const GeometryOptions& options,
   MarkModules(c, code, info, options, origin);
   if (shape.kind != SilhouetteKind::kSquare) {
     FillDecoration(c, shape, side, span, pad,
-                   ContentSeed(code, options.decoration_seed));
+                   ContentSeed(code, options.decoration_seed), seamless);
   }
   out = Geometry{
       .width = c.cells * kUnit,
@@ -324,6 +340,9 @@ bool BuildGeometry(const encoder::QrCode& code, const GeometryOptions& options,
   Path decoration;
   AddModules(decoration, c.decoration, c.cells, options.data);
   AddLayer(out, LayerRole::kDecoration, std::move(decoration));
+  Path edge;
+  AddModules(edge, c.edge, c.cells, options.data);
+  AddLayer(out, LayerRole::kDecorationEdge, std::move(edge));
   Path data;
   AddModules(data, c.data, c.cells, options.data);
   AddLayer(out, LayerRole::kData, std::move(data));
