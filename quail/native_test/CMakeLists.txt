@@ -63,6 +63,9 @@ foreach(group common formats.qrcode)
     list(APPEND ZX_SOURCES ${ZX}/src/${ZX_FILE})
   endforeach()
 endforeach()
+set_source_files_properties(${ZX}/src/Utf.cpp PROPERTIES COMPILE_DEFINITIONS
+  "EscapeNonGraphical=QuailUnusedEscapeNonGraphical")
+list(APPEND ZX_SOURCES ${ZX}/quail/escape_non_graphical.cpp)
 add_library(zxing_reader STATIC ${ZX_SOURCES})
 target_include_directories(zxing_reader SYSTEM PUBLIC ${ZX}/quail ${ZX}/src)
 target_compile_definitions(zxing_reader PUBLIC ZXING_INTERNAL)
@@ -97,6 +100,13 @@ target_link_libraries(quail_tests PRIVATE quail_c_api quail_core nayuki_oracle
 enable_testing()
 include(GoogleTest)
 gtest_discover_tests(quail_tests DISCOVERY_TIMEOUT 60)
+
+add_library(zueci_no_cjk STATIC ${QUAIL_ROOT}/src/zueci/zueci_quail.c)
+target_include_directories(zueci_no_cjk PUBLIC ${ZX}/src/libzueci)
+target_compile_definitions(zueci_no_cjk PRIVATE QUAIL_ZUECI_NO_CJK)
+add_executable(zueci_quail_tests zueci/zueci_quail_test.cpp)
+target_link_libraries(zueci_quail_tests PRIVATE zueci_no_cjk GTest::gtest_main)
+gtest_discover_tests(zueci_quail_tests DISCOVERY_TIMEOUT 60)
 
 add_executable(export_samples tools/export_samples.cpp support/style_catalog.cpp)
 target_include_directories(export_samples PRIVATE support)

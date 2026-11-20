@@ -12,6 +12,11 @@
   previous margin) and `QrStyle.outerPadding`.
 - `QrGeometry.outline` and `LayerRole.outline`; SVG and PDF backgrounds
   follow the outline (`QrExportOptions.backgroundShape`).
+- Smaller native library (ADR 0011 review): on Android arm64 about 35%
+  smaller. The Chinese and Korean multi-byte character sets (ECIs 28 to
+  32) are opt-in with `hooks: user_defines: quail: cjk_charsets: true`;
+  without it, codes in those sets read with raw bytes and no text.
+  Shift_JIS (QR Kanji mode) and all other character sets stay.
 - Decoration modules lie wholly inside the outline. The circle silhouette
   now has a tighter margin and a circular background, so its output
   differs from 0.0.8.

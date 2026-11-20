@@ -44,6 +44,7 @@ final class PlatformFlags {
 
   static const Map<String, List<String>> _linker = {
     'android': [
+      '-Wl,--defsym=__cxa_demangle=quail_no_demangle',
       '-Wl,--exclude-libs,ALL',
       '-Wl,--gc-sections',
       '-Wl,-z,relro',

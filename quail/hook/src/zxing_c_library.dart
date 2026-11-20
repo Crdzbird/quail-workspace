@@ -11,9 +11,26 @@ import 'platform_flags.dart';
 /// they get their own C build that the C++ library links.
 final class ZxingCLibrary {
   /// Creates the builder for [sources], paths relative to the package root.
-  const factory({required List<String> sources}) = ZxingCLibrary._;
+  const factory({
+    required List<String> sources,
+    List<String> includes,
+    Map<String, String?> defines,
+  }) = ZxingCLibrary._;
 
-  const new _({required this.sources});
+  const new _({
+    required this.sources,
+    this.includes = const [],
+    this.defines = const {},
+  });
+
+  /// The C sources among [zxingSources], with libzueci replaced by quail's
+  /// generated copy (`tool/zueci_quail.py`), whose Chinese and Korean
+  /// tables can be left out.
+  static List<String> sourcesOf(List<String> zxingSources) =>
+      zxingSources.where((s) => s.endsWith('.c')).map(_local).toList();
+
+  static String _local(String source) =>
+      source.endsWith('libzueci/zueci.c') ? 'src/zueci/zueci_quail.c' : source;
 
   /// The library name passed to the linker.
   static const String name = 'quail_zxing_c';
@@ -21,12 +38,20 @@ final class ZxingCLibrary {
   /// The C sources.
   final List<String> sources;
 
+  /// Include directories.
+  final List<String> includes;
+
+  /// Preprocessor defines.
+  final Map<String, String?> defines;
+
   /// Compiles [sources] into a static library in the output directory.
   Future<void> run(BuildInput input, BuildOutputBuilder output) async {
     final os = input.config.code.targetOS;
     await CBuilder.library(
       name: name,
       sources: sources,
+      includes: includes,
+      defines: defines,
       flags: PlatformFlags(os: os, root: input.packageRoot).compile(cpp: false),
       linkModePreference: LinkModePreference.static,
     ).run(input: input, output: output);
