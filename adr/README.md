@@ -24,6 +24,7 @@
 | [0020](0020-scanner-widget-and-controller.md) | Scanner widget, controller and lifecycle | Accepted |
 | [0021](0021-silhouettes-backgrounds-and-padding.md) | Code silhouettes, shaped backgrounds, padding and matching scan windows | Accepted |
 | [0022](0022-scannability-analyzer-and-safe-envelope.md) | Scannability analyzer, safe envelope and round-trip verifier | Accepted |
+| [0023](0023-web-backend.md) | Web backend for the generator and the reader | Accepted |
 
 Measurements recorded so far (M0, release builds, QR-only reader, `-O3`):
 

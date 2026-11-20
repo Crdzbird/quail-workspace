@@ -1,7 +1,10 @@
 import 'package:quail/quail.dart';
 import 'package:test/test.dart';
 
-void main() {
+import '../../helpers/core_setup.dart';
+
+Future<void> main() async {
+  await useCore();
   final code = const QrEncoder(
     options: EncodeOptions(ecc: EccLevel.high, minVersion: 10),
   ).encode('https://example.com/envelope');

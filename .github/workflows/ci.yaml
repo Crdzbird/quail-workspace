@@ -122,6 +122,11 @@ jobs:
       - run: cmake -S quail/native_test -B build -DCMAKE_BUILD_TYPE=Release
       - run: cmake --build build --config Release --parallel
       - run: ctest --test-dir build -C Release --output-on-failure
+      - name: C struct layouts match the Dart tables on 64-bit targets
+        shell: bash
+        run: |
+          dump=$(find build -name 'layout_dump' -o -name 'layout_dump.exe' | head -1)
+          "$dump" | diff --strip-trailing-cr - quail/test/fixtures/layout/c_layout_64.json
 
   sanitizers:
     runs-on: ubuntu-latest
@@ -250,7 +255,30 @@ jobs:
         run: |
           ! grep -q "TextEncoder" quail_web/assets/quail.js
           ! grep -qE "eval\(|new Function" quail_web/assets/quail.js
+          ! grep -qE "eval\(|new Function|TextEncoder" quail_web/assets/quail_reader_worker.js
+      - name: WASM size within the ADR 0011 budget
+        run: |
+          size=$(stat -c%s quail_web/assets/quail.wasm)
+          gz=$(gzip -9 -c quail_web/assets/quail.wasm | wc -c)
+          echo "quail.wasm: $size bytes, $gz gzip -9"
+          test "$size" -le 522660
+          test "$gz" -le 278724
+      - name: C struct layouts match the Dart tables on wasm32
+        run: |
+          em++ -std=c++20 -Iquail/src quail/native_test/tools/layout_dump.cpp -o "$RUNNER_TEMP/layout.js"
+          node "$RUNNER_TEMP/layout.js" | diff - quail/test/fixtures/layout/c_layout_wasm32.json
+      - run: tool/build_wasm.sh quail/test/web_assets
+      - run: dart pub get
+        working-directory: quail
+      - name: quail tests in Chrome (dart2js)
+        run: dart test -p chrome
+        working-directory: quail
+      - name: quail tests in Chrome (dart2wasm)
+        run: dart test -p chrome -c dart2wasm
+        working-directory: quail
       - run: flutter analyze
         working-directory: quail_web
       - run: flutter build web --release
+        working-directory: quail_gallery
+      - run: flutter build web --release --wasm
         working-directory: quail_gallery

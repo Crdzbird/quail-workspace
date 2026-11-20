@@ -1,5 +1,19 @@
 # Changelog
 
+## 0.0.11-dev.0
+
+- Web backend (ADR 0023): `package:quail` compiles for the web and runs
+  the same core as WebAssembly. Call `Quail.initialize` once on the web
+  (`QuailBackend` tells which backend runs); on native targets it
+  completes at once.
+- `QuailReader` decodes in a Web Worker on the web and reports where it
+  decodes through `backend` (`QrReaderBackend`).
+- Without the module, encoding uses the pure-Dart encoder, plain square
+  styles draw in Dart and everything else throws `CoreUnavailable`.
+- Internal: every native call goes through one core layer with struct
+  layouts shared by `dart:ffi` and WASM; the `*InIsolate` helpers run
+  inline on the web.
+
 ## 0.0.10-dev.0
 
 - Scannability analyzer (R6, ADR 0022, C ABI 0.8): `QrAnalyzer` returns a

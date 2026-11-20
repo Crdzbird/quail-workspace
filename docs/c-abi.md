@@ -102,10 +102,15 @@ qr_buffer_free(ir);
 
 ## Dart notes
 
-The Dart bindings are written by hand in `quail/lib/src/native/` instead of
-generated with ffigen, because generated files break the project's
-100-line and no-comment rules. `test/src/native/bindings_test.dart` fails if
-any `QR_API` function lacks a binding. Results are copied once into Dart
+The Dart bindings are written by hand instead of generated with ffigen,
+because generated files break the project's 100-line and no-comment rules.
+Since M10 (ADR 0023) every call goes through `CoreCalls`
+(`quail/lib/src/core/`): `ffi_calls.dart` binds the functions with
+`@Native` and integer addresses, `wasm_calls.dart` calls the Emscripten
+module. Structs are written through layout tables (`structs_*.dart`) that
+compute offsets for 8-byte or 4-byte pointers; `layout_dump` checks them
+against the compiler on every target. `test/src/native/bindings_test.dart`
+fails if any `QR_API` function lacks a binding. Results are copied once into Dart
 memory and freed at once: `Isolate.exit` transfers external typed data
 without copying while the exiting isolate frees it, so finalizer-backed
 results would be unsafe to return from `Isolate.run`.
@@ -152,3 +157,15 @@ the UI isolate (`QrAnalyzer.analyzeInIsolate`).
 brush) and stores the violated bounds as bits. A zero contrast or module
 size skips that bound. The bounds are listed in
 [safe-envelope.md](safe-envelope.md).
+
+## WebAssembly (ADR 0023)
+
+`tool/build_wasm.sh` exports every `QR_API` function of this header from
+`quail.wasm` with a leading underscore, plus `malloc` and `free`, and the
+heap views `HEAPU8`, `HEAP32`, `HEAPU32` and `HEAPF64` (replaced on memory
+growth, so read them again after each allocation). Pointers are 4 bytes;
+`int64_t` parameters and results are JS `BigInt`. The JS glue uses no
+`eval`, no `new Function` and no `TextEncoder`, so a wrapper in another
+framework can load it under a strict Content Security Policy that allows
+`'wasm-unsafe-eval'`. Struct offsets for wasm32 are in
+`quail/test/fixtures/layout/c_layout_wasm32.json`.

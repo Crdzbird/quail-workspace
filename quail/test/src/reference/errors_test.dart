@@ -8,10 +8,11 @@ import 'package:quail/src/reference/segment_factory.dart';
 import 'package:quail/src/reference/symbol_geometry.dart';
 import 'package:test/test.dart';
 
-Matcher _fails(EncodeErrorCode code) =>
-    throwsA(isA<EncodeException>().having((e) => e.code, 'code', code));
+import '../../helpers/core_setup.dart';
+import '../../helpers/encode_matchers.dart';
 
-void main() {
+Future<void> main() async {
+  await useCore();
   group('reference and native encoders', () {
     test('reject out of range options', () {
       for (final o in const [
@@ -24,24 +25,24 @@ void main() {
         expect(o.isValid, isFalse);
         expect(
           () => encodeUtf8([0x41], o),
-          _fails(EncodeErrorCode.invalidArgument),
+          fails(EncodeErrorCode.invalidArgument),
         );
         expect(
           () => nativeEncode([0x41], o),
-          _fails(EncodeErrorCode.invalidArgument),
+          fails(EncodeErrorCode.invalidArgument),
         );
       }
     });
 
     test('reject empty payloads', () {
       const o = EncodeOptions();
-      expect(() => encodeUtf8([], o), _fails(EncodeErrorCode.emptyPayload));
-      expect(() => encodeBinary([], o), _fails(EncodeErrorCode.emptyPayload));
+      expect(() => encodeUtf8([], o), fails(EncodeErrorCode.emptyPayload));
+      expect(() => encodeBinary([], o), fails(EncodeErrorCode.emptyPayload));
       expect(
         () => encodeSegments([makeEci(26)], o),
-        _fails(EncodeErrorCode.emptyPayload),
+        fails(EncodeErrorCode.emptyPayload),
       );
-      expect(() => nativeEncode([], o), _fails(EncodeErrorCode.emptyPayload));
+      expect(() => nativeEncode([], o), fails(EncodeErrorCode.emptyPayload));
     });
 
     test('reject malformed UTF-8 and unpaired surrogates', () {
@@ -57,12 +58,12 @@ void main() {
         [0x80],
         [0xFF],
       ]) {
-        expect(() => encodeUtf8(bad, o), _fails(EncodeErrorCode.invalidUtf8));
-        expect(() => nativeEncode(bad, o), _fails(EncodeErrorCode.invalidUtf8));
+        expect(() => encodeUtf8(bad, o), fails(EncodeErrorCode.invalidUtf8));
+        expect(() => nativeEncode(bad, o), fails(EncodeErrorCode.invalidUtf8));
       }
       expect(
         () => encodeText('a\uD800b', o),
-        _fails(EncodeErrorCode.invalidUtf8),
+        fails(EncodeErrorCode.invalidUtf8),
       );
       expect(encodeText('café \u{1F426}', o).version, 1);
     });

@@ -4,9 +4,22 @@ import 'dart:typed_data';
 import 'package:quail/quail.dart';
 import 'package:test/test.dart';
 
+import '../../helpers/core_setup.dart';
 import 'reader_support.dart';
 
-void main() {
+Future<void> main() async {
+  await useCore();
+
+  test('decodes in a worker isolate, or a Web Worker in a browser', () async {
+    final reader = await QuailReader.spawn();
+    expect(
+      reader.backend,
+      const bool.fromEnvironment('dart.library.js_interop')
+          ? QrReaderBackend.worker
+          : QrReaderBackend.isolate,
+    );
+    await reader.close();
+  });
   late QuailReader reader;
 
   setUp(() async => reader = await QuailReader.spawn());

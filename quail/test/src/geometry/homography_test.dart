@@ -1,7 +1,10 @@
 import 'package:quail/quail.dart';
 import 'package:test/test.dart';
 
-void main() {
+import '../../helpers/core_setup.dart';
+
+Future<void> main() async {
+  await useCore();
   test('homography maps the unit square onto the corners', () {
     for (final corners in const [
       [QrPoint(10, 10), QrPoint(110, 10), QrPoint(110, 110), QrPoint(10, 110)],

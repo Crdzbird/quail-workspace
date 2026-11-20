@@ -7,12 +7,15 @@ import 'package:quail/src/reference/reference_encoder.dart';
 import 'package:quail/src/reference/segment_factory.dart';
 import 'package:test/test.dart';
 
+import '../../helpers/core_setup.dart';
+
 String _bits(List<bool> bits) => bits.map((b) => b ? '1' : '0').join();
 
 String _hex(List<int> bytes) =>
     bytes.map((b) => b.toRadixString(16).padLeft(2, '0')).join();
 
-void main() {
+Future<void> main() async {
+  await useCore();
   test('numeric example of section 7.4.3', () {
     expect(
       _bits(makeNumeric('01234567'.codeUnits).bits),

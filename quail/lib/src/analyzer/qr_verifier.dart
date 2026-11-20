@@ -1,10 +1,10 @@
 import 'dart:convert';
-import 'dart:isolate';
 
 import 'package:quail/src/analyzer/bytes_equal.dart';
 import 'package:quail/src/analyzer/padded_frame.dart';
 import 'package:quail/src/analyzer/qr_verification.dart';
 import 'package:quail/src/api/qr_geometry.dart';
+import 'package:quail/src/core/run_off.dart';
 import 'package:quail/src/native/abi.dart';
 import 'package:quail/src/reader/frame_decoder.dart';
 import 'package:quail/src/reader/qr_read_options.dart';
@@ -76,5 +76,5 @@ final class QrVerifier {
   Future<QrVerification> verifyInIsolate(
     QrGeometry geometry,
     List<int> expected,
-  ) => Isolate.run(() => verify(geometry, expected));
+  ) => runOff(() => verify(geometry, expected));
 }

@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.0.6-dev.0
+
+- Runs on the web (ADR 0023): scenes build inline there, and without the
+  core `QuailCode` draws plain square modules without the logo and says so
+  once in debug builds.
+
 ## 0.0.5-dev.0
 
 - `analyzeScene` judges a scene as drawn: brush and gradient contrast,

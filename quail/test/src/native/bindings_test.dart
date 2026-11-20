@@ -1,3 +1,6 @@
+@TestOn('vm')
+library;
+
 import 'dart:io';
 
 import 'package:test/test.dart';
@@ -10,7 +13,7 @@ void main() {
         .map((m) => m.group(1)!)
         .toSet();
     final bound = <String>{};
-    for (final file in Directory('lib/src/native').listSync()) {
+    for (final file in Directory('lib').listSync(recursive: true)) {
       if (file is File && file.path.endsWith('.dart')) {
         bound.addAll(
           RegExp(r"symbol: '(qr_\w+)'")

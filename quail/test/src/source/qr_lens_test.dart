@@ -3,7 +3,10 @@ import 'dart:typed_data';
 import 'package:quail/quail.dart';
 import 'package:test/test.dart';
 
-void main() {
+import '../../helpers/core_setup.dart';
+
+Future<void> main() async {
+  await useCore();
   test('lenses compare by id, facing and type', () {
     const back = QrLens('0', facing: QrLensFacing.back);
     const same = QrLens('0', facing: QrLensFacing.back);

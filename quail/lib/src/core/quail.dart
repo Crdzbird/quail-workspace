@@ -1,0 +1,30 @@
+import 'package:quail/src/core/native/native_core.dart'
+    if (dart.library.js_interop) 'package:quail/src/core/web/web_core.dart'
+    as platform;
+import 'package:quail/src/core/quail_backend.dart';
+
+/// Loading the core (ADR 0023).
+abstract final class Quail {
+  /// Loads the core's WASM module on the web; completes at once on native
+  /// targets. Every other call into quail on the web must wait for it.
+  ///
+  /// [scriptUrl] is the Emscripten loader (`quail.js`, by default next to
+  /// the page), [wasmUrl] the binary and [workerUrl] the reader's worker
+  /// script (`quail_reader_worker.js`), both by default next to the script.
+  /// Flutter apps call `QuailWeb.ensureInitialized` from `quail_web`
+  /// instead, which passes the package's asset URLs. Completes with
+  /// [QuailBackend.dartFallback] when the module cannot load; later calls
+  /// return the first result.
+  static Future<QuailBackend> initialize({
+    Uri? scriptUrl,
+    Uri? wasmUrl,
+    Uri? workerUrl,
+  }) => platform.initializePlatform(
+    scriptUrl: scriptUrl,
+    wasmUrl: wasmUrl,
+    workerUrl: workerUrl,
+  );
+
+  /// The backend in use, or null on the web before [initialize] completes.
+  static QuailBackend? get backend => platform.platformBackend();
+}

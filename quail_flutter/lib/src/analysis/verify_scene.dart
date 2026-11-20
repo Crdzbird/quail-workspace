@@ -1,8 +1,8 @@
-import 'dart:isolate';
 import 'dart:ui' as ui;
 
 import 'package:quail/quail.dart';
 import 'package:quail_flutter/src/scene/quail_scene.dart';
+import 'package:quail_flutter/src/scene/run_off.dart';
 import 'package:quail_flutter/src/widget/qr_background.dart';
 import 'package:quail_flutter/src/widget/quail_brushes.dart';
 import 'package:quail_flutter/src/widget/quail_painter.dart';
@@ -63,7 +63,7 @@ Future<QrVerification> verifyScene(
     format: QrPixelFormat.rgba8888,
   );
   image.dispose();
-  final scan = await Isolate.run(
+  final scan = await runOff(
     () => decodeFrame(
       frame,
       pipeline: QrReadPipeline([QrReadOptions(secondChance: secondChance)]),

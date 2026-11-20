@@ -6,6 +6,7 @@ import 'package:quail/quail.dart';
 import 'package:quail/src/reader/read_results.dart';
 import 'package:test/test.dart';
 
+import '../../helpers/core_setup.dart';
 import 'reader_support.dart';
 
 Uint8List _buffer({required int sequenceSize}) {
@@ -33,7 +34,8 @@ Uint8List _buffer({required int sequenceSize}) {
   return b.toBytes();
 }
 
-void main() {
+Future<void> main() async {
+  await useCore();
   final frame = FrameView(pixels: Uint8List(0), width: 1, height: 1);
 
   test('structured append and ECI metadata parse from the buffer', () {

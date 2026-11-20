@@ -4,9 +4,11 @@ import 'dart:typed_data';
 import 'package:quail/quail.dart';
 import 'package:test/test.dart';
 
+import '../../helpers/core_setup.dart';
 import 'reader_support.dart';
 
-void main() {
+Future<void> main() async {
+  await useCore();
   late QuailReader reader;
 
   setUp(() async => reader = await QuailReader.spawn());

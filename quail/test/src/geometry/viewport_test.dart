@@ -1,7 +1,10 @@
 import 'package:quail/quail.dart';
 import 'package:test/test.dart';
 
-void main() {
+import '../../helpers/core_setup.dart';
+
+Future<void> main() async {
+  await useCore();
   test('round-trips every rotation, mirror, fit and pixel ratio', () {
     for (final rotation in [0, 90, 180, 270]) {
       for (final mirrored in [false, true]) {

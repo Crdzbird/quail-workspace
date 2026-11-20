@@ -1,3 +1,6 @@
+@TestOn('vm')
+library;
+
 import 'dart:typed_data';
 
 import 'package:quail/src/spike/spike_decode.dart';

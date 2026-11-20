@@ -1,9 +1,9 @@
-import 'dart:io';
-
 import 'package:quail/quail.dart';
 import 'package:test/test.dart';
 
+import '../../helpers/core_setup.dart';
 import '../../helpers/golden_case.dart';
+import '../../helpers/test_files.dart';
 
 const _radius2 = CornerRadii(topLeft: 2, bottomRight: 2);
 const _radius1 = CornerRadii(topLeft: 1, bottomRight: 1);
@@ -66,18 +66,19 @@ final Map<String, QrStyle> _outlines = {
   'outline-speech-bubble': QrStyle(silhouette: QrSilhouette.speechBubble),
 };
 
-void main() {
+Future<void> main() async {
+  await useCore();
   final goldens = {
-    for (final line in File('test/goldens/geometry.txt').readAsLinesSync())
-      if (line.isNotEmpty) line.split(' ').first: line.split(' ').sublist(1),
+    for (final line in await readTestLines('test/goldens/geometry.txt'))
+      line.split(' ').first: line.split(' ').sublist(1),
   };
-  final code = const QrEncoder().encode('https://example.com/geometry');
 
   for (final MapEntry(key: name, value: style) in {
     ..._styles,
     ..._outlines,
   }.entries) {
     test('$name matches the C++ goldens for IR, SVG, PDF and raster', () {
+      final code = const QrEncoder().encode('https://example.com/geometry');
       final geometry = QrRenderer(style: style).geometry(code);
       final svg = geometry.toSvg();
       expect(fnv1a64(geometry.ir), goldens[name]![0]);

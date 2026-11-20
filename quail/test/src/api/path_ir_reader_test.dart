@@ -3,7 +3,10 @@ import 'dart:typed_data';
 import 'package:quail/quail.dart';
 import 'package:test/test.dart';
 
-void main() {
+import '../../helpers/core_setup.dart';
+
+Future<void> main() async {
+  await useCore();
   final ir = const QrRenderer().geometry(const QrEncoder().encode('ir')).ir;
 
   Uint8List copy() => Uint8List.fromList(ir);

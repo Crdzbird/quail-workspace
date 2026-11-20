@@ -1,20 +1,18 @@
-import 'dart:io';
-
 import 'package:quail/src/native/native_encode.dart';
 import 'package:quail/src/reference/qr_code.dart';
 import 'package:quail/src/reference/reference_encoder.dart';
 import 'package:test/test.dart';
 
+import '../../helpers/core_setup.dart';
 import '../../helpers/golden_case.dart';
+import '../../helpers/test_files.dart';
 
 String _describe(QrCode s) =>
     '${s.version} ${s.ecc.index} ${s.mask} ${fnv1a64(s.modules)}';
 
-void main() {
-  final lines = File('test/goldens/encoder.txt')
-      .readAsLinesSync()
-      .where((l) => l.isNotEmpty)
-      .toList();
+Future<void> main() async {
+  await useCore();
+  final lines = await readTestLines('test/goldens/encoder.txt');
 
   test('golden file is not empty', () => expect(lines, hasLength(181)));
 

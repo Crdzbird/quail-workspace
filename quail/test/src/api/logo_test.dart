@@ -1,10 +1,13 @@
 import 'dart:typed_data';
 
 import 'package:quail/quail.dart';
-import 'package:quail/spike.dart';
 import 'package:test/test.dart';
 
-void main() {
+import '../../helpers/core_setup.dart';
+import '../../helpers/read_raster.dart';
+
+Future<void> main() async {
+  await useCore();
   const text = 'https://example.com/logo-check';
   final code = const QrEncoder(
     options: EncodeOptions(ecc: EccLevel.high, minVersion: 10),
@@ -28,10 +31,7 @@ void main() {
     final plain = const QrRenderer().geometry(code);
     expect(geometry.ir.length, isNot(plain.ir.length));
     final raster = geometry.rasterize(5);
-    expect(
-      spikeDecodeGray8(raster.gray, raster.width, raster.height).text,
-      text,
-    );
+    expect(readRaster(raster), text);
   });
 
   test('refuses finders, oversized logos and strict alignment overlap', () {

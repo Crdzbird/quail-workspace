@@ -3,6 +3,8 @@ import 'dart:math';
 import 'package:quail/quail.dart';
 import 'package:test/test.dart';
 
+import '../../helpers/core_setup.dart';
+
 const String _special =
     r'\;,:"'
     '\n?&=#%+ äé漢字\u{1F426}';
@@ -15,7 +17,8 @@ String _random(Random rng, int length) =>
     String.fromCharCodes([for (var i = 0; i < length; i++) _unit(rng)])
         .replaceAll(RegExp(r'[\uD800-\uDFFF]'), 'x');
 
-void main() {
+Future<void> main() async {
+  await useCore();
   final registry = ContentRegistry.standard();
   final rng = Random(6);
 

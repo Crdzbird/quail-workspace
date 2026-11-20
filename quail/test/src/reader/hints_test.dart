@@ -4,6 +4,8 @@ import 'dart:typed_data';
 import 'package:quail/quail.dart';
 import 'package:test/test.dart';
 
+import '../../helpers/core_setup.dart';
+
 QrReadResult _code(int side, {int version = 1, int skew = 0}) => QrReadResult(
   text: 'x',
   textValid: true,
@@ -58,7 +60,8 @@ QrScanFrame _frame({
   ),
 );
 
-void main() {
+Future<void> main() async {
+  await useCore();
   test('each condition maps to its hint after the hold frames', () {
     Set<ScanHint> settle(QrScanFrame f) {
       final a = ScanHintAdvisor();

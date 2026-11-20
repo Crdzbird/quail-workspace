@@ -9,6 +9,7 @@ import 'package:quail/src/reference/qr_code.dart';
 import 'package:quail/src/reference/reference_encoder.dart';
 import 'package:test/test.dart';
 
+import '../../helpers/core_setup.dart';
 import '../../helpers/random_payload.dart';
 
 Object _run(QrCode Function() encode) {
@@ -41,7 +42,8 @@ void _expectSame(Object reference, Object native, String context) {
   expect(n.modules, r.modules, reason: context);
 }
 
-void main() {
+Future<void> main() async {
+  await useCore();
   test('reference encoder matches the C++ core byte for byte', () {
     final rng = Random(0x51554149);
     final count = iterations(1500);

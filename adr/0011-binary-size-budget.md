@@ -26,6 +26,10 @@ Budgets for `libquail.so` in a release APK (bytes, 16 KB aligned):
   library exceeds it; the CI Android job runs it for both builds.
 - iOS, macOS, Windows, Linux and web sizes are recorded in `benchmarks/`
   at M6 and get budgets in this ADR once two measurements exist.
+- Web (ADR 0023, M10): `quail.wasm` with the generator, analyzer and QR
+  reader may be at most 522,660 bytes, 278,724 with `gzip -9` (the first
+  full build plus 10 percent: 475,146 and 253,386). The CI web job checks
+  both.
 
 ## Consequences
 

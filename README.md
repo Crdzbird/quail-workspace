@@ -11,7 +11,7 @@ published and no public API is stable yet.
 | Folder | What it is | State |
 |---|---|---|
 | `quail` | Headless Dart API, FFI bindings, build hook, C++ core | Generator (M1 to M4) and reader core (M6): `QuailReader`, pipelines, multi-code tracking, typed content and `ContentGuard` |
-| `quail_web` | WASM backend through `dart:js_interop` | M0 spike: loads `quail.wasm` and decodes in the browser |
+| `quail_web` | Web assets: the core as WASM and the reader's Worker | M10: `QuailWeb.ensureInitialized` loads the core in a Flutter web app |
 | `quail_flutter` | Widgets, painters, animation, scanner UI | M5: `QuailCode` with brushes, backgrounds, logos, contrast guard, animation (`QuailMotion`) and background scene builds |
 | `quail_camera` | `FrameSource` on the official `camera` plugin | skeleton |
 | `quail_cli` | Batch render and export | skeleton |
@@ -116,8 +116,8 @@ Not yet at M4: frame and caption helpers.
 - Payloads of 256 UTF-8 bytes or more build in a background isolate.
 - Benchmarks: [benchmarks/flutter-m5.md](benchmarks/flutter-m5.md).
 
-Not yet: styled codes and animation on the web (M10), frame and caption
-helpers.
+Not yet: frame and caption helpers. Styled codes and animation reached
+the web in M10.
 
 ## What M6 has verified
 
@@ -173,13 +173,40 @@ scanner UI (M8), EIP-55 and Base58Check address checksums.
   action on every code.
 - Details: [benchmarks/analyzer-m9.md](benchmarks/analyzer-m9.md).
 
+## What M10 has verified
+
+- `package:quail` compiles for the web: one core layer calls the C++ core
+  through `dart:ffi` on native targets and as WebAssembly in the browser,
+  with struct layouts checked against the compiler on both (ADR 0023).
+- The same `quail` test files pass on the VM (307 tests) and in Chrome
+  with dart2js and dart2wasm (301 each): every encoder and geometry golden
+  byte for byte, the analyzer, the verifier and the reader.
+- On the web `QuailReader` decodes in a Web Worker with its own module
+  (about 1.4 ms per frame round trip with dart2js); without Worker support
+  it decodes on the main thread at most ten frames a second.
+- Without the module (a Content Security Policy without
+  `'wasm-unsafe-eval'`) encoding falls back to the pure-Dart encoder and
+  codes are drawn as plain squares; shapes, logos and exports report
+  `CoreUnavailable`.
+- The gallery runs in a browser with dart2js and dart2wasm.
+- Not yet: camera scanning on the web, and automated Flutter web tests.
+- Details: [benchmarks/web-m10.md](benchmarks/web-m10.md).
+
+Web apps call `Quail.initialize()` once before using quail; Flutter apps
+add `quail_web` and call `await QuailWeb.ensureInitialized()` in `main`.
+
 ## Building the web assets
 
 `quail_web/assets/quail.js` and `quail.wasm` are build outputs and are not
-committed. Build them with Emscripten 6.0.13:
+committed (the reader's worker script is). Build them with Emscripten
+6.0.13; pass a folder to build the copy the browser tests load:
 
 ```bash
 tool/build_wasm.sh
+```
+
+```bash
+tool/build_wasm.sh quail/test/web_assets
 ```
 
 ## Decisions

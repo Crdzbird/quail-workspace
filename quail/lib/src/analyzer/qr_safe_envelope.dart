@@ -1,6 +1,3 @@
-import 'dart:ffi';
-
-import 'package:ffi/ffi.dart';
 import 'package:quail/src/analyzer/qr_envelope_violation.dart';
 import 'package:quail/src/api/logo_solver.dart';
 import 'package:quail/src/api/logo_verdict.dart';
@@ -8,9 +5,8 @@ import 'package:quail/src/api/native_status.dart';
 import 'package:quail/src/api/qr_logo.dart';
 import 'package:quail/src/api/qr_style.dart';
 import 'package:quail/src/api/style_struct.dart';
-import 'package:quail/src/native/analyzer_native.dart';
-import 'package:quail/src/native/envelope_input_struct.dart';
-import 'package:quail/src/native/geometry_options_struct.dart';
+import 'package:quail/src/core/core_arena.dart';
+import 'package:quail/src/core/structs_style.dart';
 import 'package:quail/src/reference/qr_code.dart';
 
 /// The safe envelope (R6, ADR 0022): styles inside it are shown by the
@@ -66,23 +62,23 @@ final class QrSafeEnvelope {
   }
 
   /// The violations of [style]; empty when it lies inside the envelope.
-  List<QrEnvelopeViolation> check(QrStyle style) => using((arena) {
-    ensureAbi();
-    final options = arena<GeometryOptionsStruct>();
-    writeStyle(options, style, arena);
-    final input = arena<EnvelopeInputStruct>();
-    input.ref
-      ..structSize = sizeOf<EnvelopeInputStruct>()
-      ..logo = _logoFit()
-      ..contrastMilli = ((contrast ?? 0) * 1000).floor()
-      ..modulePixelsMilli = ((modulePixels ?? 0) * 1000).floor()
-      ..inverted = inverted ? 1 : 0
-      ..unmeasured = unmeasuredBrush ? 1 : 0;
-    final out = arena<Uint32>();
-    checkStatus(qrEnvelopeCheck(options, input, out), 'envelope');
+  List<QrEnvelopeViolation> check(QrStyle style) => withCore((arena) {
+    final options = writeStyle(arena, style);
+    final input = arena.struct(envelopeInputStruct)
+      ..setI32('logo', _logoFit())
+      ..setI32('contrast_milli', ((contrast ?? 0) * 1000).floor())
+      ..setI32('module_pixels_milli', ((modulePixels ?? 0) * 1000).floor())
+      ..setI32('inverted', inverted ? 1 : 0)
+      ..setI32('unmeasured', unmeasuredBrush ? 1 : 0);
+    final out = arena.alloc(4);
+    checkStatus(
+      arena.calls.envelopeCheck(options.address, input.address, out),
+      'envelope',
+    );
+    final bits = arena.memory.getU32(out);
     return [
       for (final v in QrEnvelopeViolation.values)
-        if (out.value & (1 << v.index) != 0) v,
+        if (bits & (1 << v.index) != 0) v,
     ];
   });
 }
