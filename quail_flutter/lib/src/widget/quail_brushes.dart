@@ -25,7 +25,12 @@ final class QuailBrushes {
   final Map<LayerRole, QrBrush> layers;
 
   /// The brush of [role].
-  QrBrush of(LayerRole role) => layers[role] ?? foreground;
+  QrBrush of(LayerRole role) =>
+      layers[role] ??
+      (role == LayerRole.decorationEdge
+          ? layers[LayerRole.decoration]
+          : null) ??
+      foreground;
 
   @override
   bool operator ==(Object other) =>

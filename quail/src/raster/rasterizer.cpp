@@ -109,39 +109,81 @@ struct Scan {
   std::vector<Edge> edges;
   std::size_t next = 0;
   std::vector<Edge> active;
+  /// Drawn only inside the outline (the decoration edge, ADR 0024).
+  bool clipped = false;
 };
+
+Scan PrepareScan(const Path& path, int64_t scale, bool clipped) {
+  Scan scan{
+      .edges = Flatten(path, scale),
+      .next = 0,
+      .active = {},
+      .clipped = clipped,
+  };
+  std::ranges::sort(scan.edges, [](const Edge& a, const Edge& b) {
+    return std::min(a.y0, a.y1) < std::min(b.y0, b.y1);
+  });
+  return scan;
+}
 
 std::vector<Scan> PrepareLayers(const geometry::Geometry& geometry,
                                 int64_t scale) {
   std::vector<Scan> layers;
+  layers.reserve(geometry.layers.size());
   for (const auto& layer : geometry.layers) {
-    Scan scan{.edges = Flatten(layer.path, scale), .next = 0, .active = {}};
-    std::ranges::sort(scan.edges, [](const Edge& a, const Edge& b) {
-      return std::min(a.y0, a.y1) < std::min(b.y0, b.y1);
-    });
-    layers.push_back(std::move(scan));
+    layers.push_back(
+        PrepareScan(layer.path, scale,
+                    layer.role == geometry::LayerRole::kDecorationEdge &&
+                        !geometry.outline.empty()));
   }
   return layers;
 }
 
-void CoverRow(std::vector<Scan>& layers, int64_t y, int64_t step,
-              std::vector<int64_t>& xs, std::vector<uint8_t>& row) {
-  std::ranges::fill(row, 0);
+/// Marks the spans of `scan` on sub-row `y` in `row`, keeping what is
+/// already marked.
+void ScanRow(Scan& scan, int64_t y, int64_t step, std::vector<int64_t>& xs,
+             std::vector<uint8_t>& row) {
+  while (scan.next < scan.edges.size() &&
+         std::min(scan.edges[scan.next].y0, scan.edges[scan.next].y1) <= y) {
+    scan.active.push_back(scan.edges[scan.next]);
+    ++scan.next;
+  }
+  std::erase_if(scan.active,
+                [y](const Edge& e) { return std::max(e.y0, e.y1) <= y; });
+  xs.clear();
+  for (const Edge& e : scan.active) {
+    if ((e.y0 <= y && y < e.y1) || (e.y1 <= y && y < e.y0)) {
+      xs.push_back(e.x0 + (((y - e.y0) * (e.x1 - e.x0)) / (e.y1 - e.y0)));
+    }
+  }
+  MarkSpans(xs, row, step);
+}
+
+/// Rows of sub-samples reused for every sub-row.
+struct Rows {
+  std::vector<uint8_t> cover;
+  std::vector<uint8_t> clip;
+  std::vector<uint8_t> part;
+  std::vector<int64_t> xs;
+};
+
+void CoverRow(std::vector<Scan>& layers, Scan& outline, int64_t y, int64_t step,
+              Rows& r) {
+  std::ranges::fill(r.cover, 0);
+  std::ranges::fill(r.clip, 0);
+  ScanRow(outline, y, step, r.xs, r.clip);
   for (Scan& scan : layers) {
-    while (scan.next < scan.edges.size() &&
-           std::min(scan.edges[scan.next].y0, scan.edges[scan.next].y1) <= y) {
-      scan.active.push_back(scan.edges[scan.next]);
-      ++scan.next;
+    if (!scan.clipped) {
+      ScanRow(scan, y, step, r.xs, r.cover);
+      continue;
     }
-    std::erase_if(scan.active,
-                  [y](const Edge& e) { return std::max(e.y0, e.y1) <= y; });
-    xs.clear();
-    for (const Edge& e : scan.active) {
-      if ((e.y0 <= y && y < e.y1) || (e.y1 <= y && y < e.y0)) {
-        xs.push_back(e.x0 + (((y - e.y0) * (e.x1 - e.x0)) / (e.y1 - e.y0)));
-      }
+    std::ranges::fill(r.part, 0);
+    ScanRow(scan, y, step, r.xs, r.part);
+    for (std::size_t i = 0; i < r.cover.size(); ++i) {
+      r.cover[i] = (r.cover[i] != 0 || (r.part[i] != 0 && r.clip[i] != 0))
+                       ? uint8_t{1}
+                       : uint8_t{0};
     }
-    MarkSpans(xs, row, step);
   }
 }
 
@@ -175,16 +217,22 @@ Raster Rasterize(const geometry::Geometry& geometry,
                       static_cast<std::size_t>(out.height),
                   255);
   std::vector<Scan> layers = PrepareLayers(geometry, 2 * kSub * ppm);
+  Scan outline = PrepareScan(geometry.outline, 2 * kSub * ppm, false);
   const auto sub_columns = static_cast<std::size_t>(out.width) * kSub;
-  std::vector<uint8_t> row(sub_columns);
+  Rows r{
+      .cover = std::vector<uint8_t>(sub_columns),
+      .clip = std::vector<uint8_t>(sub_columns),
+      .part = std::vector<uint8_t>(sub_columns),
+      .xs = {},
+  };
   std::vector<int32_t> counts(static_cast<std::size_t>(out.width));
-  std::vector<int64_t> xs;
   for (int32_t py = 0; py < out.height; ++py) {
     std::ranges::fill(counts, 0);
     for (int64_t sy = 0; sy < kSub; ++sy) {
-      CoverRow(layers, ((2 * ((kSub * py) + sy)) + 1) * kUnit, step, xs, row);
+      CoverRow(layers, outline, ((2 * ((kSub * py) + sy)) + 1) * kUnit, step,
+               r);
       for (std::size_t s = 0; s < sub_columns; ++s) {
-        counts[s / kSub] += row[s];
+        counts[s / kSub] += r.cover[s];
       }
     }
     for (int32_t px = 0; px < out.width; ++px) {

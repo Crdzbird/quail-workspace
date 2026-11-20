@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.0.7-dev.0
+
+- Seamless silhouettes paint and read back (`SilhouetteFit.seamless`),
+  with the decoration clipped to the outline, also during transitions.
+
 ## 0.0.6-dev.0
 
 - Runs on the web (ADR 0023): scenes build inline there, and without the

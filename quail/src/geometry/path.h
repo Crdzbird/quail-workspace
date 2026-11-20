@@ -37,6 +37,10 @@ enum class LayerRole : uint8_t {
   /// The silhouette outline (ADR 0021). Kept apart from the filled layers
   /// in `Geometry::outline`: it is never painted as part of the code.
   kOutline = 7,
+  /// Decoration cells that cross the outline (ADR 0024, seamless fit):
+  /// drawn like decoration but clipped to the outline, so any shape gets a
+  /// smooth edge.
+  kDecorationEdge = 8,
 };
 
 /// Roles of filled layers (all but kOutline).

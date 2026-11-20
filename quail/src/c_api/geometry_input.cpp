@@ -45,7 +45,8 @@ bool ToGeometry(const qr_geometry_options& in,
                 quail::geometry::GeometryOptions& out) {
   if (in.struct_size < sizeof(qr_geometry_options) ||
       !Flag(in.timing_as_data) || in.silhouette < 0 || in.silhouette > 4 ||
-      !Flag(in.silhouette_fit) || in.silhouette_point_count < 0 ||
+      in.silhouette_fit < 0 || in.silhouette_fit > 2 ||
+      in.silhouette_point_count < 0 ||
       in.silhouette_point_count > quail::geometry::kMaxOutlinePoints ||
       (in.silhouette_points == nullptr && in.silhouette_point_count > 0)) {
     return false;

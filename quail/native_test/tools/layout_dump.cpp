@@ -13,7 +13,8 @@ bool first_struct = true;
 bool first_field = true;
 
 void Begin(const char* name, std::size_t size) {
-  std::printf("%s\n  \"%s\": {\"size\": %zu, \"fields\": {", first_struct ? "" : ",", name, size);
+  std::printf("%s\n  \"%s\": {\"size\": %zu, \"fields\": {",
+              first_struct ? "" : ",", name, size);
   first_struct = false;
   first_field = true;
 }
@@ -55,7 +56,8 @@ int main() {
   Field("hidden_length", offsetof(qr_geometry_options, hidden_length));
   Field("silhouette_param", offsetof(qr_geometry_options, silhouette_param));
   Field("silhouette_points", offsetof(qr_geometry_options, silhouette_points));
-  Field("silhouette_point_count", offsetof(qr_geometry_options, silhouette_point_count));
+  Field("silhouette_point_count",
+        offsetof(qr_geometry_options, silhouette_point_count));
   Field("silhouette_fit", offsetof(qr_geometry_options, silhouette_fit));
   Field("outer_padding", offsetof(qr_geometry_options, outer_padding));
   End();
@@ -101,7 +103,8 @@ int main() {
   Field("struct_size", offsetof(qr_envelope_input, struct_size));
   Field("logo", offsetof(qr_envelope_input, logo));
   Field("contrast_milli", offsetof(qr_envelope_input, contrast_milli));
-  Field("module_pixels_milli", offsetof(qr_envelope_input, module_pixels_milli));
+  Field("module_pixels_milli",
+        offsetof(qr_envelope_input, module_pixels_milli));
   Field("inverted", offsetof(qr_envelope_input, inverted));
   Field("unmeasured", offsetof(qr_envelope_input, unmeasured));
   End();

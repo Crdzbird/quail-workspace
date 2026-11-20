@@ -11,6 +11,7 @@
 #include "export/export_style.h"
 #include "geometry/builder.h"
 #include "geometry/path_ir.h"
+#include "raster/rasterizer.h"
 #include "test_support.h"
 
 namespace quail::geometry {
@@ -89,6 +90,66 @@ TEST(Silhouette, DecorationStaysInsideTheOutlineAndOutOfTheQuietZone) {
                    y < origin + side);
       EXPECT_TRUE(ShapeContains(shape, x - 2, y - 2, span) &&
                   ShapeContains(shape, x - 1, y - 1, span));
+    }
+  }
+}
+
+bool Between(int32_t v, int32_t lo, int32_t hi) { return v >= lo && v <= hi; }
+
+/// The light L outside each finder of a symbol of `size` modules.
+bool Guarded(int32_t x, int32_t y, int32_t size) {
+  const bool near = Between(x, -1, 7) || Between(x, size - 8, size);
+  const bool beside = Between(y, -1, 7) || Between(y, size - 8, size);
+  return (y == -1 && near) || (x == -1 && beside) ||
+         (x == size && Between(y, -1, 7)) || (y == size && Between(x, -1, 7));
+}
+
+TEST(Silhouette, SeamlessDecorationRunsUpToTheSymbolButNotTheEyes) {
+  const encoder::QrCode code = Code(3);
+  for (SilhouetteSpec shape : Shapes()) {
+    shape.fit = SilhouetteFit::kSeamless;
+    GeometryOptions o;
+    o.silhouette = shape;
+    o.data = {.shape = ModuleShape::kCircle, .scale = kUnit / 2, .radius = 0};
+    Geometry g;
+    ASSERT_TRUE(BuildGeometry(code, o, g));
+    const int32_t origin = (Cells(g) - code.size) / 2;
+    const Path* decoration = nullptr;
+    for (const Layer& l : g.layers) {
+      decoration = l.role == LayerRole::kDecorationEdge ? &l.path : decoration;
+      EXPECT_NE(l.role, LayerRole::kDecoration);
+    }
+    ASSERT_NE(decoration, nullptr);
+    bool touches = false;
+    const auto& p = decoration->points();
+    for (std::size_t i = 0; i + 1 < p.size(); i += 2) {
+      const int32_t x = (p[i] / kUnit) - origin;
+      const int32_t y = (p[i + 1] / kUnit) - origin;
+      EXPECT_FALSE(x >= 0 && y >= 0 && x < code.size && y < code.size);
+      EXPECT_FALSE(Guarded(x, y, code.size)) << x << "," << y;
+      touches = touches || x == -1 || y == -1;
+    }
+    EXPECT_TRUE(touches);
+  }
+}
+
+TEST(Silhouette, SeamlessCodesDecode) {
+  const encoder::QrCode code = Code(5);
+  const std::vector<ModuleStyle> modules = {
+      {.shape = ModuleShape::kSquare, .scale = kUnit, .radius = 0},
+      {.shape = ModuleShape::kCircle, .scale = (kUnit * 85) / 100, .radius = 0},
+      {.shape = ModuleShape::kLiquid, .scale = kUnit, .radius = kUnit / 2}};
+  for (SilhouetteSpec shape : Shapes()) {
+    shape.fit = SilhouetteFit::kSeamless;
+    for (const ModuleStyle& m : modules) {
+      GeometryOptions o;
+      o.silhouette = shape;
+      o.data = m;
+      Geometry g;
+      ASSERT_TRUE(BuildGeometry(code, o, g));
+      const auto decoded = test::DecodeRaster(raster::Rasterize(g, 4));
+      EXPECT_TRUE(decoded.ok) << static_cast<int>(shape.kind);
+      EXPECT_EQ(decoded.bytes, test::Bytes("silhouette"));
     }
   }
 }

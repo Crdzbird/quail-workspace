@@ -26,4 +26,9 @@ enum LayerRole {
   /// The silhouette outline (ADR 0021). Never filled as part of the code:
   /// [QrGeometry.outline] holds it and `QrGeometry.layers` never does.
   outline,
+
+  /// Decoration of a seamless silhouette (ADR 0024), drawn with the
+  /// decoration brush and clipped to the outline so the shape's edge is
+  /// smooth.
+  decorationEdge,
 }

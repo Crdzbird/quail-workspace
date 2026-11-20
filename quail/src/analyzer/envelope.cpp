@@ -50,7 +50,11 @@ uint32_t CheckEnvelope(const geometry::GeometryOptions& options,
              kViolationFinderShape);
   out |= Bit(!AlignmentInside(options.alignment_frame, options.alignment_ball),
              kViolationAlignmentShape);
-  out |= Bit(options.quiet_zone < kEnvelopeMinQuietZone, kViolationQuietZone);
+  const bool seamless =
+      options.silhouette.fit == geometry::SilhouetteFit::kSeamless &&
+      options.silhouette.kind != geometry::SilhouetteKind::kSquare;
+  out |= Bit(!seamless && options.quiet_zone < kEnvelopeMinQuietZone,
+             kViolationQuietZone);
   out |= Bit(input.logo == LogoFit::kBeyondBudget, kViolationLogo);
   out |= Bit(
       input.contrast_milli != 0 && input.contrast_milli < kEnvelopeMinContrast,

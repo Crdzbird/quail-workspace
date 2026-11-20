@@ -64,6 +64,14 @@ final Map<String, QrStyle> _outlines = {
   'outline-star': QrStyle(silhouette: QrSilhouette.star),
   'outline-shield': QrStyle(silhouette: QrSilhouette.shield),
   'outline-speech-bubble': QrStyle(silhouette: QrSilhouette.speechBubble),
+  'outline-heart-seamless': QrStyle(
+    silhouette: QrSilhouette.heart,
+    silhouetteFit: SilhouetteFit.seamless,
+  ),
+  'outline-circle-seamless': const QrStyle(
+    silhouette: QrSilhouette.circle,
+    silhouetteFit: SilhouetteFit.seamless,
+  ),
 };
 
 Future<void> main() async {

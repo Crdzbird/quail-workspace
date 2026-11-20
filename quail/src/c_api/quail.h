@@ -16,7 +16,7 @@ extern "C" {
 
 /// Major and minor version of the C ABI. qr_abi_version() packs them as
 /// (major << 16) | minor. The Dart side refuses a different major version.
-enum qr_abi_version_parts { QR_ABI_MAJOR = 0, QR_ABI_MINOR = 8 };
+enum qr_abi_version_parts { QR_ABI_MAJOR = 0, QR_ABI_MINOR = 9 };
 
 /// Status codes returned by every fallible function.
 enum qr_status_code {
@@ -112,7 +112,10 @@ typedef struct qr_geometry_options {
   /// Vertices in silhouette_points: 3 to 512 for a polygon, else 0.
   int32_t silhouette_point_count;
   /// 0: the outline contains the symbol and one module of quiet zone and
-  /// may cut through the rest of its corners; 1: the whole quiet zone.
+  /// may cut through the rest of its corners; 1: the whole quiet zone;
+  /// 2 (ABI 0.9, ADR 0024): seamless, the outline hugs the bare symbol and
+  /// decoration runs up to it, leaving only the outer sides of the finder
+  /// patterns light; quiet_zone is then ignored.
   int32_t silhouette_fit;
   /// Empty modules between the outline and the edge, 0 to 16.
   int32_t outer_padding;

@@ -161,6 +161,9 @@ void AddSquircle(Path& path, int32_t cx, int32_t cy, int32_t half, int32_t n) {
 }
 
 bool ValidSilhouette(const SilhouetteSpec& spec) {
+  if (static_cast<int>(spec.fit) > static_cast<int>(SilhouetteFit::kSeamless)) {
+    return false;
+  }
   switch (spec.kind) {
     case SilhouetteKind::kSquare:
     case SilhouetteKind::kCircle:

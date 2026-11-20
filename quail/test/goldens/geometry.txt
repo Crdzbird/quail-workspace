@@ -64,3 +64,5 @@ outline-speech-bubble 97a4ff87029c0f8f b42633e76937db01 c02eedbefb673bb0 16db0bf
 outline-random-1 2c1b4888f508393e 27ee41bbb20aaace 5a1000aafce8643b 9164105416630dc5
 outline-random-2 b4908bfe8cc822fc 0681d049019a6b3a 24a150a4c8056037 fc8496c60be5f095
 outline-random-3 0f7f9cf9ca501a6d d3fb56bb090d23b8 74ec06c91350826f 5d1e9870476a82e5
+outline-heart-seamless 6da0e1ee8cf349df 4df093033ecde1b4 f6f4a585a993d326 ce72d68affc3a0fe
+outline-circle-seamless c70c37375fd8c9f5 5e5a1de0e9eebcfe 1da142cc9eab0667 bcd57506fb3f9787

@@ -7,8 +7,8 @@ import '../../helpers/core_setup.dart';
 Future<void> main() async {
   await useCore();
   group('C ABI', () {
-    test('reports version 0.8', () {
-      expect(quailAbiVersion(), equals(0x00000008));
+    test('reports version 0.9', () {
+      expect(quailAbiVersion(), equals(0x00000009));
     });
 
     test('is compatible with these bindings', () {

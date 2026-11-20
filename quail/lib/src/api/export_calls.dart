@@ -34,7 +34,7 @@ int _options(CoreArena arena, QrExportOptions o) {
     ..setI32('title_length', title.length)
     ..setPointer('description', arena.bytes(description))
     ..setI32('description_length', description.length);
-  for (final role in LayerRole.values) {
+  for (final role in LayerRole.values.take(8)) {
     _color(s.at('fills', role.index), o.fillOf(role));
   }
   _color(s.at('background'), o.background);

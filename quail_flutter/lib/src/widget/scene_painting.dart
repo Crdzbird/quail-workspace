@@ -3,12 +3,14 @@ import 'dart:ui' as ui;
 import 'package:flutter/rendering.dart';
 import 'package:quail/quail.dart';
 import 'package:quail_flutter/src/scene/quail_scene.dart';
+import 'package:quail_flutter/src/widget/draw_layer.dart';
 import 'package:quail_flutter/src/widget/painter_parts.dart';
 import 'package:quail_flutter/src/widget/qr_background.dart';
 import 'package:quail_flutter/src/widget/quail_brushes.dart';
 
 const Set<LayerRole> _underLogo = {
   LayerRole.decoration,
+  LayerRole.decorationEdge,
   LayerRole.data,
   LayerRole.timing,
 };
@@ -61,7 +63,7 @@ void paintCode(
     for (var i = 0; i < scene.layers.length; i++) {
       final (role, path) = scene.layers[i];
       if (_underLogo.contains(role) == under) {
-        canvas.drawPath(path, paints[i]);
+        drawLayer(canvas, role, path, paints[i], scene.outline);
       }
     }
     if (under) {

@@ -50,6 +50,7 @@ SceneTransition buildTransition({
             sameVersion &&
             role != LayerRole.data &&
             role != LayerRole.decoration &&
+            role != LayerRole.decorationEdge &&
             sameStyle(role) &&
             fromBrushes.of(role) == toBrushes.of(role),
       ),

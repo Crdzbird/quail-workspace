@@ -2,7 +2,7 @@ name: quail_flutter
 description: >-
   Flutter widgets that paint quail QR codes: styled shapes, gradient, image
   and shader fills, backgrounds, ECC-aware logos and a contrast guard.
-version: 0.0.6-dev.0
+version: 0.0.7-dev.0
 repository: https://github.com/Crdzbird/quail-workspace/tree/main/quail_flutter
 publish_to: none
 
