@@ -22,6 +22,7 @@ const _noSecond = QrReadPipeline([
 const Map<String, QrReadPipeline> _pipelines = {
   'fast': QrReadPipeline.fast,
   'balanced': QrReadPipeline.balanced,
+  'styled': QrReadPipeline.styled,
   'stillImage without second chance': _noSecond,
   'stillImage': QrReadPipeline.stillImage,
 };

@@ -20,6 +20,11 @@
 - `QrReadOptions.secondChance` (on by default, off in `fast`) and
   `hiddenModules`; `QrSymbolInfo.secondChance`.
 - `package:quail/reader.dart` exports the reader alone.
+- `QrReadPipeline.balanced` now runs every zxing-cpp pass whenever its
+  cheap pass reads nothing (it used to escalate only on a detected
+  symbol, so it never read inverted codes), without the second chance.
+  New `QrReadPipeline.styled` adds the second chance for live scanning of
+  styled codes.
 
 ## 0.0.6-dev.0
 

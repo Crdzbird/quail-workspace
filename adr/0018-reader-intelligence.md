@@ -57,6 +57,12 @@ misses is measured in M7 before the second chance is tuned.
 - A `StyleHint` lists modules the caller knows are hidden (a logo); they
   are passed as erasures, which doubles the correction budget for them.
 - Results carry a flag saying which path decoded them.
+- Pipelines (revised 2026-11-20): the camera preset `balanced` does not
+  run the second chance; on real frames without a code it costs about
+  38 ms against about 1 ms for every zxing-cpp pass. `balanced` runs
+  every zxing-cpp pass whenever its cheap pass reads nothing, and the
+  `styled` preset adds the second chance for apps that scan styled codes
+  live. `stillImage` keeps it.
 
 ### Quality metrics and hints (R18)
 

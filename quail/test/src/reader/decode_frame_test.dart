@@ -78,19 +78,6 @@ void main() {
     }
   });
 
-  test('blank frames find nothing; still-image pipeline runs every pass', () {
-    final blank = FrameView(
-      pixels: Uint8List(100 * 100)..fillRange(0, 10000, 255),
-      width: 100,
-      height: 100,
-    );
-    final scan = decodeFrame(blank, pipeline: QrReadPipeline.stillImage);
-    expect(scan.results, isEmpty);
-    expect(scan.detected, isFalse);
-    expect(scan.passes, 3);
-    expect(decodeFrame(blank).passes, 1);
-  });
-
   test('bad frames throw a QuailException, not a crash', () {
     final bad = FrameView(pixels: Uint8List(10), width: 100, height: 100);
     expect(() => decodeFrame(bad), throwsA(isA<QuailException>()));

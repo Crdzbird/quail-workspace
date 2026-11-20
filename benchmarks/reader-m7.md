@@ -37,6 +37,13 @@ second chance when nothing decoded.
 The second chance only runs when the primary passes decode nothing, which
 is why the p95 grows (3.4 ms) and the p50 barely moves.
 
+These presets are `reader_eval`'s own, not the Dart pipelines of the same
+name. Dart's `QrReadPipeline.balanced` read 553 of these 663 codes until
+2026-11-20, because it escalated only when the cheap pass detected a
+symbol it could not decode; it now always escalates, without the second
+chance, and reads 593. `QrReadPipeline.styled` adds the second chance and
+reads 649. See "Comparison with other decoders" below.
+
 | Condition (balanced + second chance) | Decoded |
 |---|---|
 | clean, contrast, damage, glare, inverted, logo, mirrored, rotate 17 | 51/51 each |
@@ -92,12 +99,15 @@ neither labeled nor reviewed.
 
 | Pipeline | Photos read | Codes read | Extra | Unexplained | p50 | p95 |
 |---|---|---|---|---|---|---|
-| fast | 111 | 111 | 0 | 0 | 2.1 ms | 4.1 ms |
-| balanced | 118 | 118 | 0 | 0 | 2.7 ms | 43.6 ms |
-| stillImage without second chance | 132 | 153 | 3 | 0 | 5.5 ms | 14.2 ms |
-| stillImage | 135 | 157 | 4 | 0 | 56.0 ms | 423.4 ms |
+| fast | 111 | 111 | 0 | 0 | 2.1 ms | 4.3 ms |
+| balanced | 131 | 131 | 0 | 0 | 4.0 ms | 13.4 ms |
+| styled | 134 | 134 | 0 | 0 | 4.3 ms | 166.0 ms |
+| stillImage without second chance | 132 | 153 | 3 | 0 | 6.0 ms | 15.6 ms |
+| stillImage | 135 | 157 | 4 | 0 | 58.7 ms | 431.4 ms |
 
-`fast` and `balanced` stop at one code per frame (`maxSymbols` 1), so
+(AOT build, `dart build cli`.)
+
+`fast`, `balanced` and `styled` stop at one code per frame (`maxSymbols` 1), so
 their code count equals their photo count. The six labeled codes
 `stillImage` misses were each read only by OpenCV (four by WeChat alone,
 one by ArUco alone, one by both); zxing-cpp's binding misses all six too.
@@ -106,8 +116,105 @@ The second chance adds four labeled codes (three more photos) and one
 extra, a glare-covered code no reference decoder reads, but it costs the
 most on real photos: `stillImage` asks for up to 16 codes, so the second
 chance runs on nearly every photo (ADR 0018, revised trigger), and the
-p50 grows from 5.5 to 56 ms. In the camera presets it runs only when
-nothing decoded.
+p50 grows from 6.0 to 58.7 ms. In `styled` it runs only when nothing
+decoded, and `fast` and `balanced` never run it.
+
+## Comparison with other decoders
+
+Recorded 2026-11-20 on the same machine, every decoder on one thread
+(`cv2.setNumThreads(1)` for OpenCV). Latency is the decode call only,
+from gray pixels already in memory; quail's includes its one copy into
+native memory. Dart numbers are from AOT builds (`dart build cli`).
+
+On the 199 Commons photos (163 labeled codes in 140 photos):
+
+| Decoder | Photos read | Codes read | Unexplained | p50 | p95 |
+|---|---|---|---|---|---|
+| quail `fast` | 111 | 111 | 0 | 2.1 ms | 4.3 ms |
+| quail `balanced` | 131 | 131 | 0 | 4.0 ms | 13.4 ms |
+| quail `styled` | 134 | 134 | 0 | 4.3 ms | 166.0 ms |
+| quail `stillImage` without second chance | 132 | 153 (+3 extra) | 0 | 6.0 ms | 15.6 ms |
+| quail `stillImage` | 135 | 157 (+4 extra) | 0 | 58.7 ms | 431.4 ms |
+| zxing-cpp 3.1.1 Python binding | 131 | 152 | 0 | 5.1 ms | 12.0 ms |
+| OpenCV 5.1.0 ArUco detector | 109 | 127 | 0 | 91.2 ms | 253.3 ms |
+| OpenCV 5.1.0 WeChat detector | 126 | 132 | 0 | 67.6 ms | 3757.6 ms |
+| qr_code_vision 0.1.2 (pure Dart) | 42 | 42 | 0 | 116.4 ms | 802.2 ms |
+
+The reference decoders define the labels, so they cannot have
+unexplained payloads by construction; quail and qr_code_vision are
+checked against them. quail's camera presets and qr_code_vision
+return at most one code per photo. qr_code_vision ran through its camera
+path (`scanRgbaBytes`) with a fresh `QrCode` per photo, so no content is
+carried over from another photo.
+
+On the generated corpus (663 codes, 30 code-free images), Dart pipelines
+through `decodeFrame`, qr_code_vision as above
+(`benchmarks/dart_readers/bin/styled.dart`, JIT):
+
+| Condition | Codes | qr_code_vision | `balanced` | `styled` | `stillImage` |
+|---|---|---|---|---|---|
+| clean | 51 | 40 | 48 | 51 | 51 |
+| small (2 px per module) | 51 | 38 | 35 | 50 | 51 |
+| blur radius 1 | 51 | 48 | 41 | 51 | 51 |
+| blur radius 2 | 51 | 0 | 42 | 48 | 48 |
+| noise 60 | 51 | 0 | 40 | 44 | 48 |
+| low contrast | 51 | 19 | 48 | 51 | 51 |
+| glare spot | 51 | 0 | 48 | 51 | 51 |
+| rotate 17 | 51 | 39 | 48 | 51 | 51 |
+| perspective | 51 | 32 | 48 | 48 | 49 |
+| inverted | 51 | 0 | 48 | 51 | 51 |
+| mirrored | 51 | 40 | 48 | 51 | 51 |
+| damaged square | 51 | 0 | 48 | 51 | 51 |
+| logo | 51 | 0 | 51 | 51 | 51 |
+| all | 663 | 256 | 593 | 649 | 655 |
+
+Before 2026-11-20 `balanced` escalated only on a detected symbol and read
+553 (0 inverted, 43 small); it now always escalates without the second
+chance, which reads 40 more codes but 8 fewer at 2 pixels per module,
+where the detected-symbol escalation used to reach the second chance.
+
+No wrong payload and nothing read in the code-free images from any
+reader. qr_code_vision threw on 17 images (caught by the harness).
+
+Findings:
+
+- quail reads the most on both sets. On the photos the lead over
+  zxing-cpp alone is small without the second chance (153 against 152);
+  the second chance and the extra binarizers bring it to 157 plus 4.
+- The comparison found that `balanced` read no inverted code and skipped
+  every pass after the cheap one when that pass saw nothing. It now runs
+  every zxing-cpp pass whenever the cheap pass reads nothing (553 to 593
+  generated codes, 118 to 131 photos). The second chance stays out of it
+  because of its cost on frames without a code (below); `styled` adds it
+  for apps that scan styled codes live.
+- `stillImage` is ten times slower than without the second chance on
+  photos (p50 57.8 against 5.5 ms), because it asks for 16 codes and the
+  second chance runs whenever fewer were read.
+- Not compared: Google ML Kit (used by `mobile_scanner`), Apple Vision and
+  zbar. ML Kit and Vision need a device and belong to M8.
+
+Cost on frames without a code: the 59 Commons photos no reference
+decoder reads, scaled to at most 1280 pixels wide like a camera frame,
+five runs each (`quail/tool/bench_no_code.dart`, AOT):
+
+| Pipeline | p50 | p95 | max |
+|---|---|---|---|
+| `fast` | 0.7 ms | 1.4 ms | 180.3 ms |
+| `balanced` before 2026-11-20 | 0.8 ms | 51.3 ms | 87.2 ms |
+| `balanced` | 2.0 ms | 4.3 ms | 5.3 ms |
+| `styled` | 39.8 ms | 88.8 ms | 126.6 ms |
+
+The second chance labels the whole frame up to four times (normal and
+inverted, two binarizations); on a cluttered real frame that is about
+38 ms on this machine, against about 1 ms for every zxing-cpp pass.
+Making it cheaper is what would let `balanced` include it. (The `fast`
+maximum is one outlier run.)
+
+Commands: `python3 -I quail/tool/time_references.py`;
+`dart build cli -t tool/evaluate_commons.dart` in `quail/` and
+`dart build cli -t bin/compare.dart` in `benchmarks/dart_readers/`, each
+run on `quail/test/photo_corpus`; `dart run bin/styled.dart DIR` on the
+images `corpus_dump --all DIR` writes.
 
 ## Scan hints (R18)
 
