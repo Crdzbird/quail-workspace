@@ -17,6 +17,7 @@ final class QrGeometry {
     required int width,
     required int height,
     required List<QrPathLayer> layers,
+    QrPathLayer? outline,
   }) = QrGeometry._;
 
   const new _({
@@ -24,6 +25,7 @@ final class QrGeometry {
     required this.width,
     required this.height,
     required this.layers,
+    this.outline,
   });
 
   /// The path IR bytes.
@@ -37,6 +39,10 @@ final class QrGeometry {
 
   /// Filled layers in paint order.
   final List<QrPathLayer> layers;
+
+  /// The silhouette outline, for backgrounds and scan windows; null for a
+  /// square code without outer padding (ADR 0021).
+  final QrPathLayer? outline;
 
   /// Width in modules.
   double get widthModules => width / 1024;
@@ -67,5 +73,6 @@ QrGeometry readGeometry(Uint8List ir) {
     width: parsed.width,
     height: parsed.height,
     layers: parsed.layers,
+    outline: parsed.outline,
   );
 }

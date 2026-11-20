@@ -1,6 +1,6 @@
 # ADR 0021: Code silhouettes, shaped backgrounds, padding and matching scan windows
 
-Status: Proposed (2026-11-20)
+Status: Accepted (2026-11-20)
 
 ## Context
 
@@ -106,9 +106,28 @@ Today (read from the source on 2026-11-20):
 - One more layer in the path IR; readers that do not know the role skip
   it.
 
-## Open questions for the owner
+## Measured refinements (2026-11-20)
 
-- Is `symbol` the right default fit, or should existing codes keep today's
-  margin unless they opt in?
-- Which custom outlines matter most for the corpus besides a heart and a
-  star?
+- `SilhouetteFit.symbol` keeps one module of quiet zone inside the
+  outline. Fitting the outline to the bare symbol decoded on a light page
+  but lost up to 9 of 12 codes per outline on a dark page; with one module
+  every one of 360 images decodes on both (`benchmarks/silhouettes-0021.md`).
+  The outline still sits 4 to 18 modules closer than with `quietZone`.
+- Decoration modules must lie wholly inside the outline (all four corners),
+  not only their centres, so no module crosses the shaped background.
+- The export background shape is `0` outline, `1` rectangle in the C ABI,
+  so zero-initialised callers get the same default as Dart.
+- `QrSilhouette.fromPath` is a top-level `silhouetteFromPath` in
+  `quail_flutter`: a Dart extension cannot add a factory to a class of the
+  pure Dart package.
+- Presets: `QrSilhouette.heart`, `star`, `shield` and `speechBubble` are
+  fixed integer outlines shared with the native tests; `polygon(sides)`
+  builds regular polygons.
+
+## Owner decisions (2026-11-20)
+
+- Approved as written, scanner parts included.
+- Default fit: `SilhouetteFit.symbol` (the outline hugs the symbol).
+- Corpus outlines besides the built-ins: heart, star, shield and speech
+  bubble, plus seeded random custom polygons, because any custom or
+  personalised outline must work, not only the listed ones.

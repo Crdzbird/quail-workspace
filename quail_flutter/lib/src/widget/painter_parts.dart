@@ -7,7 +7,7 @@ import 'package:quail_flutter/src/widget/qr_background.dart';
 /// Paints the background [image] inside [shape], then the contrast [veil].
 void paintBackgroundImage(
   Canvas canvas,
-  RRect shape,
+  Path shape,
   QuailScene scene,
   QrBackground background,
   ui.Image? image,
@@ -18,7 +18,7 @@ void paintBackgroundImage(
   }
   canvas
     ..save()
-    ..clipRRect(shape);
+    ..clipPath(shape);
   paintImage(
     canvas: canvas,
     rect: scene.bounds,
@@ -28,7 +28,7 @@ void paintBackgroundImage(
     blendMode: background.blendMode,
   );
   if (veil > 0) {
-    canvas.drawRRect(
+    canvas.drawPath(
       shape,
       Paint()..color = Color.fromRGBO(255, 255, 255, veil),
     );

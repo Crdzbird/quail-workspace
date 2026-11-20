@@ -35,7 +35,26 @@ quail::geometry::GeometryOptions Options(const uint8_t* d) {
   o.finder_ball.radii = {r / 2, r / 2, 0, 0};
   o.alignment_frame.shape =
       d[6] % 2 == 0 ? EyeShape::kCircle : EyeShape::kSquare;
-  o.silhouette = static_cast<quail::geometry::Silhouette>(d[6] >> 7U);
+  auto& shape = o.silhouette;
+  shape.kind = static_cast<quail::geometry::SilhouetteKind>((d[6] >> 1U) % 5);
+  shape.fit = static_cast<quail::geometry::SilhouetteFit>((d[6] >> 4U) & 1U);
+  shape.param = shape.kind == quail::geometry::SilhouetteKind::kSquircle
+                    ? 4 + (2 * ((d[7] >> 4U) % 3))
+                    : (d[7] * 1000) / 255;
+  if (shape.kind == quail::geometry::SilhouetteKind::kPolygon) {
+    const int n = 3 + (d[7] % 14);
+    for (int i = 0; i < 2 * n; ++i) {
+      shape.points.push_back(
+          static_cast<int32_t>((static_cast<uint32_t>(d[i % 8]) * 257U) +
+                               static_cast<uint32_t>(i * 977)) %
+          65537);
+    }
+  }
+  if (shape.kind != quail::geometry::SilhouetteKind::kRoundedSquare &&
+      shape.kind != quail::geometry::SilhouetteKind::kSquircle) {
+    shape.param = 0;
+  }
+  o.outer_padding = (d[6] >> 5U) % 4;
   o.decoration_seed = d[7];
   return o;
 }
@@ -54,8 +73,12 @@ extern "C" int LLVMFuzzerTestOneInput(const uint8_t* data, std::size_t size) {
     return 0;
   }
   quail::geometry::Geometry g;
-  if (!quail::geometry::BuildGeometry(code.value(), Options(data), g)) {
-    std::abort();
+  const auto options = Options(data);
+  if (!quail::geometry::BuildGeometry(code.value(), options, g)) {
+    if (options.silhouette.kind != quail::geometry::SilhouetteKind::kPolygon) {
+      std::abort();
+    }
+    return 0;
   }
   const auto ir = quail::geometry::SerializeIr(g);
   quail::geometry::Geometry parsed;

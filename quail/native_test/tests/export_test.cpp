@@ -138,7 +138,11 @@ TEST(Export, QuadraticCurvesAndAlphaFromParsedGeometry) {
 TEST(Golden, GeometrySvgPdfAndRasterHashes) {
   const std::string path = std::string(QUAIL_GOLDEN_DIR) + "/geometry.txt";
   std::ostringstream actual;
-  for (const auto& style : test::StyleCatalog()) {
+  auto styles = test::StyleCatalog();
+  for (auto& extra : test::SilhouetteCatalog()) {
+    styles.push_back(std::move(extra));
+  }
+  for (const auto& style : styles) {
     const geometry::Geometry g = Sample(style.options);
     const auto ir = geometry::SerializeIr(g);
     const auto pdf = ExportPdf(g, PdfOptions{});

@@ -1,4 +1,5 @@
 /* SPDX-License-Identifier: Apache-2.0 */
+#include <array>
 #include <cstddef>
 #include <cstdint>
 #include <cstring>
@@ -25,6 +26,9 @@ extern "C" int LLVMFuzzerTestOneInput(const uint8_t* data, std::size_t size) {
   auto exports = Take<qr_export_options>(data, size);
   geometry.hidden = nullptr;
   geometry.hidden_length = 0;
+  const auto outline = Take<std::array<int32_t, 32>>(data, size);
+  geometry.silhouette_points = outline.data();
+  geometry.silhouette_point_count = geometry.silhouette_point_count % 17;
   const auto pick = Take<uint8_t>(data, size);
   geometry.struct_size =
       (pick & 1U) != 0 ? sizeof(geometry) : geometry.struct_size;

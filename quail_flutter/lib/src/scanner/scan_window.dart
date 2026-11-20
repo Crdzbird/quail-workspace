@@ -19,6 +19,7 @@ final class ScanWindow {
     double extent,
     double aspect,
     Rect? rect,
+    double margin,
   }) = ScanWindow._;
 
   const new _({
@@ -27,6 +28,7 @@ final class ScanWindow {
     this.extent = 0.7,
     this.aspect = 1,
     this.rect,
+    this.margin = 0,
   });
 
   /// The whole view, as a rectangle.
@@ -46,6 +48,10 @@ final class ScanWindow {
 
   /// The bounds for [ScanPlacement.fixed].
   final Rect? rect;
+
+  /// View pixels read beyond the drawn window on every side (ADR 0021), so
+  /// a code touching its edge still decodes.
+  final double margin;
 
   /// The window's starting bounds in a view of [size].
   Rect boundsIn(Size size) {

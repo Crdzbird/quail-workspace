@@ -16,7 +16,7 @@ extern "C" {
 
 /// Major and minor version of the C ABI. qr_abi_version() packs them as
 /// (major << 16) | minor. The Dart side refuses a different major version.
-enum qr_abi_version_parts { QR_ABI_MAJOR = 0, QR_ABI_MINOR = 6 };
+enum qr_abi_version_parts { QR_ABI_MAJOR = 0, QR_ABI_MINOR = 7 };
 
 /// Status codes returned by every fallible function.
 enum qr_status_code {
@@ -92,7 +92,9 @@ typedef struct qr_geometry_options {
   qr_eye_style alignment_frame;
   /// Alignment ball style.
   qr_eye_style alignment_ball;
-  /// 0 square, 1 circle with decoration.
+  /// Outline (ADR 0021): 0 square, 1 circle, 2 rounded square, 3 squircle,
+  /// 4 polygon from silhouette_points. Every outline but 0 adds decoration
+  /// modules outside the quiet zone up to the outline.
   int32_t silhouette;
   /// Seed mixed into the decoration pattern.
   uint32_t decoration_seed;
@@ -101,6 +103,19 @@ typedef struct qr_geometry_options {
   const uint8_t* hidden;
   /// Bytes in hidden: 0 or size * size.
   int32_t hidden_length;
+  /// Rounded square: corner radius in thousandths of half the side, 0 to
+  /// 1000. Squircle: exponent 4, 6 or 8. Otherwise 0.
+  int32_t silhouette_param;
+  /// Polygon outline: x, y pairs in the unit square, 0 to 65536 each;
+  /// NULL for other outlines.
+  const int32_t* silhouette_points;
+  /// Vertices in silhouette_points: 3 to 512 for a polygon, else 0.
+  int32_t silhouette_point_count;
+  /// 0: the outline contains the symbol and one module of quiet zone and
+  /// may cut through the rest of its corners; 1: the whole quiet zone.
+  int32_t silhouette_fit;
+  /// Empty modules between the outline and the edge, 0 to 16.
+  int32_t outer_padding;
 } qr_geometry_options;
 
 /// Builds the path IR (ADR 0006) of a symbol given as `version` (1 to 40)
@@ -184,7 +199,8 @@ typedef struct qr_rgba {
 typedef struct qr_export_options {
   /// Size of this struct in bytes, for versioning.
   uint32_t struct_size;
-  /// Fill per path IR layer role (0 to 6); index 7 is reserved.
+  /// Fill per filled path IR layer role (0 to 6); index 7 (the outline)
+  /// is never filled as code.
   qr_rgba fills[8];
   /// Background; alpha 0 means none.
   qr_rgba background;
@@ -202,6 +218,10 @@ typedef struct qr_export_options {
   const char* description;
   /// Description length in bytes, 0 to 4096.
   int32_t description_length;
+  /// 0: the background fills the silhouette outline when the IR has one,
+  /// else the rectangle (ADR 0021); 1: always the rectangle with
+  /// background_radius.
+  int32_t background_shape;
 } qr_export_options;
 
 /// Writes the path IR in `ir` as an SVG document into *out_svg.

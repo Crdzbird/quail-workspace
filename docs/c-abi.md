@@ -1,7 +1,7 @@
 # quail C ABI
 
 The C ABI in `quail/src/c_api/quail.h` is what the Dart package, the WASM
-build and any future wrapper (React, Vue, Svelte, Go) call. ABI version 0.6.
+build and any future wrapper (React, Vue, Svelte, Go) call. ABI version 0.7.
 
 ## Rules
 
@@ -107,3 +107,26 @@ any `QR_API` function lacks a binding. Results are copied once into Dart
 memory and freed at once: `Isolate.exit` transfers external typed data
 without copying while the exiting isolate frees it, so finalizer-backed
 results would be unsafe to return from `Isolate.run`.
+
+## Silhouettes (0.7, ADR 0021)
+
+`qr_geometry_options` gained, at its end:
+
+- `silhouette`: 0 square, 1 circle, 2 rounded square, 3 squircle, 4
+  polygon. Every outline but 0 fills the band between the quiet zone and
+  the outline with decoration modules lying wholly inside it.
+- `silhouette_param`: rounded square corner radius in thousandths of half
+  the side (0 to 1000), squircle exponent (4, 6 or 8), otherwise 0.
+- `silhouette_points` and `silhouette_point_count`: a polygon's vertices,
+  x, y pairs in the unit square at 65536 per side, 3 to 512 of them. The
+  outline must be able to contain the code (one centred on the unit
+  square), or the build fails with `QR_ERR_INVALID_ARGUMENT`.
+- `silhouette_fit`: 0 the outline contains the symbol and one module of
+  quiet zone, 1 the whole quiet zone.
+- `outer_padding`: 0 to 16 empty modules around the outline.
+
+The path IR then carries the outline as layer role 7. It is never filled
+as code; readers that do not know the role can skip it. `qr_export_options`
+gained `background_shape`: 0 fills the outline (the rectangle when the IR
+has none), 1 always the rectangle.
+

@@ -48,9 +48,8 @@ QrPathLayer _layer(Uint8List bytes, ByteData data, int at) {
 /// A buffer that does not start on a 4-byte boundary is copied first.
 /// Throws a [FormatException] for anything that is not a version 1 path
 /// IR. Assumes a little-endian host, as every supported platform is.
-({int width, int height, List<QrPathLayer> layers}) readPathIr(
-  Uint8List source,
-) {
+({int width, int height, List<QrPathLayer> layers, QrPathLayer? outline})
+readPathIr(Uint8List source) {
   final bytes = source.offsetInBytes % 4 == 0
       ? source
       : Uint8List.fromList(source);
@@ -67,9 +66,20 @@ QrPathLayer _layer(Uint8List bytes, ByteData data, int at) {
       32 + 32 * count > bytes.length) {
     throw const FormatException('Not a quail path IR buffer.');
   }
+  final all = [
+    for (var i = 0; i < count; i++) _layer(bytes, data, 32 + 32 * i),
+  ];
+  final outlines = all.where((l) => l.role == LayerRole.outline).toList();
+  if (outlines.length > 1) {
+    throw const FormatException('More than one outline in path IR.');
+  }
   return (
     width: data.getInt32(12, Endian.little),
     height: data.getInt32(16, Endian.little),
-    layers: [for (var i = 0; i < count; i++) _layer(bytes, data, 32 + 32 * i)],
+    layers: [
+      for (final l in all)
+        if (l.role != LayerRole.outline) l,
+    ],
+    outline: outlines.firstOrNull,
   );
 }

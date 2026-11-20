@@ -1,11 +1,25 @@
 import 'dart:ui';
 
 import 'package:flutter/foundation.dart';
+import 'package:flutter/rendering.dart' show Matrix4;
 import 'package:quail/quail.dart';
+import 'package:quail_flutter/src/scene/layer_path.dart';
 
 Path _rect(Rect bounds) => Path()..addRect(bounds);
 
 Path _oval(Rect bounds) => Path()..addOval(bounds);
+
+Path _fitInto(Path path, Rect bounds) {
+  final from = path.getBounds();
+  final sx = bounds.width / from.width;
+  final sy = bounds.height / from.height;
+  final m = Matrix4.identity()
+    ..setEntry(0, 0, sx)
+    ..setEntry(1, 1, sy)
+    ..setEntry(0, 3, bounds.left - from.left * sx)
+    ..setEntry(1, 3, bounds.top - from.top * sy);
+  return path.transform(m.storage);
+}
 
 RRect _radii(Rect b, CornerRadii r) {
   final m = b.shortestSide / 7;
@@ -46,6 +60,16 @@ final class WindowShape {
       EyeShape.square || EyeShape.asData => _rect(b),
     },
   );
+
+  /// The outline of a generated code (ADR 0021), scaled to the window's
+  /// bounds, so the window matches the codes an app draws; a rectangle
+  /// for codes without an outline.
+  factory fromOutline(QrGeometry geometry) => switch (geometry.outline) {
+    final QrPathLayer outline => WindowShape(
+      (b) => _fitInto(buildLayerPath(outline), b),
+    ),
+    null => rect,
+  };
 
   const new _(this.build);
 

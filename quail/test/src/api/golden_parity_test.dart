@@ -38,9 +38,32 @@ const Map<String, QrStyle> _styles = {
     data: ModuleStyle(shape: ModuleShape.connected, radius: 0.5),
     finderFrame: EyeStyle(shape: EyeShape.rounded, radii: _rounded2),
     finderBall: EyeStyle(shape: EyeShape.rounded, radii: _rounded1),
-    silhouette: Silhouette.circle,
+    silhouette: QrSilhouette.circle,
   ),
   'quiet-zone-1': QrStyle(quietZone: 1),
+};
+
+final Map<String, QrStyle> _outlines = {
+  'outline-circle': const QrStyle(silhouette: QrSilhouette.circle),
+  'outline-circle-quiet-zone': const QrStyle(
+    silhouette: QrSilhouette.circle,
+    silhouetteFit: SilhouetteFit.quietZone,
+  ),
+  'outline-rounded-square': QrStyle(
+    silhouette: QrSilhouette.roundedSquare(0.4),
+  ),
+  'outline-squircle-4': QrStyle(silhouette: QrSilhouette.squircle()),
+  'outline-squircle-8': QrStyle(silhouette: QrSilhouette.squircle(8)),
+  'outline-square-padding-2': const QrStyle(outerPadding: 2),
+  'outline-circle-padding-2': const QrStyle(
+    silhouette: QrSilhouette.circle,
+    outerPadding: 2,
+  ),
+  'outline-hexagon': QrStyle(silhouette: QrSilhouette.polygon(6)),
+  'outline-heart': QrStyle(silhouette: QrSilhouette.heart),
+  'outline-star': QrStyle(silhouette: QrSilhouette.star),
+  'outline-shield': QrStyle(silhouette: QrSilhouette.shield),
+  'outline-speech-bubble': QrStyle(silhouette: QrSilhouette.speechBubble),
 };
 
 void main() {
@@ -50,7 +73,10 @@ void main() {
   };
   final code = const QrEncoder().encode('https://example.com/geometry');
 
-  for (final MapEntry(key: name, value: style) in _styles.entries) {
+  for (final MapEntry(key: name, value: style) in {
+    ..._styles,
+    ..._outlines,
+  }.entries) {
     test('$name matches the C++ goldens for IR, SVG, PDF and raster', () {
       final geometry = QrRenderer(style: style).geometry(code);
       final svg = geometry.toSvg();

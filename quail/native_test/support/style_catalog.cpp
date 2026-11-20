@@ -75,7 +75,7 @@ std::vector<NamedStyle> StyleCatalog() {
   }
   GeometryOptions circle;
   circle.data = modules[6].style;
-  circle.silhouette = geometry::Silhouette::kCircle;
+  circle.silhouette.kind = geometry::SilhouetteKind::kCircle;
   circle.finder_frame = eyes[1].frame;
   circle.finder_ball = eyes[1].ball;
   out.push_back({"silhouette-circle+connected", circle});

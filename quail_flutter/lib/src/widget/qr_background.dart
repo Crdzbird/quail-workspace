@@ -1,5 +1,6 @@
 import 'package:flutter/foundation.dart' show immutable;
 import 'package:flutter/painting.dart';
+import 'package:quail/quail.dart';
 import 'package:quail_flutter/src/brush/qr_brush.dart';
 import 'package:quail_flutter/src/brush/solid_brush.dart';
 
@@ -14,6 +15,7 @@ final class QrBackground {
     double opacity,
     BlendMode blendMode,
     double cornerRadius,
+    QrBackgroundShape shape,
   }) = QrBackground._;
 
   const new _({
@@ -23,6 +25,7 @@ final class QrBackground {
     this.opacity = 1,
     this.blendMode = BlendMode.srcOver,
     this.cornerRadius = 0,
+    this.shape = QrBackgroundShape.outline,
   });
 
   /// Fill under everything (and under the image).
@@ -43,6 +46,10 @@ final class QrBackground {
   /// Corner radius of the background in modules.
   final double cornerRadius;
 
+  /// Whether the background follows the code's outline (ADR 0021) or fills
+  /// the rectangle with [cornerRadius].
+  final QrBackgroundShape shape;
+
   @override
   bool operator ==(Object other) =>
       other is QrBackground &&
@@ -51,9 +58,10 @@ final class QrBackground {
       other.fit == fit &&
       other.opacity == opacity &&
       other.blendMode == blendMode &&
-      other.cornerRadius == cornerRadius;
+      other.cornerRadius == cornerRadius &&
+      other.shape == shape;
 
   @override
   int get hashCode =>
-      Object.hash(brush, image, fit, opacity, blendMode, cornerRadius);
+      Object.hash(brush, image, fit, opacity, blendMode, cornerRadius, shape);
 }

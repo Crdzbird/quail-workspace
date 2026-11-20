@@ -51,12 +51,9 @@ Widget fillsPage() {
         data: 'https://example.com/circle',
         style: QrStyle(
           data: ModuleStyle(shape: ModuleShape.connected, radius: 0.5),
-          silhouette: Silhouette.circle,
+          silhouette: QrSilhouette.circle,
         ),
-        background: QrBackground(
-          brush: SolidBrush(Color(0xFFE8EAF6)),
-          cornerRadius: 8,
-        ),
+        background: QrBackground(brush: SolidBrush(Color(0xFFE8EAF6))),
       ),
     ),
   ]);

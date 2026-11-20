@@ -28,14 +28,19 @@ void paintBackground(
   ui.Image? image,
   double veil,
 ) {
-  final shape = RRect.fromRectAndRadius(
-    scene.bounds,
-    Radius.circular(background.cornerRadius * 1024),
-  );
+  final outline = scene.outline;
+  final shape = outline != null && background.shape == QrBackgroundShape.outline
+      ? outline
+      : (Path()..addRRect(
+          RRect.fromRectAndRadius(
+            scene.bounds,
+            Radius.circular(background.cornerRadius * 1024),
+          ),
+        ));
   canvas
     ..save()
     ..scale(size.width / scene.width, size.height / scene.height)
-    ..drawRRect(shape, fill);
+    ..drawPath(shape, fill);
   paintBackgroundImage(canvas, shape, scene, background, image, veil);
   canvas.restore();
 }

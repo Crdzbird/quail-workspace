@@ -32,6 +32,9 @@ geometry::Path BackgroundPath(const geometry::Geometry& geometry,
   if (style.background.a == 0) {
     return path;
   }
+  if (style.background_outline && !geometry.outline.empty()) {
+    return geometry.outline;
+  }
   const int32_t r = style.background_radius;
   geometry::AddRoundedRect(path, 0, 0, geometry.width, geometry.height,
                            {r, r, r, r}, 0);

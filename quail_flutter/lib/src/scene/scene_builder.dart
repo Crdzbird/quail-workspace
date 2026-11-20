@@ -78,6 +78,10 @@ QuailScene sceneFromPlan(ScenePlan plan, QrStyle style) {
     height: geometry.height.toDouble(),
     gridOrigin: origin * _unit,
     layers: [for (final l in geometry.layers) (l.role, buildLayerPath(l))],
+    outline: switch (geometry.outline) {
+      final QrPathLayer o => buildLayerPath(o),
+      null => null,
+    },
     hidden: fit.solution?.hidden,
     logoRect: rect,
     logoClip: rect == null ? null : logoClipPath(code, placed!, rect, origin),

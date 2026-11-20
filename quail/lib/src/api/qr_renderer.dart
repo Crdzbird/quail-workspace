@@ -31,7 +31,7 @@ final class QrRenderer {
   QrGeometry geometry(QrCode code, {Uint8List? hidden}) => using((arena) {
     ensureAbi();
     final options = arena<GeometryOptionsStruct>();
-    writeStyle(options, style);
+    writeStyle(options, style, arena);
     final mask = hidden ?? Uint8List(0);
     final maskPtr = arena<Uint8>(mask.length + 1);
     maskPtr.asTypedList(mask.length).setAll(0, mask);

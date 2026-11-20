@@ -1,6 +1,7 @@
 /* SPDX-License-Identifier: Apache-2.0 */
 #include "geometry/builder.h"
 
+#include <algorithm>
 #include <array>
 #include <cstddef>
 #include <cstdint>
@@ -9,6 +10,7 @@
 #include "geometry/contours.h"
 #include "geometry/eyes.h"
 #include "geometry/shapes.h"
+#include "geometry/silhouette.h"
 #include "roles/roles.h"
 
 namespace quail::geometry {
@@ -68,18 +70,22 @@ uint32_t Finalize(uint32_t h) {
   return h;
 }
 
-void FillDecoration(Canvas& c, int32_t side, uint32_t seed) {
-  const int64_t limit = static_cast<int64_t>(c.cells) * c.cells;
+void FillDecoration(Canvas& c, const SilhouetteSpec& spec, int32_t side,
+                    int32_t span, int32_t pad, uint32_t seed) {
   for (int32_t y = 0; y < c.cells; ++y) {
     for (int32_t x = 0; x < c.cells; ++x) {
       const bool inner = x >= c.origin && y >= c.origin &&
                          x < c.origin + side && y < c.origin + side;
-      const int64_t dx = (2 * x) + 1 - c.cells;
-      const int64_t dy = (2 * y) + 1 - c.cells;
       const uint32_t h =
           Finalize(seed ^ (static_cast<uint32_t>(x) * 0x9E3779B1U) ^
                    (static_cast<uint32_t>(y) * 0x85EBCA77U));
-      if (!inner && (dx * dx) + (dy * dy) <= limit && (h >> 31U) != 0) {
+      const int64_t sx = x - pad;
+      const int64_t sy = y - pad;
+      const bool whole = ShapeContains(spec, sx, sy, span) &&
+                         ShapeContains(spec, sx + 1, sy, span) &&
+                         ShapeContains(spec, sx, sy + 1, span) &&
+                         ShapeContains(spec, sx + 1, sy + 1, span);
+      if (!inner && (h >> 31U) != 0 && whole) {
         Mark(c.cells, c.decoration, x, y);
       }
     }
@@ -219,19 +225,27 @@ bool BuildGeometry(const encoder::QrCode& code, const GeometryOptions& options,
       (!options.hidden.empty() && options.hidden.size() != modules)) {
     return false;
   }
+  const SilhouetteSpec& shape = options.silhouette;
   const int32_t side = code.size + (2 * options.quiet_zone);
-  const int32_t margin =
-      options.silhouette == Silhouette::kCircle ? CircleMargin(side) : 0;
+  const int32_t inner = shape.fit == SilhouetteFit::kSymbol
+                            ? std::min(side, code.size + 2)
+                            : side;
+  const int32_t margin = SilhouetteMargin(shape, side, inner);
+  if (margin < 0) {
+    return false;
+  }
+  const int32_t pad = options.outer_padding;
+  const int32_t span = side + (2 * margin);
   Canvas c;
-  c.cells = side + (2 * margin);
-  c.origin = margin;
+  c.cells = span + (2 * pad);
+  c.origin = pad + margin;
   const auto area =
       static_cast<std::size_t>(c.cells) * static_cast<std::size_t>(c.cells);
   c.data.assign(area, 0);
   c.timing.assign(area, 0);
   c.decoration.assign(area, 0);
   const std::vector<roles::ModuleInfo> info = roles::Classify(code.version);
-  const int32_t origin = margin + options.quiet_zone;
+  const int32_t origin = c.origin + options.quiet_zone;
   for (int32_t y = 0; y < code.size; ++y) {
     for (int32_t x = 0; x < code.size; ++x) {
       const std::size_t i =
@@ -251,13 +265,15 @@ bool BuildGeometry(const encoder::QrCode& code, const GeometryOptions& options,
       }
     }
   }
-  if (margin > 0) {
-    FillDecoration(c, side, ContentSeed(code, options.decoration_seed));
+  if (shape.kind != SilhouetteKind::kSquare) {
+    FillDecoration(c, shape, side, span, pad,
+                   ContentSeed(code, options.decoration_seed));
   }
   out = Geometry{
       .width = c.cells * kUnit,
       .height = c.cells * kUnit,
       .layers = {},
+      .outline = {},
   };
   Path decoration;
   AddModules(decoration, c.decoration, c.cells, options.data);
@@ -269,6 +285,9 @@ bool BuildGeometry(const encoder::QrCode& code, const GeometryOptions& options,
   AddModules(timing, c.timing, c.cells, options.timing);
   AddLayer(out, LayerRole::kTiming, std::move(timing));
   AddEyes(out, code, info, options, origin);
+  if (shape.kind != SilhouetteKind::kSquare || pad > 0) {
+    AddOutline(out.outline, shape, pad * kUnit, pad * kUnit, span * kUnit);
+  }
   return true;
 }
 

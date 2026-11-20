@@ -35,7 +35,7 @@ final class GeometryOptionsStruct extends Struct {
   /// Alignment ball style.
   external EyeStyleStruct alignmentBall;
 
-  /// 0 square, 1 circle.
+  /// 0 square, 1 circle, 2 rounded square, 3 squircle, 4 polygon.
   @Int32()
   external int silhouette;
 
@@ -49,4 +49,23 @@ final class GeometryOptionsStruct extends Struct {
   /// Bytes in [hidden]: 0 or size * size.
   @Int32()
   external int hiddenLength;
+
+  /// Rounded square radius (thousandths) or squircle exponent.
+  @Int32()
+  external int silhouetteParam;
+
+  /// Polygon vertices, x, y pairs from 0 to 65536.
+  external Pointer<Int32> silhouettePoints;
+
+  /// Vertices in [silhouettePoints].
+  @Int32()
+  external int silhouettePointCount;
+
+  /// 0 symbol, 1 quiet zone.
+  @Int32()
+  external int silhouetteFit;
+
+  /// Empty modules around the outline.
+  @Int32()
+  external int outerPadding;
 }

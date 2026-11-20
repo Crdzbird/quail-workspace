@@ -18,6 +18,10 @@ struct NamedStyle {
 /// Every module shape with every eye shape, plus silhouettes and quiet zones.
 std::vector<NamedStyle> StyleCatalog();
 
+/// Every outline of ADR 0021 with square modules and eyes: the built-ins,
+/// both fits, outer padding, the preset outlines and seeded random ones.
+std::vector<NamedStyle> SilhouetteCatalog();
+
 }
 
 #endif

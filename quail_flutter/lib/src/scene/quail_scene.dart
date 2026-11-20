@@ -14,6 +14,7 @@ final class QuailScene {
     required double width,
     required double height,
     required List<(LayerRole, Path)> layers,
+    Path? outline,
     QrStyle style,
     double gridOrigin,
     Uint8List? hidden,
@@ -27,6 +28,7 @@ final class QuailScene {
     required this.width,
     required this.height,
     required this.layers,
+    this.outline,
     this.style = const QrStyle(),
     this.gridOrigin = 0,
     this.hidden,
@@ -46,6 +48,10 @@ final class QuailScene {
 
   /// Filled layers in paint order.
   final List<(LayerRole, Path)> layers;
+
+  /// The silhouette outline, for a background of the same shape; null for
+  /// a square code without outer padding (ADR 0021).
+  final Path? outline;
 
   /// The style the geometry was built with.
   final QrStyle style;

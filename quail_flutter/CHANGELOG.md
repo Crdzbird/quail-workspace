@@ -1,5 +1,14 @@
 # Changelog
 
+## 0.0.4-dev.0
+
+- Backgrounds take the code's outline (`QrBackground.shape`, ADR 0021);
+  image backgrounds are clipped to it.
+- `silhouetteFromPath` turns any Flutter `Path` into a custom outline.
+- Scanner: `WindowShape.fromOutline` matches a scan window to a generated
+  code's outline; `ScanWindow.margin` reads a little beyond the drawn
+  window.
+
 ## 0.0.3-dev.0
 
 - M8 scanner (ADR 0019, 0020): `QuailScanner` with replaceable layers

@@ -5,6 +5,7 @@ import 'dart:typed_data';
 import 'package:ffi/ffi.dart';
 import 'package:quail/src/api/layer_role.dart';
 import 'package:quail/src/api/native_status.dart';
+import 'package:quail/src/api/qr_background_shape.dart';
 import 'package:quail/src/api/qr_color.dart';
 import 'package:quail/src/api/qr_export_options.dart';
 import 'package:quail/src/api/qr_raster.dart';
@@ -31,6 +32,7 @@ Pointer<ExportOptionsStruct> _options(Arena arena, QrExportOptions o) {
   final s = out.ref
     ..structSize = sizeOf<ExportOptionsStruct>()
     ..backgroundRadius = (o.backgroundRadius * unitsPerModule).round()
+    ..backgroundShape = o.backgroundShape == QrBackgroundShape.outline ? 0 : 1
     ..widthPx = o.widthPx
     ..modulePoints = o.modulePoints
     ..title = titlePtr.cast()
