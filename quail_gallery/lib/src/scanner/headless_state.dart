@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:material_ui/material_ui.dart';
 import 'package:quail_flutter/quail_flutter.dart';
 import 'package:quail_gallery/src/scanner/headless_view.dart';
+import 'package:quail_gallery/src/scanner/state_name.dart';
 
 /// State of [HeadlessView]: listens to the controller's outputs.
 final class HeadlessState extends State<HeadlessView> {
@@ -41,7 +42,7 @@ final class HeadlessState extends State<HeadlessView> {
           return Padding(
             padding: const EdgeInsets.all(16),
             child: Text(
-              'state: ${c.state.value.runtimeType}\n'
+              'state: ${stateName(c.state.value)}\n'
               'frame: ${f?.width}x${f?.height}, id ${f?.frameId}\n'
               'decode: ${f?.elapsed.inMicroseconds} us, '
               'dropped ${f?.dropped}, passes ${f?.passes}\n'

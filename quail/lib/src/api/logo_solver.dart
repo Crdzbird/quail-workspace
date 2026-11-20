@@ -1,16 +1,13 @@
-import 'dart:ffi';
 import 'dart:typed_data';
 
-import 'package:ffi/ffi.dart';
 import 'package:quail/src/api/logo_verdict.dart';
 import 'package:quail/src/api/native_status.dart';
 import 'package:quail/src/api/qr_logo.dart';
 import 'package:quail/src/api/qr_logo_solution.dart';
 import 'package:quail/src/api/style_struct.dart';
-import 'package:quail/src/native/logo_native.dart';
-import 'package:quail/src/native/logo_options_struct.dart';
-import 'package:quail/src/native/logo_result_struct.dart';
-import 'package:quail/src/native/native_buffer.dart';
+import 'package:quail/src/core/core_arena.dart';
+import 'package:quail/src/core/core_buffer.dart';
+import 'package:quail/src/core/structs_style.dart';
 import 'package:quail/src/reference/qr_code.dart';
 
 int _u(double modules) => (modules * unitsPerModule).round();
@@ -18,40 +15,36 @@ int _u(double modules) => (modules * unitsPerModule).round();
 /// Checks [logo] against the error correction budget of [code] (R5).
 ///
 /// Throws a `QuailException` for invalid sizes or budgets.
-QrLogoSolution solveLogo(QrCode code, QrLogo logo) => using((arena) {
-  ensureAbi();
-  final options = arena<LogoOptionsStruct>();
-  options.ref
-    ..structSize = sizeOf<LogoOptionsStruct>()
-    ..centerX = _u(logo.centerX ?? code.size / 2)
-    ..centerY = _u(logo.centerY ?? code.size / 2)
-    ..width = _u(logo.width)
-    ..height = _u(logo.height)
-    ..shape = logo.shape.index
-    ..cornerRadius = _u(logo.cornerRadius)
-    ..padding = _u(logo.padding)
-    ..budgetNumerator = (logo.budget * 1000).round()
-    ..budgetDenominator = 1000
-    ..keepAlignment = logo.keepAlignment ? 1 : 0;
-  final result = arena<LogoResultStruct>();
-  result.ref.structSize = sizeOf<LogoResultStruct>();
-  final out = arena<Pointer<Void>>();
-  final status = qrLogoSolve(
+QrLogoSolution solveLogo(QrCode code, QrLogo logo) => withCore((arena) {
+  final options = arena.struct(logoOptionsStruct)
+    ..setI32('center_x', _u(logo.centerX ?? code.size / 2))
+    ..setI32('center_y', _u(logo.centerY ?? code.size / 2))
+    ..setI32('width', _u(logo.width))
+    ..setI32('height', _u(logo.height))
+    ..setI32('shape', logo.shape.index)
+    ..setI32('corner_radius', _u(logo.cornerRadius))
+    ..setI32('padding', _u(logo.padding))
+    ..setI32('budget_numerator', (logo.budget * 1000).round())
+    ..setI32('budget_denominator', 1000)
+    ..setI32('keep_alignment', logo.keepAlignment ? 1 : 0);
+  final r = arena.struct(logoResultStruct);
+  final out = arena.slot();
+  final status = arena.calls.logoSolve(
     code.version,
     code.ecc.index,
-    options,
-    result,
+    options.address,
+    r.address,
     out,
   );
   checkStatus(status, 'logo');
-  final r = result.ref;
+  final hidden = arena.memory.getPointer(out);
   return QrLogoSolution(
-    verdict: LogoVerdict.values[r.verdict],
-    hidden: out.value == nullptr ? Uint8List(0) : copyBuffer(out.value),
-    worstAffected: r.worstAffected,
-    allowed: r.allowed,
-    maxWidth: r.maxWidth / unitsPerModule,
-    maxHeight: r.maxHeight / unitsPerModule,
-    keptAlignment: r.keptAlignment,
+    verdict: LogoVerdict.values[r.getI32('verdict')],
+    hidden: hidden == 0 ? Uint8List(0) : takeBuffer(arena.calls, hidden),
+    worstAffected: r.getI32('worst_affected'),
+    allowed: r.getI32('allowed'),
+    maxWidth: r.getI32('max_width') / unitsPerModule,
+    maxHeight: r.getI32('max_height') / unitsPerModule,
+    keptAlignment: r.getI32('kept_alignment'),
   );
 });

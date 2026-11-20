@@ -1,11 +1,9 @@
-import 'dart:ffi';
 import 'dart:typed_data';
 
-import 'package:ffi/ffi.dart';
 import 'package:quail/src/api/module_role.dart';
 import 'package:quail/src/api/native_status.dart';
-import 'package:quail/src/native/geometry_native.dart';
-import 'package:quail/src/native/native_buffer.dart';
+import 'package:quail/src/core/core_arena.dart';
+import 'package:quail/src/core/core_buffer.dart';
 
 /// The role of every module of a symbol version.
 final class QrRoles {
@@ -41,9 +39,11 @@ final class QrRoles {
 }
 
 /// The module roles of a symbol of [version] (1 to 40).
-QrRoles moduleRoles(int version) => using((arena) {
-  ensureAbi();
-  final out = arena<Pointer<Void>>();
-  checkStatus(qrRoles(version, out), 'roles');
-  return QrRoles(version: version, bytes: copyBuffer(out.value));
+QrRoles moduleRoles(int version) => withCore((arena) {
+  final out = arena.slot();
+  checkStatus(arena.calls.roles(version, out), 'roles');
+  return QrRoles(
+    version: version,
+    bytes: takeBuffer(arena.calls, arena.memory.getPointer(out)),
+  );
 });

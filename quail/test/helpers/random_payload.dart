@@ -37,4 +37,6 @@ List<int> randomPayload(Random rng, PayloadKind kind, int length) {
 
 /// QUAIL_ITERATIONS when set, otherwise [fallback].
 int iterations(int fallback) =>
-    int.tryParse(Platform.environment['QUAIL_ITERATIONS'] ?? '') ?? fallback;
+    const bool.fromEnvironment('dart.library.js_interop')
+    ? fallback
+    : int.tryParse(Platform.environment['QUAIL_ITERATIONS'] ?? '') ?? fallback;

@@ -23,6 +23,7 @@ export 'src/reader/qr_read_error.dart' show QrReadError;
 export 'src/reader/qr_read_options.dart' show QrReadOptions;
 export 'src/reader/qr_read_pipeline.dart' show QrReadPipeline;
 export 'src/reader/qr_read_result.dart' show QrReadResult;
+export 'src/reader/qr_reader_backend.dart' show QrReaderBackend;
 export 'src/reader/qr_rect.dart' show QrRect;
 export 'src/reader/qr_scan_frame.dart' show QrScanFrame;
 export 'src/reader/qr_scan_policy.dart' show QrScanPolicy;

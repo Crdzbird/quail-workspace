@@ -3,7 +3,10 @@ import 'dart:convert';
 import 'package:quail/quail.dart';
 import 'package:test/test.dart';
 
-void main() {
+import '../../helpers/core_setup.dart';
+
+Future<void> main() async {
+  await useCore();
   const text = 'https://example.com/verifier';
   final code = const QrEncoder().encode(text);
 

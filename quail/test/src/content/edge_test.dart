@@ -2,7 +2,10 @@ import 'package:quail/quail.dart';
 import 'package:quail/src/content/field_codec.dart';
 import 'package:test/test.dart';
 
-void main() {
+import '../../helpers/core_setup.dart';
+
+Future<void> main() async {
+  await useCore();
   final registry = ContentRegistry.standard();
 
   test('payload builders cover optional fields', () {

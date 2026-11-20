@@ -1,10 +1,13 @@
 import 'dart:convert';
 
 import 'package:quail/quail.dart';
-import 'package:quail/spike.dart';
 import 'package:test/test.dart';
 
-void main() {
+import '../../helpers/core_setup.dart';
+import '../../helpers/read_raster.dart';
+
+Future<void> main() async {
+  await useCore();
   final code = const QrEncoder().encode('https://example.com/renderer');
 
   group('QrRenderer', () {
@@ -38,12 +41,7 @@ void main() {
         ),
       ).geometry(code).rasterize(6);
       expect(raster.gray, hasLength(raster.width * raster.height));
-      final decoded = spikeDecodeGray8(
-        raster.gray,
-        raster.width,
-        raster.height,
-      );
-      expect(decoded.text, 'https://example.com/renderer');
+      expect(readRaster(raster), 'https://example.com/renderer');
     });
 
     test('exports SVG and PDF with title and colours', () {

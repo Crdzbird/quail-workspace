@@ -13,3 +13,4 @@ quail_camera/pubspec.lock
 quail_cli/pubspec.lock
 quail_web/assets/quail.js
 quail_web/assets/quail.wasm
+quail/test/web_assets/

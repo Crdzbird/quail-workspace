@@ -3,9 +3,11 @@ import 'dart:typed_data';
 import 'package:quail/quail.dart';
 import 'package:test/test.dart';
 
+import '../../helpers/core_setup.dart';
 import 'reader_support.dart';
 
-void main() {
+Future<void> main() async {
+  await useCore();
   final blank = FrameView(
     pixels: Uint8List(100 * 100)..fillRange(0, 10000, 255),
     width: 100,

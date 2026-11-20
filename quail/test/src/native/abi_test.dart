@@ -2,7 +2,10 @@ import 'package:quail/quail.dart';
 import 'package:quail/src/api/native_status.dart';
 import 'package:test/test.dart';
 
-void main() {
+import '../../helpers/core_setup.dart';
+
+Future<void> main() async {
+  await useCore();
   group('C ABI', () {
     test('reports version 0.8', () {
       expect(quailAbiVersion(), equals(0x00000008));

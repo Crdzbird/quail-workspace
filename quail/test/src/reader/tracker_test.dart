@@ -12,6 +12,8 @@ import 'package:quail/src/reader/scan_event.dart';
 import 'package:quail/src/reader/scan_tracker.dart';
 import 'package:test/test.dart';
 
+import '../../helpers/core_setup.dart';
+
 QrReadResult _code(String text, {int dx = 0, bool valid = true}) =>
     QrReadResult(
       text: text,
@@ -65,7 +67,8 @@ List<String> _names(List<ScanEvent> events) => [
     },
 ];
 
-void main() {
+Future<void> main() async {
+  await useCore();
   test('confirms after consecutive frames and survives jitter', () {
     var clock = Duration.zero;
     final t = ScanTracker(

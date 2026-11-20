@@ -147,6 +147,9 @@ add_executable(corpus_dump tools/corpus_dump.cpp support/corpus.cpp
 target_include_directories(corpus_dump PRIVATE support)
 target_link_libraries(corpus_dump PRIVATE quail_c_api quail_core zxing_reader)
 
+add_executable(layout_dump tools/layout_dump.cpp)
+target_include_directories(layout_dump PRIVATE ${QUAIL_ROOT}/src)
+
 add_executable(encode_bench bench/encode_bench.cpp)
 target_link_libraries(encode_bench PRIVATE quail_core)
 

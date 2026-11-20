@@ -1,4 +1,3 @@
-import 'dart:isolate';
 import 'dart:typed_data';
 
 import 'package:quail/src/analyzer/analysis_call.dart';
@@ -10,6 +9,7 @@ import 'package:quail/src/api/qr_geometry.dart';
 import 'package:quail/src/api/qr_renderer.dart';
 import 'package:quail/src/api/qr_style.dart';
 import 'package:quail/src/api/silhouette_kind.dart';
+import 'package:quail/src/core/run_off.dart';
 import 'package:quail/src/reference/qr_code.dart';
 
 /// Judges how likely a styled code is to scan (R6, ADR 0022): the core
@@ -63,7 +63,7 @@ final class QrAnalyzer {
     double? modulePixels,
     bool inverted = false,
     bool unmeasuredBrush = false,
-  }) => Isolate.run(
+  }) => runOff(
     () => analyze(
       code,
       hidden: hidden,

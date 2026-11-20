@@ -12,14 +12,31 @@ typedef GoldenCase = ({
   String expected,
 });
 
-/// FNV-1a 64-bit hash of [bytes] as 16 hex digits (Dart VM only).
+/// FNV-1a 64-bit hash of [bytes] as 16 hex digits. Computed on 16-bit
+/// limbs, so it gives the same digits on the VM and in a browser, where
+/// integers are doubles.
 String fnv1a64(List<int> bytes) {
-  var hash = 0xcbf29ce4 << 32 | 0x84222325;
-  const prime = (1 << 40) + 0x1b3;
+  final h = [0x2325, 0x8422, 0x9ce4, 0xcbf2];
   for (final b in bytes) {
-    hash = (hash ^ b) * prime;
+    h[0] ^= b & 0xff;
+    final r = [0, 0, 0, 0];
+    var carry = 0;
+    for (var i = 0; i < 4; i++) {
+      final t = h[i] * 0x1b3 + carry;
+      r[i] = t & 0xffff;
+      carry = t >> 16;
+    }
+    r[2] += (h[0] << 8) & 0xffff;
+    r[3] += ((h[1] << 8) & 0xffff) | (h[0] >> 8);
+    carry = 0;
+    for (var i = 0; i < 4; i++) {
+      final t = r[i] + carry;
+      h[i] = t & 0xffff;
+      carry = t >> 16;
+    }
   }
-  return BigInt.from(hash).toUnsigned(64).toRadixString(16).padLeft(16, '0');
+  return [for (final limb in h.reversed) limb.toRadixString(16).padLeft(4, '0')]
+      .join();
 }
 
 /// Parses a golden line: options, binary flag, hex payload, then the

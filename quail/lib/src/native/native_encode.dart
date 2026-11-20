@@ -1,10 +1,7 @@
-import 'dart:ffi';
 import 'dart:typed_data';
 
-import 'package:ffi/ffi.dart';
-import 'package:quail/src/native/encode_info_struct.dart';
-import 'package:quail/src/native/encode_native.dart';
-import 'package:quail/src/native/encode_options_struct.dart';
+import 'package:quail/src/core/core_arena.dart';
+import 'package:quail/src/core/structs_export.dart';
 import 'package:quail/src/reference/ecc_level.dart';
 import 'package:quail/src/reference/encode_error_code.dart';
 import 'package:quail/src/reference/encode_exception.dart';
@@ -27,44 +24,37 @@ QrCode nativeEncode(
   List<int> payload,
   EncodeOptions options, {
   bool binary = false,
-}) {
-  return using((arena) {
-    final data = arena<Uint8>(payload.length + 1);
-    data.asTypedList(payload.length).setAll(0, payload);
-    final o = arena<EncodeOptionsStruct>();
-    o.ref
-      ..structSize = sizeOf<EncodeOptionsStruct>()
-      ..ecc = options.ecc.index
-      ..minVersion = options.minVersion
-      ..maxVersion = options.maxVersion
-      ..mask = options.mask
-      ..boostEcc = options.boostEcc ? 1 : 0
-      ..eci = options.eci.index
-      ..binary = binary ? 1 : 0;
-    final info = arena<EncodeInfoStruct>();
-    info.ref.structSize = sizeOf<EncodeInfoStruct>();
-    final modules = arena<Uint8>(_maxModules);
-    final status = qrEncode(
-      data,
-      payload.length,
-      o,
-      modules,
-      _maxModules,
-      info,
+}) => withCore((arena) {
+  final o = arena.struct(encodeOptionsStruct)
+    ..setI32('ecc', options.ecc.index)
+    ..setI32('min_version', options.minVersion)
+    ..setI32('max_version', options.maxVersion)
+    ..setI32('mask', options.mask)
+    ..setI32('boost_ecc', options.boostEcc ? 1 : 0)
+    ..setI32('eci', options.eci.index)
+    ..setI32('binary', binary ? 1 : 0);
+  final info = arena.struct(encodeInfoStruct);
+  final modules = arena.alloc(_maxModules);
+  final status = arena.calls.encode(
+    arena.bytes(payload),
+    payload.length,
+    o.address,
+    modules,
+    _maxModules,
+    info.address,
+  );
+  if (status != 0) {
+    throw EncodeException(
+      _errors[status] ?? EncodeErrorCode.invalidArgument,
+      requiredBits: info.getI32('required_bits'),
+      capacityBits: info.getI32('capacity_bits'),
     );
-    if (status != 0) {
-      throw EncodeException(
-        _errors[status] ?? EncodeErrorCode.invalidArgument,
-        requiredBits: info.ref.requiredBits,
-        capacityBits: info.ref.capacityBits,
-      );
-    }
-    final size = info.ref.size;
-    return QrCode(
-      version: info.ref.version,
-      ecc: EccLevel.values[info.ref.ecc],
-      mask: info.ref.mask,
-      modules: Uint8List.fromList(modules.asTypedList(size * size)),
-    );
-  });
-}
+  }
+  final size = info.getI32('size');
+  return QrCode(
+    version: info.getI32('version'),
+    ecc: EccLevel.values[info.getI32('ecc')],
+    mask: info.getI32('mask'),
+    modules: Uint8List.fromList(arena.memory.read(modules, size * size)),
+  );
+});

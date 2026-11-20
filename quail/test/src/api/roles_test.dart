@@ -1,7 +1,10 @@
 import 'package:quail/quail.dart';
 import 'package:test/test.dart';
 
-void main() {
+import '../../helpers/core_setup.dart';
+
+Future<void> main() async {
+  await useCore();
   test('module roles describe every module of a version', () {
     final roles = moduleRoles(7);
     expect(roles.size, 45);

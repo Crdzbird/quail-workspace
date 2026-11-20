@@ -3,13 +3,16 @@ import 'dart:typed_data';
 import 'package:quail/quail.dart';
 import 'package:test/test.dart';
 
+import '../../helpers/core_setup.dart';
+
 FrameView _styled(QrStyle style, String text) {
   final code = const QrEncoder().encode(text);
   final r = QrRenderer(style: style).geometry(code).rasterize(4);
   return FrameView(pixels: r.gray, width: r.width, height: r.height);
 }
 
-void main() {
+Future<void> main() async {
+  await useCore();
   const dottedEyes = QrStyle(
     data: ModuleStyle(shape: ModuleShape.circle, scale: 0.8),
     finderFrame: EyeStyle(shape: EyeShape.asData),

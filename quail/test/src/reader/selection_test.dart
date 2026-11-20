@@ -6,11 +6,13 @@ import 'package:quail/src/reader/qr_selection.dart';
 import 'package:quail/src/reader/select_results.dart';
 import 'package:test/test.dart';
 
+import '../../helpers/core_setup.dart';
 import 'reader_support.dart';
 
 const _many = QrReadPipeline([QrReadOptions(maxSymbols: 16)]);
 
-void main() {
+Future<void> main() async {
+  await useCore();
   test('finds 1 to 16 codes in one frame', () {
     for (final count in [1, 2, 5, 9, 16]) {
       final frame = canvasFrame(

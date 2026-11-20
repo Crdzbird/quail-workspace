@@ -1,6 +1,7 @@
 #!/usr/bin/env bash
 # SPDX-License-Identifier: Apache-2.0
-# Builds the quail core and the vendored zxing-cpp QR reader to WASM.
+# Builds the quail core (generator, analyzer and reader) and the vendored
+# zxing-cpp QR reader to WASM, exporting every function of quail.h (ADR 0023).
 # Usage: tool/build_wasm.sh [out_dir]   (default: quail_web/assets)
 set -euo pipefail
 
@@ -37,15 +38,27 @@ for f in "${sources[@]}"; do
   esac
 done
 
+core=()
+for dir in c_api encoder roles geometry raster export solver analyzer reader; do
+  for f in "$pkg/src/$dir"/*.cpp; do core+=("$f"); done
+done
+
+exports="$(grep -oE 'QR_API[^;(]*\b(qr_[a-z0-9_]+)\(' "$pkg/src/c_api/quail.h" \
+  | grep -oE 'qr_[a-z0-9_]+' | sed 's/^/_/' | sort -u | tr '\n' ',')_malloc,_free"
+
 mkdir -p "$out"
-em++ "${common[@]}" -std=c++20 -fno-rtti \
-  "$pkg/src/c_api/quail_abi.cpp" "${cpp[@]}" "$zx/quail/escape_non_graphical.cpp" \
+em++ "${common[@]}" -std=c++20 -fno-rtti -I"$pkg/src" \
+  -include "$zx/quail/compat.h" \
+  "${core[@]}" "${cpp[@]}" "$zx/quail/escape_non_graphical.cpp" \
   "$work"/*.o \
   -sMODULARIZE=1 -sEXPORT_NAME=createQuailModule \
   -sENVIRONMENT=web,worker -sALLOW_MEMORY_GROWTH=1 \
   -sDYNAMIC_EXECUTION=0 -sTEXTDECODER=1 \
-  -sEXPORTED_FUNCTIONS=_qr_abi_version,_qr_has_reader,_qr_spike_decode_gray8,_malloc,_free \
-  -sEXPORTED_RUNTIME_METHODS=HEAPU8,HEAP32 \
+  -sEXPORTED_FUNCTIONS="$exports" \
+  -sEXPORTED_RUNTIME_METHODS=HEAPU8,HEAP32,HEAPU32,HEAPF64 \
   -o "$out/quail.js"
 
-ls -l "$out/quail.js" "$out/quail.wasm"
+if [ "$out" != "$root/quail_web/assets" ]; then
+  cp "$root/quail_web/assets/quail_reader_worker.js" "$out/"
+fi
+ls -l "$out/quail.js" "$out/quail.wasm" "$out/quail_reader_worker.js"

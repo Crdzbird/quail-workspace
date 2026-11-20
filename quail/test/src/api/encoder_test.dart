@@ -1,7 +1,10 @@
 import 'package:quail/quail.dart';
 import 'package:test/test.dart';
 
-void main() {
+import '../../helpers/core_setup.dart';
+
+Future<void> main() async {
+  await useCore();
   group('QrEncoder', () {
     test('encodes text and bytes with the requested options', () {
       const encoder = QrEncoder(

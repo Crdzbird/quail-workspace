@@ -1,10 +1,10 @@
-import 'dart:isolate';
 import 'dart:ui';
 
 import 'package:quail/quail.dart';
 import 'package:quail_flutter/src/scene/layer_path.dart';
 import 'package:quail_flutter/src/scene/logo_clip.dart';
 import 'package:quail_flutter/src/scene/quail_scene.dart';
+import 'package:quail_flutter/src/scene/run_off.dart';
 import 'package:quail_flutter/src/scene/scene_plan.dart';
 
 const double _unit = 1024;
@@ -35,7 +35,8 @@ QuailScene buildScene({
 );
 
 /// Like [buildScene], but encodes and builds the geometry in a background
-/// isolate; only the paths are created on the calling isolate.
+/// isolate (inline on the web); only the paths are created on the calling
+/// isolate.
 Future<QuailScene> buildSceneInBackground({
   required String data,
   EncodeOptions encodeOptions = const EncodeOptions(),
@@ -43,7 +44,7 @@ Future<QuailScene> buildSceneInBackground({
   QrLogo? logo,
   bool autoRaiseEcc = true,
 }) async {
-  final plan = await Isolate.run(
+  final plan = await runOff(
     () => planScene(
       data: data,
       encodeOptions: encodeOptions,
