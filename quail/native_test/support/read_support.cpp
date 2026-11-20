@@ -86,6 +86,7 @@ qr_read_options DefaultReadOptions() {
   o.downscale_threshold = 500;
   o.downscale_factor = 3;
   o.max_symbols = 1;
+  o.second_chance = 0;
   return o;
 }
 

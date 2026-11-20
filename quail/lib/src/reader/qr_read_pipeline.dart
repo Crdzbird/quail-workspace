@@ -6,6 +6,7 @@ const QrReadOptions _quick = QrReadOptions(
   tryHarder: false,
   tryRotate: false,
   tryInvert: false,
+  secondChance: false,
 );
 
 /// One or more reader passes run in order until one decodes (R15).
@@ -20,22 +21,34 @@ final class QrReadPipeline {
     List<QrReadOptions> passes, {
     Duration budget,
     bool escalateOnDetection,
+    bool measureQuality,
   }) = QrReadPipeline._;
 
   const new _(
     this.passes, {
     this.budget = const Duration(milliseconds: 40),
     this.escalateOnDetection = false,
+    this.measureQuality = false,
   });
 
   /// One cheap pass for live camera frames.
   static const QrReadPipeline fast = QrReadPipeline([_quick]);
 
-  /// A cheap pass, then a full pass when a code was seen but not read.
+  /// A cheap pass, then every zxing-cpp pass (rotation, inversion, more
+  /// binarization) when the cheap pass read nothing. No second chance: on
+  /// frames without a code it would cost tens of milliseconds.
   static const QrReadPipeline balanced = QrReadPipeline([
     _quick,
+    QrReadOptions(secondChance: false),
+  ], measureQuality: true);
+
+  /// Like [balanced] with the second chance in the full pass, for live
+  /// scanning of styled codes (custom eyes, dots, logos). Costs about 40 ms
+  /// more per frame without a code on desktop hardware.
+  static const QrReadPipeline styled = QrReadPipeline([
+    _quick,
     QrReadOptions(),
-  ], escalateOnDetection: true);
+  ], measureQuality: true);
 
   /// Every zxing-cpp pass in one go.
   static const QrReadPipeline thorough = QrReadPipeline([QrReadOptions()]);
@@ -55,4 +68,7 @@ final class QrReadPipeline {
 
   /// Escalate only when a symbol was detected but not decoded.
   final bool escalateOnDetection;
+
+  /// Measure frame quality for scan hints (R18).
+  final bool measureQuality;
 }

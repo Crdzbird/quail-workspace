@@ -1,4 +1,5 @@
 import 'package:quail/src/reader/frame_view.dart';
+import 'package:quail/src/reader/measure_frame.dart';
 import 'package:quail/src/reader/native_frame.dart';
 import 'package:quail/src/reader/qr_read_pipeline.dart';
 import 'package:quail/src/reader/qr_read_result.dart';
@@ -50,6 +51,7 @@ QrScanFrame decodeNative(
     detected: detected,
     width: frame.width,
     height: frame.height,
+    quality: pipeline.measureQuality ? measureNative(pixels, frame) : null,
   );
 }
 

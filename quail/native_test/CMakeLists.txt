@@ -107,6 +107,18 @@ add_executable(logo_margin_study tools/logo_margin_study.cpp
 target_include_directories(logo_margin_study PRIVATE support)
 target_link_libraries(logo_margin_study PRIVATE quail_core zxing_reader)
 
+add_executable(reader_eval tools/reader_eval.cpp support/corpus.cpp
+  support/degrade.cpp support/logo_render.cpp support/read_support.cpp
+  support/style_catalog.cpp support/test_support.cpp)
+target_include_directories(reader_eval PRIVATE support)
+target_link_libraries(reader_eval PRIVATE quail_c_api quail_core zxing_reader)
+
+add_executable(corpus_dump tools/corpus_dump.cpp support/corpus.cpp
+  support/degrade.cpp support/logo_render.cpp support/read_support.cpp
+  support/style_catalog.cpp support/test_support.cpp)
+target_include_directories(corpus_dump PRIVATE support)
+target_link_libraries(corpus_dump PRIVATE quail_c_api quail_core zxing_reader)
+
 add_executable(encode_bench bench/encode_bench.cpp)
 target_link_libraries(encode_bench PRIVATE quail_core)
 

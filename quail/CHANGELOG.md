@@ -1,5 +1,31 @@
 # Changelog
 
+## 0.0.7-dev.0
+
+- M7 reader intelligence (ADR 0018). C ABI 0.6: `second_chance` and a
+  hidden-module style hint in `qr_read_options`, result flag 16 for the
+  second chance, and `qr_measure` for frame quality.
+- Second chance for styled codes: shape-agnostic finder detection (a ring
+  enclosing a ball, any eye shape), grid estimation with the alignment
+  pattern, module-centre sampling, and an in-house decoder (format and
+  version information, unmasking, de-interleaving, Reed-Solomon with
+  erasures, segment parsing). On the generated corpus decode rate goes
+  from 89.4% to 97.9% with no wrong payloads.
+- `QrFrameQuality`, `measureFrame`, `QrHintPolicy`, `ScanHint` and
+  `ScanHintAdvisor` (debounced hints and a zoom suggestion); the
+  `balanced` pipeline measures quality.
+- Geometry: `QrViewport` (image to view through rotation, mirror, fit and
+  pixel ratio, and back), `QrHomography`, `OneEuroFilter` and
+  `CornerSmoother`; `moduleSize`, `perspectiveRatio`, `sideLengths`.
+- `QrReadOptions.secondChance` (on by default, off in `fast`) and
+  `hiddenModules`; `QrSymbolInfo.secondChance`.
+- `package:quail/reader.dart` exports the reader alone.
+- `QrReadPipeline.balanced` now runs every zxing-cpp pass whenever its
+  cheap pass reads nothing (it used to escalate only on a detected
+  symbol, so it never read inverted codes), without the second chance.
+  New `QrReadPipeline.styled` adds the second chance for live scanning of
+  styled codes.
+
 ## 0.0.6-dev.0
 
 - M6 reader core. C ABI 0.5 adds `qr_read` (frames in gray8, RGBA or BGRA

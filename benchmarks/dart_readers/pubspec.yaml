@@ -1,0 +1,15 @@
+name: dart_readers
+description: Compares quail with pure Dart QR readers on the Commons photos.
+publish_to: none
+
+environment:
+  sdk: ^3.13.0
+
+dependencies:
+  crypto: ^3.0.8
+  qr_code_vision: 0.1.2
+  quail:
+    path: ../../quail
+
+dev_dependencies:
+  very_good_analysis: ^11.0.0

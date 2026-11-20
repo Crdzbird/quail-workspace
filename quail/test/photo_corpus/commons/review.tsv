@@ -1,0 +1,7 @@
+id	sha256	verdict	note
+C032	*	exclude	a photographed vaccination certificate; personal document, left out of every count
+C060	b872157bc8973c70b88743e9e87253bbee6a376ba67156e57571cceab5a00402	duplicate	OpenCV ArUco read the Shift_JIS code as Latin-1; zxing-cpp's row is the same code
+C017	7e91a6be721d21ecb99ecc9ac0a7e873cc21de313c29c8cd74e2e66e03a92505	extra	read by quail only; a glare-covered code next to three labeled codes of the same site
+C064	6174736fba46ed85494a9f9c787bfa57e7c0e128187248e4e6d405df81b7c150	extra	read by quail only; a store app poster, the URL matches the poster
+C099	dcf934b751ba2f146947d423b9e29fad266f7807370669b7affadeac9ddb1ada	extra	read by quail only; a code on a cupcake, the URL is the bakery's
+C113	b2bde2a1b7fc0be678c0d26f61ad6dc921d7009f4b79c3cb2eeb1c8edda72ebb	extra	read by quail only; a code on a coin, the URL matches the site named on it
