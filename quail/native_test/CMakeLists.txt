@@ -42,7 +42,8 @@ FetchContent_MakeAvailable(googletest nayuki)
 file(GLOB QUAIL_CORE_SOURCES CONFIGURE_DEPENDS
   ${QUAIL_ROOT}/src/encoder/*.cpp ${QUAIL_ROOT}/src/roles/*.cpp
   ${QUAIL_ROOT}/src/geometry/*.cpp ${QUAIL_ROOT}/src/raster/*.cpp
-  ${QUAIL_ROOT}/src/export/*.cpp ${QUAIL_ROOT}/src/solver/*.cpp)
+  ${QUAIL_ROOT}/src/export/*.cpp ${QUAIL_ROOT}/src/solver/*.cpp
+  ${QUAIL_ROOT}/src/analyzer/*.cpp)
 add_library(quail_core STATIC ${QUAIL_CORE_SOURCES})
 target_include_directories(quail_core PUBLIC ${QUAIL_ROOT}/src)
 target_compile_options(quail_core PRIVATE
@@ -130,6 +131,14 @@ add_executable(outline_eval tools/outline_eval.cpp support/corpus.cpp
   support/outlines.cpp support/silhouette_catalog.cpp)
 target_include_directories(outline_eval PRIVATE support)
 target_link_libraries(outline_eval PRIVATE quail_c_api quail_core zxing_reader)
+
+add_executable(analyzer_eval tools/analyzer_eval.cpp
+  support/analyzer_suite.cpp support/corpus.cpp support/degrade.cpp
+  support/logo_render.cpp support/read_support.cpp support/outlines.cpp
+  support/style_catalog.cpp support/silhouette_catalog.cpp
+  support/test_support.cpp)
+target_include_directories(analyzer_eval PRIVATE support)
+target_link_libraries(analyzer_eval PRIVATE quail_c_api quail_core zxing_reader)
 
 add_executable(corpus_dump tools/corpus_dump.cpp support/corpus.cpp
   support/degrade.cpp support/logo_render.cpp support/read_support.cpp

@@ -16,7 +16,7 @@ extern "C" {
 
 /// Major and minor version of the C ABI. qr_abi_version() packs them as
 /// (major << 16) | minor. The Dart side refuses a different major version.
-enum qr_abi_version_parts { QR_ABI_MAJOR = 0, QR_ABI_MINOR = 7 };
+enum qr_abi_version_parts { QR_ABI_MAJOR = 0, QR_ABI_MINOR = 8 };
 
 /// Status codes returned by every fallible function.
 enum qr_status_code {
@@ -182,6 +182,80 @@ typedef struct qr_logo_result {
 QR_API int32_t qr_logo_solve(int32_t version, int32_t ecc,
                              const qr_logo_options* options,
                              qr_logo_result* result, qr_buffer** out_hidden);
+
+/// One check of the scannability analyzer (ADR 0022). `margin` runs from 0
+/// (at or past `fail`) through 500 (at `warn`) to 1000 (at `ideal`); a check
+/// is lower-is-better when `ideal` is below `fail`.
+typedef struct qr_check {
+  /// The measured value.
+  int32_t value;
+  /// Where the check is ideal.
+  int32_t ideal;
+  /// Where it starts to warn.
+  int32_t warn;
+  /// Where it fails.
+  int32_t fail;
+  /// The margin, 0 to 1000.
+  int32_t margin;
+} qr_check;
+
+/// Number of analyzer checks: 0 codewords, 1 finders, 2 timing,
+/// 3 alignment, 4 format, 5 quiet zone, 6 ink.
+enum qr_check_count { QR_CHECK_COUNT = 7 };
+
+/// The analyzer's result. Set struct_size to sizeof(qr_analysis).
+typedef struct qr_analysis {
+  /// Size of this struct in bytes, for versioning.
+  uint32_t struct_size;
+  /// 0 to 100: a tenth of the smallest margin, at least 1 unless a check
+  /// fails.
+  int32_t score;
+  /// 0 ok, 1 risky, 2 failing.
+  int32_t verdict;
+  /// Risk flags: bit 0 quiet zone under four modules, bit 1 hidden
+  /// modules, bit 2 silhouette outline.
+  uint32_t flags;
+  /// Data modules whose centre reads the wrong colour.
+  int32_t wrong_modules;
+  /// Data modules hidden by the excavation mask.
+  int32_t hidden_modules;
+  /// The checks, indexed as qr_check_count lists them.
+  qr_check checks[QR_CHECK_COUNT];
+} qr_analysis;
+
+/// Analyzes the path IR in `ir`, built from the `modules` (one byte per
+/// module) of a symbol of `version` (1 to 40) and `ecc` (0 L to 3 H) with
+/// the excavation `hidden` (one byte per module, or NULL).
+QR_API int32_t qr_analyze(int32_t version, int32_t ecc, const uint8_t* modules,
+                          const uint8_t* hidden, const uint8_t* ir,
+                          int64_t ir_length, qr_analysis* out);
+
+/// What qr_envelope_check checks besides the style. Set struct_size to
+/// sizeof(qr_envelope_input). Zero for contrast_milli or
+/// module_pixels_milli means not known; that bound is then skipped.
+typedef struct qr_envelope_input {
+  /// Size of this struct in bytes, for versioning.
+  uint32_t struct_size;
+  /// 0 no logo, 1 a logo the solver accepts with a budget of at most one
+  /// half, 2 any other logo.
+  int32_t logo;
+  /// Worst WCAG contrast ratio times 1000.
+  int32_t contrast_milli;
+  /// Drawn device pixels per module times 1000.
+  int32_t module_pixels_milli;
+  /// 1 when light modules are drawn on a dark background.
+  int32_t inverted;
+  /// 1 when a brush's contrast cannot be measured, such as a shader.
+  int32_t unmeasured;
+} qr_envelope_input;
+
+/// Checks a style against the safe envelope (ADR 0022). Stores the
+/// violations in *out_violations, 0 when inside: bit 0 data shape, 1
+/// timing shape, 2 finder shape, 3 alignment shape, 4 quiet zone, 5 logo,
+/// 6 contrast, 7 module pixels, 8 inverted, 9 unmeasured brush.
+QR_API int32_t qr_envelope_check(const qr_geometry_options* options,
+                                 const qr_envelope_input* input,
+                                 uint32_t* out_violations);
 
 /// An 8-bit sRGB colour with alpha.
 typedef struct qr_rgba {

@@ -3,6 +3,7 @@ import 'dart:isolate';
 import 'dart:typed_data';
 
 import 'package:ffi/ffi.dart';
+import 'package:quail/src/analyzer/style_envelope_debug.dart';
 import 'package:quail/src/api/native_status.dart';
 import 'package:quail/src/api/qr_geometry.dart';
 import 'package:quail/src/api/qr_style.dart';
@@ -30,6 +31,7 @@ final class QrRenderer {
   /// core rejects the style.
   QrGeometry geometry(QrCode code, {Uint8List? hidden}) => using((arena) {
     ensureAbi();
+    assert(debugCheckStyle(style), 'reports styles outside the safe envelope');
     final options = arena<GeometryOptionsStruct>();
     writeStyle(options, style, arena);
     final mask = hidden ?? Uint8List(0);

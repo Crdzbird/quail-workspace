@@ -8,6 +8,7 @@ const List<String> _coreDirectories = [
   'raster',
   'export',
   'solver',
+  'analyzer',
 ];
 
 /// The C++ sources of quail's core, relative to the package [root].

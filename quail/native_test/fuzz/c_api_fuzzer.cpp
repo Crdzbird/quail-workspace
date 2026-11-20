@@ -65,8 +65,23 @@ extern "C" int LLVMFuzzerTestOneInput(const uint8_t* data, std::size_t size) {
                      &h, &out) == QR_OK) {
       qr_buffer_free(out);
     }
+    qr_analysis analysis{};
+    analysis.struct_size = sizeof(analysis);
+    if (version <= 10) {
+      qr_analyze(version, pick % 4, modules.data(), nullptr, qr_buffer_data(ir),
+                 qr_buffer_size(ir), &analysis);
+    }
     qr_buffer_free(ir);
   }
+  auto envelope = Take<qr_envelope_input>(data, size);
+  envelope.struct_size =
+      (pick & 4U) != 0 ? sizeof(envelope) : envelope.struct_size;
+  uint32_t violations = 0;
+  qr_envelope_check(&geometry, &envelope, &violations);
+  qr_analysis loose{};
+  loose.struct_size = sizeof(loose);
+  qr_analyze(version, pick % 4, modules.data(), nullptr, data,
+             static_cast<int64_t>(size), &loose);
   auto logo = Take<qr_logo_options>(data, size);
   logo.struct_size = sizeof(logo);
   logo.shape = static_cast<int32_t>(static_cast<uint32_t>(logo.shape) % 3U);

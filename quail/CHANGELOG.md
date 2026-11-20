@@ -1,5 +1,15 @@
 # Changelog
 
+## 0.0.10-dev.0
+
+- Scannability analyzer (R6, ADR 0022, C ABI 0.8): `QrAnalyzer` returns a
+  `QrScannabilityReport` with a score, a verdict and `QrScanReason`s for
+  codewords, finders, timing, alignment, format, quiet zone, ink, contrast
+  and module size, plus `QrScanFlag`s.
+- Safe envelope: `QrSafeEnvelope.check` lists `QrEnvelopeViolation`s.
+  Debug builds report styles outside it once through `quailDebugEnvelope`.
+- Round-trip verifier: `QrVerifier` renders geometry and reads it back.
+
 ## 0.0.9-dev.0
 
 - Code silhouettes (ADR 0021, C ABI 0.7). Breaking: the `Silhouette` enum

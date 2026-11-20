@@ -1,7 +1,7 @@
 # quail C ABI
 
 The C ABI in `quail/src/c_api/quail.h` is what the Dart package, the WASM
-build and any future wrapper (React, Vue, Svelte, Go) call. ABI version 0.7.
+build and any future wrapper (React, Vue, Svelte, Go) call. ABI version 0.8.
 
 ## Rules
 
@@ -35,6 +35,8 @@ build and any future wrapper (React, Vue, Svelte, Go) call. ABI version 0.7.
 | `qr_logo_solve` | Logo placement against the Reed-Solomon budget (ADR 0015) |
 | `qr_read` | Every symbol in a `qr_frame` with `qr_read_options` (ADR 0008) |
 | `qr_measure` | Sharpness, contrast, brightness and glare of a `qr_frame` (ADR 0018) |
+| `qr_analyze` | Scannability of a path IR built from a symbol (ADR 0022) |
+| `qr_envelope_check` | Whether `qr_geometry_options` lie inside the safe envelope (ADR 0022) |
 | `qr_status_message`, `qr_buffer_*`, `qr_abi_version`, `qr_has_reader` | Support |
 | `qr_spike_decode_gray8` | M0 reader spike, kept for the gallery spike page |
 
@@ -130,3 +132,23 @@ as code; readers that do not know the role can skip it. `qr_export_options`
 gained `background_shape`: 0 fills the outline (the rectangle when the IR
 has none), 1 always the rectangle.
 
+## Scannability (0.8, ADR 0022)
+
+`qr_analyze` takes the version, ECC level and modules of a symbol, the
+excavation mask it was built with (or NULL) and its path IR. It fills a
+`qr_analysis`: a score from 0 to 100, a verdict (0 ok, 1 risky, 2
+failing), risk flags, the count of wrong and hidden data modules, and
+seven `qr_check`s (codewords, finders, timing, alignment, format, quiet
+zone, ink), each with its value, ideal, warn and fail thresholds and a
+margin from 0 to 1000. Values are permille except format (a count). The
+geometry is rasterized at 8 pixels per module, binarized against a local
+mean and measured both sharp and blurred. Measured through `QrAnalyzer`
+on an Apple M3 Max (p50 of 21 runs, geometry prebuilt): 1.7 ms at version
+2, 6.8 ms at 10, 81 ms at 25 and 53 ms at 40, so apps should analyze off
+the UI isolate (`QrAnalyzer.analyzeInIsolate`).
+
+`qr_envelope_check` takes `qr_geometry_options` and a `qr_envelope_input`
+(logo fit, contrast and module pixels times 1000, inverted, unmeasured
+brush) and stores the violated bounds as bits. A zero contrast or module
+size skips that bound. The bounds are listed in
+[safe-envelope.md](safe-envelope.md).
