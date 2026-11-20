@@ -62,14 +62,19 @@ final class FrameView {
   int get rowStride => _rowStride ?? width * format.bytesPerPixel;
 
   /// The same layout without pixels, to send to the reader's worker.
-  FrameView withoutPixels() => FrameView(
-    pixels: Uint8List(0),
+  FrameView withoutPixels() => _copy(Uint8List(0), crop);
+
+  /// The same frame read only inside [region] (null for the whole frame).
+  FrameView withCrop(QrRect? region) => _copy(pixels, region);
+
+  FrameView _copy(Uint8List bytes, QrRect? region) => FrameView(
+    pixels: bytes,
     width: width,
     height: height,
     rowStride: rowStride,
     format: format,
     rotation: rotation,
-    crop: crop,
+    crop: region,
     frameId: frameId,
     timestamp: timestamp,
   );

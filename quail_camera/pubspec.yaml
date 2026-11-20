@@ -1,7 +1,7 @@
 name: quail_camera
 description: >-
   FrameSource adapter for quail on the official Flutter camera plugin.
-version: 0.0.1-dev.0
+version: 0.0.2-dev.0
 repository: https://github.com/Crdzbird/quail-workspace/tree/main/quail_camera
 publish_to: none
 
@@ -15,8 +15,12 @@ dependencies:
     sdk: flutter
   quail:
     path: ../quail
+  quail_flutter:
+    path: ../quail_flutter
 
 dev_dependencies:
+  camera_platform_interface: ^2.15.1
   flutter_test:
     sdk: flutter
+  plugin_platform_interface: ^2.1.8
   very_good_analysis: ^11.0.0

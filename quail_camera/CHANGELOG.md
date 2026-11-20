@@ -1,5 +1,14 @@
 # Changelog
 
+## 0.0.2-dev.0
+
+- M8 (ADR 0019): `CameraFrameSource` on `camera` 0.12.x for Android and
+  iOS: the YUV 420 luma plane as gray8 frames with the preview geometry,
+  torch, zoom, focus, lens selection and freeze; permission errors mapped
+  to scanner failures; `frameOf`, `frameRotation`, `lensOf`,
+  `preferredCamera` and `failureOf`.
+- Depends on `quail_flutter` for `PreviewSource`.
+
 ## 0.0.1-dev.0
 
 - Package skeleton (M0).

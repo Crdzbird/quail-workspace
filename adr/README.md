@@ -20,6 +20,8 @@
 | [0016](0016-animation-and-render-caching.md) | Animation and render caching | Accepted |
 | 0017 | quail_crypto sub-package (hashlib, cipherlib) | Open question to the owner |
 | [0018](0018-reader-intelligence.md) | Reader intelligence: second chance, quality, geometry, corpus | Accepted |
+| [0019](0019-frame-sources-and-package-layering.md) | Frame sources and scanner package layering | Accepted |
+| [0020](0020-scanner-widget-and-controller.md) | Scanner widget, controller and lifecycle | Accepted |
 
 Measurements recorded so far (M0, release builds, QR-only reader, `-O3`):
 

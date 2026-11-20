@@ -1,5 +1,5 @@
-/// The quail reader: frames, pipelines, results, tracking, quality hints
-/// and overlay geometry. Also exported by `package:quail/quail.dart`.
+/// The quail reader: frames and frame sources, pipelines, results,
+/// tracking, quality hints and overlay geometry. Also exported by `package:quail/quail.dart`.
 library;
 
 export 'src/geometry/corner_smoother.dart' show CornerSmoother;
@@ -40,3 +40,12 @@ export 'src/reader/scan_tracker.dart' show ScanTracker;
 export 'src/reader/select_results.dart'
     show resultArea, resultCenter, resultKey, selectResults;
 export 'src/reader/tracked_code.dart' show TrackedCode;
+export 'src/source/focus_control.dart' show FocusControl;
+export 'src/source/frame_source.dart' show FrameSource;
+export 'src/source/freeze_control.dart' show FreezeControl;
+export 'src/source/lens_control.dart' show LensControl;
+export 'src/source/qr_lens.dart' show QrLens;
+export 'src/source/qr_lens_facing.dart' show QrLensFacing;
+export 'src/source/qr_lens_type.dart' show QrLensType;
+export 'src/source/torch_control.dart' show TorchControl;
+export 'src/source/zoom_control.dart' show ZoomControl;

@@ -1,4 +1,4 @@
-/// Flutter widgets that paint quail QR codes.
+/// Flutter widgets that paint and scan quail QR codes.
 library;
 
 export 'package:quail/quail.dart';
@@ -27,6 +27,44 @@ export 'src/motion/qr_effect_look.dart' show QrEffectLook;
 export 'src/motion/qr_effect_order.dart' show QrEffectOrder;
 export 'src/motion/qr_module_effect.dart' show QrModuleEffect;
 export 'src/motion/quail_motion.dart' show QuailMotion;
+export 'src/scanner/control_button.dart' show ControlButton;
+export 'src/scanner/control_glyph.dart' show ControlGlyph;
+export 'src/scanner/flutter_image_decoder.dart' show decodeImageBytes;
+export 'src/scanner/overlay/code_outline.dart' show CodeOutline;
+export 'src/scanner/overlay/corner_brackets.dart' show CornerBrackets;
+export 'src/scanner/overlay/dim_outside.dart' show DimOutside;
+export 'src/scanner/overlay/overlay_frame.dart' show OverlayFrame;
+export 'src/scanner/overlay/pulse.dart' show Pulse;
+export 'src/scanner/overlay/scan_line.dart' show ScanLine;
+export 'src/scanner/overlay/scanner_overlay.dart' show ScannerOverlay;
+export 'src/scanner/overlay/success_morph.dart' show SuccessMorph;
+export 'src/scanner/preview_geometry.dart' show PreviewGeometry;
+export 'src/scanner/preview_source.dart' show PreviewSource;
+export 'src/scanner/quail_scanner.dart' show QuailScanner;
+export 'src/scanner/scan_placement.dart' show ScanPlacement;
+export 'src/scanner/scan_window.dart' show ScanWindow;
+export 'src/scanner/scanner_capabilities.dart' show ScannerCapabilities;
+export 'src/scanner/scanner_controller.dart' show ScannerController;
+export 'src/scanner/scanner_controls.dart' show ScannerControls;
+export 'src/scanner/scanner_failure.dart'
+    show
+        CameraRestricted,
+        NoCamera,
+        PermissionDenied,
+        ScannerFailure,
+        SourceFailed;
+export 'src/scanner/scanner_feedback.dart' show ScannerFeedback;
+export 'src/scanner/scanner_message.dart' show ScannerMessage;
+export 'src/scanner/scanner_state.dart'
+    show
+        ScannerFailed,
+        ScannerIdle,
+        ScannerPaused,
+        ScannerRunning,
+        ScannerStarting,
+        ScannerState;
+export 'src/scanner/window_crop.dart' show windowCrop;
+export 'src/scanner/window_shape.dart' show WindowShape;
 export 'src/scene/layer_path.dart' show buildLayerPath;
 export 'src/scene/quail_scene.dart' show QuailScene;
 export 'src/scene/scene_builder.dart'

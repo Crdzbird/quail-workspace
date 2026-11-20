@@ -1,5 +1,22 @@
 # Changelog
 
+## 0.0.3-dev.0
+
+- M8 scanner (ADR 0019, 0020): `QuailScanner` with replaceable layers
+  (preview, scan window, overlays, controls, state views, feedback) and a
+  headless `ScannerController` (state, frames, events, hints, pause,
+  resume, freeze, pipeline and policy changes, image reading, app
+  lifecycle).
+- `ScanWindow` (rectangle, rounded, oval, any path, or a generator eye
+  shape; fixed, centred, draggable or following the code); decoding is
+  cropped to the window.
+- Overlays: `DimOutside`, `CornerBrackets`, `ScanLine`, `Pulse`,
+  `CodeOutline` and `SuccessMorph`, still under reduced motion.
+- `PreviewSource`, `PreviewGeometry`, `ScannerFailure` and `ScannerState`;
+  `decodeImageBytes` for image picks; `FakeFrameSource` in
+  `package:quail_flutter/testing.dart`.
+- No camera, picker, audio or design-system dependency.
+
 ## 0.0.2-dev.0
 
 - M5: animation (ADR 0016). `QuailMotion` on `QuailCode` animates payload
