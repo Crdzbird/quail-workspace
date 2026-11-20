@@ -348,7 +348,7 @@ typedef struct qr_read_options {
   /// Most symbols to return, 1 to 16.
   int32_t max_symbols;
   /// 1 to run the second chance (ADR 0018) when the primary passes decode
-  /// nothing.
+  /// fewer than max_symbols symbols.
   int32_t second_chance;
   /// Optional style hint: one byte per module of the expected symbol, non
   /// zero where the caller knows modules are hidden (a logo); NULL with

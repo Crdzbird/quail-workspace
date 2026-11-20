@@ -44,8 +44,8 @@ struct ReadOptions {
   int32_t downscale_threshold = 500;
   int32_t downscale_factor = 3;
   int32_t max_symbols = 1;
-  /// Run the second chance (ADR 0018) when the primary passes decode
-  /// nothing.
+  /// Run the second chance (ADR 0018) when the primary passes decode fewer
+  /// than `max_symbols` symbols.
   bool second_chance = false;
   /// Modules the caller knows are hidden (a style hint), one byte per
   /// module of the expected symbol, or empty.

@@ -74,7 +74,7 @@ final class QrReadOptions {
   final int maxSymbols;
 
   /// Run quail's second chance for styled codes when this pass decodes
-  /// nothing (ADR 0018).
+  /// fewer than [maxSymbols] codes (ADR 0018).
   final bool secondChance;
 
   /// A style hint: one byte per module, non-zero where a logo hides it.

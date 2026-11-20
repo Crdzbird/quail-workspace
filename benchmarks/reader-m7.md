@@ -18,8 +18,8 @@ Conditions: clean (4 pixels per module), small (2), box blur radius 1 and
 rotation, a perspective tilt, inverted, mirrored, a damaged square of a
 ninth of the code, and a logo at the largest size the solver allows.
 
-No photographed codes yet: they need images with a recorded license
-(ADR 0018). These results are for the generated corpus only.
+Photographed codes are measured separately below ("Photographed codes,
+Wikimedia Commons").
 
 ## Decode rate, wrong payloads, false positives and latency
 
@@ -61,6 +61,53 @@ square frames with a diamond ball (the 1:1:3:1:1 run-length scan fails off
 the centre row). The remaining 14 failures are heavy noise, strong blur
 and perspective on those same styles, and one diamond style at 2 pixels
 per module.
+
+## Photographed codes, Wikimedia Commons (R25)
+
+Recorded 2026-11-20 on the same machine. `quail/test/photo_corpus/README.md`
+describes the set: 200 photos drawn with a fixed seed from the 760 freely
+licensed photos in Category:Photographs of QR codes and its direct
+subcategories (150 CC BY-SA, 28 CC BY, 15 CC0, 7 public domain), fetched
+as 1920 pixel wide copies and read as gray images. One photo of a
+vaccination certificate is left out as a personal document, so 199 count.
+
+There is no hand-checked ground truth. Labels are the payloads that any of
+three reference decoders read: OpenCV 5.1.0's ArUco-based and WeChat
+detectors (no code shared with quail) and the zxing-cpp 3.1.1 Python
+binding (the library quail's primary pass uses). They give 163 codes in
+140 photos; 59 photos have no code any of them reads (too small, blurred
+or cut off). Codes are compared by the SHA-256 of their text, so no
+payload is stored in the repository.
+
+| Decoder | Photos read (of 140) | Codes read (of 163) |
+|---|---|---|
+| OpenCV ArUco | 109 | 127 |
+| OpenCV WeChat | 126 | 132 |
+| zxing-cpp Python binding | 131 | 152 |
+
+`quail/tool/evaluate_commons.dart`, with the character set fallback on.
+"Extra" counts codes only quail read, each checked by eye (a real code
+whose payload matches the scene); "Unexplained" counts payloads that are
+neither labeled nor reviewed.
+
+| Pipeline | Photos read | Codes read | Extra | Unexplained | p50 | p95 |
+|---|---|---|---|---|---|---|
+| fast | 111 | 111 | 0 | 0 | 2.1 ms | 4.1 ms |
+| balanced | 118 | 118 | 0 | 0 | 2.7 ms | 43.6 ms |
+| stillImage without second chance | 132 | 153 | 3 | 0 | 5.5 ms | 14.2 ms |
+| stillImage | 135 | 157 | 4 | 0 | 56.0 ms | 423.4 ms |
+
+`fast` and `balanced` stop at one code per frame (`maxSymbols` 1), so
+their code count equals their photo count. The six labeled codes
+`stillImage` misses were each read only by OpenCV (four by WeChat alone,
+one by ArUco alone, one by both); zxing-cpp's binding misses all six too.
+
+The second chance adds four labeled codes (three more photos) and one
+extra, a glare-covered code no reference decoder reads, but it costs the
+most on real photos: `stillImage` asks for up to 16 codes, so the second
+chance runs on nearly every photo (ADR 0018, revised trigger), and the
+p50 grows from 5.5 to 56 ms. In the camera presets it runs only when
+nothing decoded.
 
 ## Scan hints (R18)
 

@@ -34,7 +34,10 @@ misses is measured in M7 before the second chance is tuned.
 
 ### Second chance (R19)
 
-- Runs only when the primary passes decoded nothing.
+- Runs only when the primary passes decoded fewer symbols than the caller
+  asked for (`max_symbols`; 1 by default, so a single-code scan runs it
+  only when nothing decoded). Revised 2026-11-20: with "nothing" a styled
+  code next to plain ones was never tried.
 - Finder detection is shape-agnostic: binarize, label connected dark
   components, and accept a finder where a dark ring component encloses a
   dark component whose centre matches the ring's centre and whose size is
@@ -88,6 +91,13 @@ On the generated corpus (693 images): zxing-cpp alone decodes 593 of 663
 codes, with the second chance 649, with no wrong payloads and no false
 positives on 30 code-free images either way. Hint recall and the overlay
 alignment check are in `benchmarks/reader-m7.md`.
+
+On 199 photographs from Wikimedia Commons (2026-11-20, each with its own
+recorded license, labeled by OpenCV and zxing-cpp's Python binding),
+`stillImage` reads 157 of 163 labeled codes plus 4 codes checked by eye,
+with no unexplained payload; the second chance adds 4 labeled codes and
+1 extra at a p50 of 56 ms instead of 5.5 ms. The owner's own captures of
+`kit/` are still to be taken.
 
 ## Consequences
 

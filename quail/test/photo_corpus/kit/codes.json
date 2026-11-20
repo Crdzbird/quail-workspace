@@ -1,0 +1,58 @@
+[
+  {
+    "id": "P01",
+    "label": "plain squares",
+    "payload": "https://example.com/quail/photo/P01",
+    "version": 3,
+    "ecc": "medium"
+  },
+  {
+    "id": "P02",
+    "label": "dots, circle eyes",
+    "payload": "https://example.com/quail/photo/P02",
+    "version": 4,
+    "ecc": "quartile"
+  },
+  {
+    "id": "P03",
+    "label": "liquid, rounded eyes",
+    "payload": "https://example.com/quail/photo/P03",
+    "version": 3,
+    "ecc": "medium"
+  },
+  {
+    "id": "P04",
+    "label": "squares, diamond ball",
+    "payload": "https://example.com/quail/photo/P04",
+    "version": 3,
+    "ecc": "medium"
+  },
+  {
+    "id": "P05",
+    "label": "dotted eyes drawn as data, long",
+    "payload": "https://example.com/quail/photo/P05?long=quail-quail-quail-quail-quail-quail-quail-quail-quail-quail-quail-quail-quail-quail-quail-quail-quail-quail-quail-quail-quail-quail-quail-quail-quail-quail-quail-quail-quail-quail-quail-quail-quail-quail-quail-quail-quail-quail-quail-quail-end",
+    "version": 18,
+    "ecc": "high"
+  },
+  {
+    "id": "P06",
+    "label": "logo, level H",
+    "payload": "https://example.com/quail/photo/P06",
+    "version": 5,
+    "ecc": "high"
+  },
+  {
+    "id": "P07",
+    "label": "navy on cream",
+    "payload": "https://example.com/quail/photo/P07",
+    "version": 4,
+    "ecc": "quartile"
+  },
+  {
+    "id": "P08",
+    "label": "light on dark",
+    "payload": "https://example.com/quail/photo/P08",
+    "version": 3,
+    "ecc": "medium"
+  }
+]

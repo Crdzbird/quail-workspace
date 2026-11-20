@@ -51,11 +51,20 @@ Status Read(const Frame& frame, const ReadOptions& options,
   for (const auto& b : barcodes) {
     symbols.push_back(FromBarcode(b));
   }
-  const bool decoded =
-      std::ranges::any_of(barcodes, [](const auto& b) { return b.isValid(); });
-  if (options.second_chance && !decoded) {
-    const auto extra = SecondChance(image, options.hidden, options.max_symbols);
-    symbols.insert(symbols.end(), extra.begin(), extra.end());
+  const auto decoded = static_cast<int32_t>(std::ranges::count_if(
+      barcodes, [](const auto& b) { return b.isValid(); }));
+  if (options.second_chance && decoded < options.max_symbols) {
+    int32_t room = options.max_symbols - decoded;
+    for (const auto& extra :
+         SecondChance(image, options.hidden, options.max_symbols + decoded)) {
+      const bool known = std::ranges::any_of(symbols, [&](const Symbol& s) {
+        return s.error == 0 && s.bytes == extra.bytes;
+      });
+      if (!known && room > 0) {
+        symbols.push_back(extra);
+        --room;
+      }
+    }
   }
   out = WriteSymbols(symbols, frame);
   return Status::kOk;

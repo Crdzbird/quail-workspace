@@ -68,7 +68,7 @@ The result buffer is little-endian: `u32` magic `0x31525251` ("QRR1"),
 Corners are mapped back through the crop and rotation to the frame the
 caller passed. Flag 16 marks a symbol decoded by the second chance (ADR
 0018), which runs when `second_chance` is 1 and the zxing-cpp passes
-decoded nothing. `hint_hidden` (at most 31,329 bytes, one per module of
+decoded fewer than `max_symbols` symbols. `hint_hidden` (at most 31,329 bytes, one per module of
 the expected symbol) marks modules a logo hides; the second chance
 corrects their codewords as erasures.
 
