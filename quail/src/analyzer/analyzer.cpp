@@ -282,6 +282,30 @@ bool Bad(const Frame& f, int32_t x, int32_t y) {
          (!f.mask->gray.empty() && f.mask->gray[i] >= kDarkBelow);
 }
 
+/// Chebyshev distance in pixels from (x, y) to the nearest finder pattern
+/// of the symbol spanning [s0, s1) on both axes.
+int32_t FinderDistance(int32_t x, int32_t y, int32_t s0, int32_t s1) {
+  const int32_t eye = 7 * kPpm;
+  const std::array<std::array<int32_t, 2>, 3> corners = {
+      {{s0, s0}, {s1 - eye, s0}, {s0, s1 - eye}},
+  };
+  int32_t best = s1 - s0;
+  for (const auto& c : corners) {
+    best = std::min(best, std::max({
+                              c[0] - x,
+                              x - (c[0] + eye - 1),
+                              c[1] - y,
+                              y - (c[1] + eye - 1),
+                              0,
+                          }));
+  }
+  return best;
+}
+
+/// The light margin outside the symbol around its three finder patterns,
+/// in permille of a module up to four modules. Readers find a symbol by
+/// its finders, so this is the margin that counts; for codes whose quiet
+/// zone is free of decoration it equals the margin around the symbol.
 int32_t MeasureQuietZone(const Frame& f) {
   const int32_t limit = kIsoQuietZone * kPpm;
   const int32_t s0 = f.offset * kPpm;
@@ -289,8 +313,10 @@ int32_t MeasureQuietZone(const Frame& f) {
   int32_t margin = limit;
   for (int32_t y = s0 - limit; y < s1 + limit; ++y) {
     for (int32_t x = s0 - limit; x < s1 + limit; ++x) {
-      const int32_t d = std::max({s0 - x, x - s1 + 1, s0 - y, y - s1 + 1});
-      if (d > 0 && d - 1 < margin && Bad(f, x, y)) {
+      const int32_t outside =
+          std::max({s0 - x, x - s1 + 1, s0 - y, y - s1 + 1});
+      const int32_t d = FinderDistance(x, y, s0, s1);
+      if (outside > 0 && d - 1 < margin && Bad(f, x, y)) {
         margin = d - 1;
       }
     }

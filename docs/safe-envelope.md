@@ -13,7 +13,7 @@ debug builds print a warning once per style.
 | Finder frames | square, or rounded with every corner radius up to 1.5 modules |
 | Finder balls | square, rounded or circle |
 | Alignment patterns | any frame and ball except drawn as data |
-| Quiet zone | 2 modules or more (ISO/IEC 18004 asks for 4) |
+| Quiet zone | 2 modules or more (ISO/IEC 18004 asks for 4); not checked for `SilhouetteFit.seamless`, whose finder guard keeps every measured code readable (ADR 0024) |
 | Silhouettes | any, including custom outlines, with any fit and outer padding |
 | Logo | accepted by `solveLogo` with a budget of one half or less |
 | Contrast | worst WCAG ratio between dark and light of 3 or more |

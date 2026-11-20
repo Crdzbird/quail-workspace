@@ -79,7 +79,7 @@ TEST(CApi, StatusMessagesAndNullBuffers) {
   EXPECT_EQ(qr_buffer_data(nullptr), nullptr);
   EXPECT_EQ(qr_buffer_size(nullptr), 0);
   qr_buffer_free(nullptr);
-  EXPECT_EQ(qr_abi_version(), 8U);
+  EXPECT_EQ(qr_abi_version(), 9U);
 }
 
 TEST(CApi, PipelineMatchesTheCoreByteForByte) {
@@ -157,7 +157,7 @@ TEST(CApi, RejectsMisuseWithoutCrashing) {
            [](qr_geometry_options& o) { o.finder_ball.mirror = 2; },
            [](qr_geometry_options& o) { o.timing_as_data = 7; },
            [](qr_geometry_options& o) { o.silhouette = 5; },
-           [](qr_geometry_options& o) { o.silhouette_fit = 2; },
+           [](qr_geometry_options& o) { o.silhouette_fit = 3; },
            [](qr_geometry_options& o) {
              o.silhouette = 2;
              o.silhouette_param = 1001;

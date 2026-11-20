@@ -140,6 +140,14 @@ add_executable(analyzer_eval tools/analyzer_eval.cpp
 target_include_directories(analyzer_eval PRIVATE support)
 target_link_libraries(analyzer_eval PRIVATE quail_c_api quail_core zxing_reader)
 
+add_executable(seamless_eval tools/seamless_eval.cpp
+  support/analyzer_suite.cpp support/corpus.cpp support/degrade.cpp
+  support/logo_render.cpp support/read_support.cpp support/outlines.cpp
+  support/style_catalog.cpp support/silhouette_catalog.cpp
+  support/test_support.cpp)
+target_include_directories(seamless_eval PRIVATE support)
+target_link_libraries(seamless_eval PRIVATE quail_c_api quail_core zxing_reader)
+
 add_executable(corpus_dump tools/corpus_dump.cpp support/corpus.cpp
   support/degrade.cpp support/logo_render.cpp support/read_support.cpp
   support/style_catalog.cpp support/test_support.cpp

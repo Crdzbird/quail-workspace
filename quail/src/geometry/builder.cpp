@@ -24,6 +24,7 @@ struct Canvas {
   std::vector<uint8_t> data;
   std::vector<uint8_t> timing;
   std::vector<uint8_t> decoration;
+  std::vector<uint8_t> guard;
 };
 
 void Mark(int32_t cells, std::vector<uint8_t>& mask, int32_t x, int32_t y) {
@@ -85,8 +86,66 @@ void FillDecoration(Canvas& c, const SilhouetteSpec& spec, int32_t side,
                          ShapeContains(spec, sx + 1, sy, span) &&
                          ShapeContains(spec, sx, sy + 1, span) &&
                          ShapeContains(spec, sx + 1, sy + 1, span);
-      if (!inner && (h >> 31U) != 0 && whole) {
+      const bool guarded = c.guard[(static_cast<std::size_t>(y) *
+                                    static_cast<std::size_t>(c.cells)) +
+                                   static_cast<std::size_t>(x)] != 0;
+      if (!inner && !guarded && (h >> 31U) != 0 && whole) {
         Mark(c.cells, c.decoration, x, y);
+      }
+    }
+  }
+}
+
+/// Marks the cells along the outer sides of the three finder patterns of a
+/// symbol of `size` modules at `origin`: an L of light cells per finder.
+void MarkFinderGuard(Canvas& c, int32_t origin, int32_t size) {
+  const int32_t far = origin + size;
+  const auto mark = [&c](int32_t x, int32_t y) {
+    if (x >= 0 && y >= 0 && x < c.cells && y < c.cells) {
+      Mark(c.cells, c.guard, x, y);
+    }
+  };
+  for (int32_t i = -1; i <= 7; ++i) {
+    mark(origin + i, origin - 1);
+    mark(origin - 1, origin + i);
+    mark(far - 1 - i, origin - 1);
+    mark(far, origin + i);
+    mark(origin - 1, far - 1 - i);
+    mark(origin + i, far);
+  }
+}
+
+/// The square the outline must contain: the symbol and one module around
+/// it for kSymbol and kSeamless (where `side` is the bare symbol), else the
+/// symbol with its whole quiet zone.
+int32_t InnerSquare(SilhouetteFit fit, int32_t side, int32_t size) {
+  if (fit == SilhouetteFit::kQuietZone) {
+    return side;
+  }
+  return fit == SilhouetteFit::kSeamless ? size + 2 : std::min(side, size + 2);
+}
+
+/// Marks the drawn modules of `code` at `origin` in the data and timing
+/// masks of `c`.
+void MarkModules(Canvas& c, const encoder::QrCode& code,
+                 const std::vector<roles::ModuleInfo>& info,
+                 const GeometryOptions& options, int32_t origin) {
+  for (int32_t y = 0; y < code.size; ++y) {
+    for (int32_t x = 0; x < code.size; ++x) {
+      const std::size_t i =
+          (static_cast<std::size_t>(y) * static_cast<std::size_t>(code.size)) +
+          static_cast<std::size_t>(x);
+      const bool hidden = !options.hidden.empty() && options.hidden[i] != 0 &&
+                          info[i].role == Role::kData;
+      if (code.modules[i] == 0 || hidden) {
+        continue;
+      }
+      if (info[i].role == Role::kTiming && !options.timing_as_data) {
+        Mark(c.cells, c.timing, origin + x, origin + y);
+        continue;
+      }
+      if (AsData(info[i].role, options)) {
+        Mark(c.cells, c.data, origin + x, origin + y);
       }
     }
   }
@@ -226,10 +285,11 @@ bool BuildGeometry(const encoder::QrCode& code, const GeometryOptions& options,
     return false;
   }
   const SilhouetteSpec& shape = options.silhouette;
-  const int32_t side = code.size + (2 * options.quiet_zone);
-  const int32_t inner = shape.fit == SilhouetteFit::kSymbol
-                            ? std::min(side, code.size + 2)
-                            : side;
+  const bool seamless = shape.fit == SilhouetteFit::kSeamless &&
+                        shape.kind != SilhouetteKind::kSquare;
+  const int32_t quiet = seamless ? 0 : options.quiet_zone;
+  const int32_t side = code.size + (2 * quiet);
+  const int32_t inner = InnerSquare(shape.fit, side, code.size);
   const int32_t margin = SilhouetteMargin(shape, side, inner);
   if (margin < 0) {
     return false;
@@ -244,27 +304,13 @@ bool BuildGeometry(const encoder::QrCode& code, const GeometryOptions& options,
   c.data.assign(area, 0);
   c.timing.assign(area, 0);
   c.decoration.assign(area, 0);
+  c.guard.assign(area, 0);
   const std::vector<roles::ModuleInfo> info = roles::Classify(code.version);
-  const int32_t origin = c.origin + options.quiet_zone;
-  for (int32_t y = 0; y < code.size; ++y) {
-    for (int32_t x = 0; x < code.size; ++x) {
-      const std::size_t i =
-          (static_cast<std::size_t>(y) * static_cast<std::size_t>(code.size)) +
-          static_cast<std::size_t>(x);
-      const bool hidden = !options.hidden.empty() && options.hidden[i] != 0 &&
-                          info[i].role == Role::kData;
-      if (code.modules[i] == 0 || hidden) {
-        continue;
-      }
-      if (info[i].role == Role::kTiming && !options.timing_as_data) {
-        Mark(c.cells, c.timing, origin + x, origin + y);
-        continue;
-      }
-      if (AsData(info[i].role, options)) {
-        Mark(c.cells, c.data, origin + x, origin + y);
-      }
-    }
+  const int32_t origin = c.origin + quiet;
+  if (seamless && shape.finder_guard) {
+    MarkFinderGuard(c, origin, code.size);
   }
+  MarkModules(c, code, info, options, origin);
   if (shape.kind != SilhouetteKind::kSquare) {
     FillDecoration(c, shape, side, span, pad,
                    ContentSeed(code, options.decoration_seed));

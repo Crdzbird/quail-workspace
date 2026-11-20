@@ -28,8 +28,15 @@ enum class SilhouetteKind : uint8_t {
 /// What the outline must contain: the symbol with one module of its quiet
 /// zone (it may cut through the rest of the quiet zone's corners) or the
 /// symbol with its whole quiet zone. The one module keeps codes readable
-/// on dark pages (measured in benchmarks/silhouettes-0021.md).
-enum class SilhouetteFit : uint8_t { kSymbol = 0, kQuietZone = 1 };
+/// on dark pages (measured in benchmarks/silhouettes-0021.md). kSeamless
+/// (ADR 0024) contains the symbol and one module around it but lets
+/// decoration run up to the symbol, so the outline reads as one shape of
+/// modules; it ignores the quiet zone.
+enum class SilhouetteFit : uint8_t {
+  kSymbol = 0,
+  kQuietZone = 1,
+  kSeamless = 2,
+};
 
 /// A silhouette. `param` is the corner radius of kRoundedSquare in
 /// thousandths of half the side (0 to 1000) and the exponent of kSquircle
@@ -40,6 +47,9 @@ struct SilhouetteSpec {
   int32_t param = 0;
   std::vector<int32_t> points;
   SilhouetteFit fit = SilhouetteFit::kSymbol;
+  /// Under kSeamless, keeps the cells along the outer sides of the three
+  /// finder patterns light, so each eye keeps its 1:1:3:1:1 ratio.
+  bool finder_guard = true;
 };
 
 /// Whether `spec` is in range.

@@ -23,7 +23,8 @@ enum class Check : uint8_t {
   kAlignment = 3,
   /// Wrong modules in the better copy of format or version information.
   kFormat = 4,
-  /// Light margin around the symbol in permille of a module, up to 4000.
+  /// Light margin outside the symbol around its finder patterns, in
+  /// permille of a module, up to 4000 (ADR 0024).
   kQuietZone = 5,
   /// Mean dark coverage of dark data modules, permille of the cell.
   kInk = 6,

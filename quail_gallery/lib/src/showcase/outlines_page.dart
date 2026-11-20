@@ -38,9 +38,24 @@ Map<String, QrStyle> _outlines() => {
     silhouette: QrSilhouette.circle,
     outerPadding: 3,
   ),
+  'heart, seamless': QrStyle(
+    silhouette: QrSilhouette.heart,
+    silhouetteFit: SilhouetteFit.seamless,
+    data: const ModuleStyle(shape: ModuleShape.circle, scale: 0.85),
+  ),
+  'circle, seamless': const QrStyle(
+    silhouette: QrSilhouette.circle,
+    silhouetteFit: SilhouetteFit.seamless,
+    data: ModuleStyle(shape: ModuleShape.liquid, radius: 0.5),
+  ),
+  'star, seamless': QrStyle(
+    silhouette: QrSilhouette.star,
+    silhouetteFit: SilhouetteFit.seamless,
+  ),
 };
 
-/// Code outlines with backgrounds of the same shape (ADR 0021).
+/// Code outlines with backgrounds of the same shape (ADR 0021), and
+/// seamless ones whose modules form the shape (ADR 0024).
 Widget outlinesPage() => ColoredBox(
   color: const Color(0xFF263238),
   child: DefaultTextStyle.merge(

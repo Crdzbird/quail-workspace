@@ -169,3 +169,11 @@ growth, so read them again after each allocation). Pointers are 4 bytes;
 framework can load it under a strict Content Security Policy that allows
 `'wasm-unsafe-eval'`. Struct offsets for wasm32 are in
 `quail/test/fixtures/layout/c_layout_wasm32.json`.
+
+## Seamless silhouettes (0.9, ADR 0024)
+
+`silhouette_fit` 2 makes decoration run up to the symbol, so the outline
+reads as one shape of modules. The outline contains the symbol and one
+module around it; the cells of that ring along the outer sides of the
+three finder patterns stay light. `quiet_zone` is ignored for this fit.
+No struct changed; only the accepted values of `silhouette_fit`.

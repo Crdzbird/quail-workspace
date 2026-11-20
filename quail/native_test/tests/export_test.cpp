@@ -14,6 +14,7 @@
 #include "export/svg_writer.h"
 #include "geometry/builder.h"
 #include "geometry/path_ir.h"
+#include "outlines.h"
 #include "raster/rasterizer.h"
 #include "style_catalog.h"
 #include "test_support.h"
@@ -141,6 +142,19 @@ TEST(Golden, GeometrySvgPdfAndRasterHashes) {
   auto styles = test::StyleCatalog();
   for (auto& extra : test::SilhouetteCatalog()) {
     styles.push_back(std::move(extra));
+  }
+  for (const char* name : {"heart", "circle"}) {
+    geometry::GeometryOptions o;
+    o.silhouette = {
+        .kind = std::string(name) == "circle"
+                    ? geometry::SilhouetteKind::kCircle
+                    : geometry::SilhouetteKind::kPolygon,
+        .param = 0,
+        .points = std::string(name) == "circle" ? std::vector<int32_t>{}
+                                                : test::OutlinePoints(name),
+        .fit = geometry::SilhouetteFit::kSeamless,
+    };
+    styles.push_back({std::string("outline-") + name + "-seamless", o});
   }
   for (const auto& style : styles) {
     const geometry::Geometry g = Sample(style.options);

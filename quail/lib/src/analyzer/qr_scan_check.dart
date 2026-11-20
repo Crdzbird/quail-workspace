@@ -18,7 +18,8 @@ enum QrScanCheck {
   /// information (4 or more cannot be repaired).
   format,
 
-  /// Light margin around the symbol, in modules (counted up to 4).
+  /// Light margin outside the symbol around its finder patterns, in
+  /// modules (counted up to 4).
   quietZone,
 
   /// Mean share of a dark module's cell that is inked, 0 to 1.
