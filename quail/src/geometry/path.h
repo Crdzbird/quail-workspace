@@ -34,8 +34,12 @@ enum class LayerRole : uint8_t {
   kAlignmentFrame = 4,
   kAlignmentBall = 5,
   kDecoration = 6,
+  /// The silhouette outline (ADR 0021). Kept apart from the filled layers
+  /// in `Geometry::outline`: it is never painted as part of the code.
+  kOutline = 7,
 };
 
+/// Roles of filled layers (all but kOutline).
 constexpr int kLayerRoleCount = 7;
 
 /// A sequence of subpaths in fixed-point units, filled even-odd.
@@ -79,6 +83,9 @@ struct Geometry {
   int32_t width = 0;
   int32_t height = 0;
   std::vector<Layer> layers;
+  /// The silhouette outline, empty for a square code without outer
+  /// padding (ADR 0021).
+  Path outline;
 };
 
 }

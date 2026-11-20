@@ -2,6 +2,11 @@ import 'package:quail/quail.dart';
 
 String _module(ModuleStyle m) => '${m.shape.index},${m.scale},${m.radius}';
 
+String _shape(QrStyle s) =>
+    '${s.silhouette.kind.index},${s.silhouette.param},'
+    '${Object.hashAll(s.silhouette.points)},${s.silhouetteFit.index},'
+    '${s.outerPadding}';
+
 String _eye(EyeStyle e) =>
     '${e.shape.index},${e.radii.values.join('/')},${e.mirror}';
 
@@ -23,7 +28,7 @@ String sceneKey({
       '${s.quietZone}|${_module(s.data)}|${s.timingAsData}|'
       '${_module(s.timing)}|${_eye(s.finderFrame)}|${_eye(s.finderBall)}|'
       '${_eye(s.alignmentFrame)}|${_eye(s.alignmentBall)}|'
-      '${s.silhouette.index}|${s.decorationSeed}';
+      '${_shape(s)}|${s.decorationSeed}';
   final l = logo;
   final mark = l == null
       ? '-'
@@ -36,7 +41,7 @@ String sceneKey({
 /// A key for the style of one layer, equal when two scenes of the same
 /// version draw that layer identically.
 String layerStyleKey(QrStyle s, LayerRole role) {
-  final frame = '${s.quietZone}|${s.silhouette.index}|${s.timingAsData}';
+  final frame = '${s.quietZone}|${_shape(s)}|${s.timingAsData}';
   final look = switch (role) {
     LayerRole.data || LayerRole.decoration => _module(s.data),
     LayerRole.timing => _module(s.timing),
@@ -44,6 +49,7 @@ String layerStyleKey(QrStyle s, LayerRole role) {
     LayerRole.finderBall => _eye(s.finderBall),
     LayerRole.alignmentFrame => _eye(s.alignmentFrame),
     LayerRole.alignmentBall => _eye(s.alignmentBall),
+    LayerRole.outline => '',
   };
   return '$frame#$look';
 }

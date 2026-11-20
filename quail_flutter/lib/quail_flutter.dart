@@ -69,6 +69,7 @@ export 'src/scene/layer_path.dart' show buildLayerPath;
 export 'src/scene/quail_scene.dart' show QuailScene;
 export 'src/scene/scene_builder.dart'
     show backgroundBuildBytes, buildScene, buildSceneInBackground;
+export 'src/shape/silhouette_from_path.dart' show silhouetteFromPath;
 export 'src/widget/qr_background.dart' show QrBackground;
 export 'src/widget/quail_brushes.dart' show QuailBrushes;
 export 'src/widget/quail_code.dart' show QuailCode;

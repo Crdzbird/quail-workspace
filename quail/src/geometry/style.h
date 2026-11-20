@@ -7,6 +7,7 @@
 
 #include "geometry/path.h"
 #include "geometry/shapes.h"
+#include "geometry/silhouette.h"
 
 namespace quail::geometry {
 
@@ -50,10 +51,6 @@ struct EyeStyle {
   bool mirror = true;
 };
 
-/// Outer outline of the code. kCircle adds decoration modules outside the
-/// quiet zone up to a circle that contains the whole symbol.
-enum class Silhouette : uint8_t { kSquare = 0, kCircle = 1 };
-
 /// Everything that shapes the geometry of a symbol.
 struct GeometryOptions {
   int32_t quiet_zone = 4;
@@ -64,7 +61,11 @@ struct GeometryOptions {
   EyeStyle finder_ball;
   EyeStyle alignment_frame;
   EyeStyle alignment_ball;
-  Silhouette silhouette = Silhouette::kSquare;
+  /// Outer outline (ADR 0021); every shape but kSquare adds decoration
+  /// modules outside the quiet zone, each lying wholly inside the outline.
+  SilhouetteSpec silhouette;
+  /// Empty modules between the outline and the edge, 0 to 16.
+  int32_t outer_padding = 0;
   uint32_t decoration_seed = 0;
   /// Data modules to leave out (logo excavation, ADR 0015): empty, or one
   /// byte per module of the symbol, non-zero to hide. Only data modules are

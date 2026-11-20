@@ -29,13 +29,26 @@ void _eye(EyeStyleStruct out, EyeStyle style) {
   }
 }
 
-/// Writes [style] into the C `qr_geometry_options` at [out].
-void writeStyle(Pointer<GeometryOptionsStruct> out, QrStyle style) {
+/// Writes [style] into the C `qr_geometry_options` at [out]; outline
+/// points are allocated with [alloc].
+void writeStyle(
+  Pointer<GeometryOptionsStruct> out,
+  QrStyle style,
+  Allocator alloc,
+) {
+  final shape = style.silhouette;
+  final points = alloc<Int32>(shape.points.length + 1);
+  points.asTypedList(shape.points.length).setAll(0, shape.points);
   final o = out.ref
     ..structSize = sizeOf<GeometryOptionsStruct>()
     ..quietZone = style.quietZone
     ..timingAsData = style.timingAsData ? 1 : 0
-    ..silhouette = style.silhouette.index
+    ..silhouette = shape.kind.index
+    ..silhouetteParam = shape.param
+    ..silhouettePoints = points
+    ..silhouettePointCount = shape.points.length ~/ 2
+    ..silhouetteFit = style.silhouetteFit.index
+    ..outerPadding = style.outerPadding
     ..decorationSeed = style.decorationSeed & 0xFFFFFFFF;
   _module(o.data, style.data);
   _module(o.timing, style.timing);

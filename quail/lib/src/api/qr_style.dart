@@ -1,10 +1,12 @@
 import 'package:quail/src/api/eye_style.dart';
 import 'package:quail/src/api/module_style.dart';
-import 'package:quail/src/api/silhouette.dart';
+import 'package:quail/src/api/qr_silhouette.dart';
+import 'package:quail/src/api/silhouette_fit.dart';
 
 /// Everything that shapes the geometry of a code (R3).
 final class QrStyle {
-  /// Creates a style. [quietZone] is in modules, 0 to 64.
+  /// Creates a style. [quietZone] is in modules, 0 to 64; values under 4
+  /// are outside ISO/IEC 18004 and may not scan everywhere.
   const factory({
     int quietZone,
     ModuleStyle data,
@@ -14,7 +16,9 @@ final class QrStyle {
     EyeStyle finderBall,
     EyeStyle alignmentFrame,
     EyeStyle alignmentBall,
-    Silhouette silhouette,
+    QrSilhouette silhouette,
+    SilhouetteFit silhouetteFit,
+    int outerPadding,
     int decorationSeed,
   }) = QrStyle._;
 
@@ -27,7 +31,9 @@ final class QrStyle {
     this.finderBall = const EyeStyle(),
     this.alignmentFrame = const EyeStyle(),
     this.alignmentBall = const EyeStyle(),
-    this.silhouette = Silhouette.square,
+    this.silhouette = QrSilhouette.square,
+    this.silhouetteFit = SilhouetteFit.symbol,
+    this.outerPadding = 0,
     this.decorationSeed = 0,
   });
 
@@ -55,8 +61,15 @@ final class QrStyle {
   /// Alignment ball style.
   final EyeStyle alignmentBall;
 
-  /// Outer outline.
-  final Silhouette silhouette;
+  /// Outer outline (ADR 0021).
+  final QrSilhouette silhouette;
+
+  /// What the outline must contain; [SilhouetteFit.symbol] keeps it close
+  /// to the code.
+  final SilhouetteFit silhouetteFit;
+
+  /// Empty modules between the outline and the edge, 0 to 16.
+  final int outerPadding;
 
   /// Seed mixed into the decoration pattern.
   final int decorationSeed;

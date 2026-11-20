@@ -10,9 +10,16 @@ advisories is planned for M11 and not yet in place.
 |---|---|---|---|---|---|
 | zxing-cpp | v3.1.1 (2026-07-29) | `287c85df6f961c8efbfb5ffd736cd9457b8b890e` | Apache-2.0 | `quail/third_party/zxing-cpp` | reader only; excluded when `reader: false` |
 
+| libzueci (inside zxing-cpp) | as zxing-cpp | as above | BSD-3-Clause | `quail/src/zueci/zueci_quail.c` | reader only; a generated copy of zueci.c whose Chinese and Korean tables are left out unless `cjk_charsets: true` (ADR 0011) |
+
 zxing-cpp v3.2.0-rc1 (2026-11-13) is a pre-release and is not used.
 `tool/check_zxing_vendor.sh` proves the vendored sources equal the upstream
-tag and that the source manifest is current.
+tag and that the source manifest is current. Two quail files stand in for
+parts of it without changing the vendored copy: `tool/zueci_quail.py`
+regenerates `zueci_quail.c` from the vendored zueci.c (CI checks it is
+current), and `third_party/zxing-cpp/quail/escape_non_graphical.cpp`
+reimplements zxing-cpp's `EscapeNonGraphical` (Apache-2.0) without
+streams; the vendored `Utf.cpp` is built with its version renamed.
 
 ## Test-only oracles (never shipped)
 

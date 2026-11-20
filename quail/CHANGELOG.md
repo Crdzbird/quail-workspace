@@ -1,5 +1,26 @@
 # Changelog
 
+## 0.0.9-dev.0
+
+- Code silhouettes (ADR 0021, C ABI 0.7). Breaking: the `Silhouette` enum
+  is replaced by `QrSilhouette`: `square`, `circle`, `roundedSquare`,
+  `squircle`, `polygon(sides)`, `custom(points)` and the presets `heart`,
+  `star`, `shield` and `speechBubble`. `Silhouette.circle` becomes
+  `QrSilhouette.circle`.
+- `QrStyle.silhouetteFit` (`symbol` by default: the outline keeps one
+  module of quiet zone and sits closer to the code; `quietZone` for the
+  previous margin) and `QrStyle.outerPadding`.
+- `QrGeometry.outline` and `LayerRole.outline`; SVG and PDF backgrounds
+  follow the outline (`QrExportOptions.backgroundShape`).
+- Smaller native library (ADR 0011 review): on Android arm64 about 35%
+  smaller. The Chinese and Korean multi-byte character sets (ECIs 28 to
+  32) are opt-in with `hooks: user_defines: quail: cjk_charsets: true`;
+  without it, codes in those sets read with raw bytes and no text.
+  Shift_JIS (QR Kanji mode) and all other character sets stay.
+- Decoration modules lie wholly inside the outline. The circle silhouette
+  now has a tighter margin and a circular background, so its output
+  differs from 0.0.8.
+
 ## 0.0.8-dev.0
 
 - M8 (ADR 0019): `FrameSource` and the capability interfaces

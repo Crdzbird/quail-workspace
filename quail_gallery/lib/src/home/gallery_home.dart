@@ -14,7 +14,7 @@ final class GalleryHome extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return DefaultTabController(
-      length: 6,
+      length: 7,
       child: Scaffold(
         appBar: AppBar(
           title: const Text('quail gallery'),
@@ -23,6 +23,7 @@ final class GalleryHome extends StatelessWidget {
             tabs: [
               Tab(text: 'Shapes'),
               Tab(text: 'Fills'),
+              Tab(text: 'Outlines'),
               Tab(text: 'Logo'),
               Tab(text: 'Motion'),
               Tab(text: 'Scanner'),
@@ -34,6 +35,7 @@ final class GalleryHome extends StatelessWidget {
           children: [
             shapesPage(),
             fillsPage(),
+            outlinesPage(),
             logoPage(),
             motionPage(),
             scannerPage(),

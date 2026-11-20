@@ -1,6 +1,7 @@
 /* SPDX-License-Identifier: Apache-2.0 */
 #include <gtest/gtest.h>
 
+#include <array>
 #include <cstdint>
 #include <cstring>
 #include <string>
@@ -78,7 +79,7 @@ TEST(CApi, StatusMessagesAndNullBuffers) {
   EXPECT_EQ(qr_buffer_data(nullptr), nullptr);
   EXPECT_EQ(qr_buffer_size(nullptr), 0);
   qr_buffer_free(nullptr);
-  EXPECT_EQ(qr_abi_version(), 6U);
+  EXPECT_EQ(qr_abi_version(), 7U);
 }
 
 TEST(CApi, PipelineMatchesTheCoreByteForByte) {
@@ -155,7 +156,40 @@ TEST(CApi, RejectsMisuseWithoutCrashing) {
            [](qr_geometry_options& o) { o.finder_frame.shape = 3; },
            [](qr_geometry_options& o) { o.finder_ball.mirror = 2; },
            [](qr_geometry_options& o) { o.timing_as_data = 7; },
-           [](qr_geometry_options& o) { o.silhouette = 2; },
+           [](qr_geometry_options& o) { o.silhouette = 5; },
+           [](qr_geometry_options& o) { o.silhouette_fit = 2; },
+           [](qr_geometry_options& o) {
+             o.silhouette = 2;
+             o.silhouette_param = 1001;
+           },
+           [](qr_geometry_options& o) {
+             o.silhouette = 3;
+             o.silhouette_param = 5;
+           },
+           [](qr_geometry_options& o) { o.outer_padding = 17; },
+           [](qr_geometry_options& o) {
+             o.silhouette = 4;
+             o.silhouette_point_count = 3;
+           },
+           [](qr_geometry_options& o) {
+             static const std::array<int32_t, 6> kCorner = {0, 0, 9, 0, 0, 9};
+             o.silhouette = 4;
+             o.silhouette_points = kCorner.data();
+             o.silhouette_point_count = 513;
+           },
+           [](qr_geometry_options& o) {
+             static const std::array<int32_t, 6> kCorner = {0, 0, 9, 0, 0, 9};
+             o.silhouette = 4;
+             o.silhouette_points = kCorner.data();
+             o.silhouette_point_count = 3;
+           },
+           [](qr_geometry_options& o) {
+             static const std::array<int32_t, 6> kWide = {0, 0, 70000,
+                                                          0, 0, 65536};
+             o.silhouette = 4;
+             o.silhouette_points = kWide.data();
+             o.silhouette_point_count = 3;
+           },
            [](qr_geometry_options& o) { o.quiet_zone = 65; },
            [](qr_geometry_options& o) { o.data.radius = 513; }}) {
     qr_geometry_options bad = Geometry();
@@ -187,6 +221,10 @@ TEST(CApi, RejectsMisuseWithoutCrashing) {
   e = Export();
   e.title = "x";
   e.title_length = 4097;
+  EXPECT_EQ(qr_export_svg(qr_buffer_data(ir), qr_buffer_size(ir), &e, &out),
+            QR_ERR_INVALID_ARGUMENT);
+  e = Export();
+  e.background_shape = 2;
   EXPECT_EQ(qr_export_svg(qr_buffer_data(ir), qr_buffer_size(ir), &e, &out),
             QR_ERR_INVALID_ARGUMENT);
   e = Export();

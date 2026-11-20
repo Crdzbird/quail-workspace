@@ -100,6 +100,7 @@ jobs:
             done
           done
       - run: tool/check_zxing_vendor.sh
+      - run: python3 -I tool/zueci_quail.py --check
       - run: python3 -I tool/check_tables.py
         working-directory: quail
 

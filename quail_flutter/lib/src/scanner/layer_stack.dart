@@ -34,7 +34,7 @@ Widget layerStack(
   final rect = layers.moved ?? w.boundsIn(size);
   final path = w.shape.build(rect);
   c.setWindow(
-    follow ? null : windowCrop(rect, view),
+    follow ? null : windowCrop(rect.inflate(w.margin), view),
     keep: follow || identical(w.shape, WindowShape.rect)
         ? null
         : (r) => path.contains(viewCenter(view, r)),

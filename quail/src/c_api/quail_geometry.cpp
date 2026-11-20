@@ -54,12 +54,26 @@ bool ToEye(const qr_eye_style& in, quail::geometry::EyeStyle& out) {
 bool ToGeometry(const qr_geometry_options& in,
                 quail::geometry::GeometryOptions& out) {
   if (in.struct_size < sizeof(qr_geometry_options) ||
-      !Flag(in.timing_as_data) || in.silhouette < 0 || in.silhouette > 1) {
+      !Flag(in.timing_as_data) || in.silhouette < 0 || in.silhouette > 4 ||
+      !Flag(in.silhouette_fit) || in.silhouette_point_count < 0 ||
+      in.silhouette_point_count > quail::geometry::kMaxOutlinePoints ||
+      (in.silhouette_points == nullptr && in.silhouette_point_count > 0)) {
     return false;
   }
   out.quiet_zone = in.quiet_zone;
   out.timing_as_data = in.timing_as_data == 1;
-  out.silhouette = static_cast<quail::geometry::Silhouette>(in.silhouette);
+  out.silhouette = {
+      .kind = static_cast<quail::geometry::SilhouetteKind>(in.silhouette),
+      .param = in.silhouette_param,
+      .points =
+          {
+              in.silhouette_points,
+              in.silhouette_points +
+                  (static_cast<std::ptrdiff_t>(2) * in.silhouette_point_count),
+          },
+      .fit = static_cast<quail::geometry::SilhouetteFit>(in.silhouette_fit),
+  };
+  out.outer_padding = in.outer_padding;
   out.decoration_seed = in.decoration_seed;
   if (in.hidden_length < 0 || (in.hidden == nullptr && in.hidden_length > 0)) {
     return false;
@@ -91,7 +105,8 @@ bool ToStyle(const qr_export_options& in, quail::exporter::ExportStyle& out) {
   }
   out.background = rgba(in.background);
   out.background_radius = in.background_radius;
-  return in.background_radius >= 0;
+  out.background_outline = in.background_shape == 0;
+  return in.background_radius >= 0 && Flag(in.background_shape);
 }
 
 bool ParseInput(const uint8_t* ir, int64_t ir_length,

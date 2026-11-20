@@ -32,6 +32,9 @@ struct ExportStyle {
   Rgba background{.r = 255, .g = 255, .b = 255, .a = 255};
   /// Corner radius of the background in units (rounded-rectangle silhouette).
   int32_t background_radius = 0;
+  /// Whether the background fills the silhouette outline when the geometry
+  /// has one (ADR 0021).
+  bool background_outline = true;
 };
 
 /// Layers grouped by fill colour, in first-seen order, so that each fill is

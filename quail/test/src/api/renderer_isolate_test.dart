@@ -7,7 +7,7 @@ void main() {
   group('QrRenderer', () {
     test('builds on an isolate with identical path IR', () async {
       const renderer = QrRenderer(
-        style: QrStyle(silhouette: Silhouette.circle),
+        style: QrStyle(silhouette: QrSilhouette.circle),
       );
       final local = renderer.geometry(code);
       final remote = await renderer.geometryInIsolate(code);

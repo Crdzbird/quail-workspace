@@ -63,6 +63,9 @@ foreach(group common formats.qrcode)
     list(APPEND ZX_SOURCES ${ZX}/src/${ZX_FILE})
   endforeach()
 endforeach()
+set_source_files_properties(${ZX}/src/Utf.cpp PROPERTIES COMPILE_DEFINITIONS
+  "EscapeNonGraphical=QuailUnusedEscapeNonGraphical")
+list(APPEND ZX_SOURCES ${ZX}/quail/escape_non_graphical.cpp)
 add_library(zxing_reader STATIC ${ZX_SOURCES})
 target_include_directories(zxing_reader SYSTEM PUBLIC ${ZX}/quail ${ZX}/src)
 target_compile_definitions(zxing_reader PUBLIC ZXING_INTERNAL)
@@ -76,7 +79,7 @@ endif()
 file(GLOB QUAIL_READER_SOURCES CONFIGURE_DEPENDS ${QUAIL_ROOT}/src/reader/*.cpp)
 add_library(quail_reader STATIC ${QUAIL_READER_SOURCES})
 target_include_directories(quail_reader PUBLIC ${QUAIL_ROOT}/src)
-target_link_libraries(quail_reader PUBLIC zxing_reader)
+target_link_libraries(quail_reader PUBLIC quail_core zxing_reader)
 target_compile_options(quail_reader PRIVATE
   $<$<CXX_COMPILER_ID:Clang,AppleClang,GNU>:-Wall -Wextra -Wconversion -Werror>)
 
@@ -98,6 +101,13 @@ enable_testing()
 include(GoogleTest)
 gtest_discover_tests(quail_tests DISCOVERY_TIMEOUT 60)
 
+add_library(zueci_no_cjk STATIC ${QUAIL_ROOT}/src/zueci/zueci_quail.c)
+target_include_directories(zueci_no_cjk PUBLIC ${ZX}/src/libzueci)
+target_compile_definitions(zueci_no_cjk PRIVATE QUAIL_ZUECI_NO_CJK)
+add_executable(zueci_quail_tests zueci/zueci_quail_test.cpp)
+target_link_libraries(zueci_quail_tests PRIVATE zueci_no_cjk GTest::gtest_main)
+gtest_discover_tests(zueci_quail_tests DISCOVERY_TIMEOUT 60)
+
 add_executable(export_samples tools/export_samples.cpp support/style_catalog.cpp)
 target_include_directories(export_samples PRIVATE support)
 target_link_libraries(export_samples PRIVATE quail_core)
@@ -109,13 +119,22 @@ target_link_libraries(logo_margin_study PRIVATE quail_core zxing_reader)
 
 add_executable(reader_eval tools/reader_eval.cpp support/corpus.cpp
   support/degrade.cpp support/logo_render.cpp support/read_support.cpp
-  support/style_catalog.cpp support/test_support.cpp)
+  support/style_catalog.cpp support/test_support.cpp
+  support/outlines.cpp support/silhouette_catalog.cpp)
 target_include_directories(reader_eval PRIVATE support)
 target_link_libraries(reader_eval PRIVATE quail_c_api quail_core zxing_reader)
 
+add_executable(outline_eval tools/outline_eval.cpp support/corpus.cpp
+  support/degrade.cpp support/logo_render.cpp support/read_support.cpp
+  support/style_catalog.cpp support/test_support.cpp
+  support/outlines.cpp support/silhouette_catalog.cpp)
+target_include_directories(outline_eval PRIVATE support)
+target_link_libraries(outline_eval PRIVATE quail_c_api quail_core zxing_reader)
+
 add_executable(corpus_dump tools/corpus_dump.cpp support/corpus.cpp
   support/degrade.cpp support/logo_render.cpp support/read_support.cpp
-  support/style_catalog.cpp support/test_support.cpp)
+  support/style_catalog.cpp support/test_support.cpp
+  support/outlines.cpp support/silhouette_catalog.cpp)
 target_include_directories(corpus_dump PRIVATE support)
 target_link_libraries(corpus_dump PRIVATE quail_c_api quail_core zxing_reader)
 

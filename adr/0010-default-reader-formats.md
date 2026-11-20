@@ -30,6 +30,10 @@ bytes (423 KiB) more.
 - Micro QR and rMQR, which zxing-cpp reads with the QR group, stay disabled
   at runtime until phase 2 (ADR 0013).
 - Generator-only builds (`reader: false`) compile no zxing-cpp source.
+- Revised 2026-11-20 (ADR 0011 review): the Chinese and Korean
+  multi-byte character sets (ECIs 28 to 32) are opt-in with
+  `cjk_charsets: true`; Shift_JIS and every other character set stay in
+  the default build.
 
 ## Consequences
 

@@ -37,7 +37,8 @@ bool ValidOptions(const GeometryOptions& options) {
          ValidEye(options.finder_ball, false) &&
          ValidEye(options.alignment_frame, true) &&
          ValidEye(options.alignment_ball, false) &&
-         static_cast<int>(options.silhouette) <= 1;
+         ValidSilhouette(options.silhouette) && options.outer_padding >= 0 &&
+         options.outer_padding <= 16;
 }
 
 }

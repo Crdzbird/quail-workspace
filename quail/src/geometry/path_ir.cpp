@@ -58,8 +58,9 @@ bool ReadEntry(std::span<const uint8_t> b, std::size_t at, Entry& e) {
   const auto fits = [&](uint64_t start, uint64_t length) {
     return start % 4 == 0 && start + length <= b.size();
   };
-  return e.role < kLayerRoleCount && fits(e.groups_at, 2ULL * e.subpaths) &&
-         fits(e.verbs_at, e.verbs) && fits(e.points_at, 8ULL * e.points);
+  return e.role <= static_cast<uint32_t>(LayerRole::kOutline) &&
+         fits(e.groups_at, 2ULL * e.subpaths) && fits(e.verbs_at, e.verbs) &&
+         fits(e.points_at, 8ULL * e.points);
 }
 
 bool ReadLayer(std::span<const uint8_t> b, const Entry& e, Layer& layer) {
@@ -105,7 +106,12 @@ bool InBounds(const Path& path, const Geometry& g) {
 
 }
 
-std::vector<uint8_t> SerializeIr(const Geometry& geometry) {
+std::vector<uint8_t> SerializeIr(const Geometry& input) {
+  Geometry geometry = input;
+  if (!geometry.outline.empty()) {
+    geometry.layers.push_back(
+        {.role = LayerRole::kOutline, .path = input.outline});
+  }
   std::size_t size =
       kIrHeaderSize + (kIrLayerEntrySize * geometry.layers.size());
   for (const Layer& l : geometry.layers) {
@@ -157,7 +163,7 @@ bool ParseIr(std::span<const uint8_t> bytes, Geometry& out) {
     return false;
   }
   const uint32_t count = Get32(bytes, 20);
-  if (count > kLayerRoleCount ||
+  if (count > kLayerRoleCount + 1 ||
       kIrHeaderSize + (static_cast<uint64_t>(count) * kIrLayerEntrySize) >
           bytes.size()) {
     return false;
@@ -166,6 +172,7 @@ bool ParseIr(std::span<const uint8_t> bytes, Geometry& out) {
       .width = static_cast<int32_t>(Get32(bytes, 12)),
       .height = static_cast<int32_t>(Get32(bytes, 16)),
       .layers = {},
+      .outline = {},
   };
   if (g.width <= 0 || g.height <= 0 || g.width > kIrMaxExtent ||
       g.height > kIrMaxExtent) {
@@ -177,6 +184,13 @@ bool ParseIr(std::span<const uint8_t> bytes, Geometry& out) {
     if (!ReadEntry(bytes, kIrHeaderSize + (kIrLayerEntrySize * i), e) ||
         !ReadLayer(bytes, e, layer) || !InBounds(layer.path, g)) {
       return false;
+    }
+    if (layer.role == LayerRole::kOutline) {
+      if (!g.outline.empty() || layer.path.empty()) {
+        return false;
+      }
+      g.outline = std::move(layer.path);
+      continue;
     }
     g.layers.push_back(std::move(layer));
   }

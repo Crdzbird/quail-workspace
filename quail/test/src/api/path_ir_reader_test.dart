@@ -25,6 +25,15 @@ void main() {
     );
   });
 
+  test('keeps the outline apart and rejects a second one', () {
+    final shaped = const QrRenderer(
+      style: QrStyle(silhouette: QrSilhouette.circle),
+    ).geometry(const QrEncoder().encode('ir')).ir;
+    expect(readGeometry(shaped).outline, isNotNull);
+    final twice = Uint8List.fromList(shaped)..[32] = LayerRole.outline.index;
+    expect(() => readGeometry(twice), throwsFormatException);
+  });
+
   test('rejects malformed buffers with FormatException', () {
     final cases = <Uint8List>[
       Uint8List(10),

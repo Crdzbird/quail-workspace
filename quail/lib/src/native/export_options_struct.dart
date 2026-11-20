@@ -41,4 +41,8 @@ final class ExportOptionsStruct extends Struct {
   /// Description length in bytes.
   @Int32()
   external int descriptionLength;
+
+  /// 0 outline, 1 rectangle.
+  @Int32()
+  external int backgroundShape;
 }

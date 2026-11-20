@@ -52,7 +52,7 @@ final Map<String, QuailCode Function(MemoryImage logo)> _cases = {
     data: _data,
     style: QrStyle(
       data: ModuleStyle(shape: ModuleShape.connected, radius: 0.5),
-      silhouette: Silhouette.circle,
+      silhouette: QrSilhouette.circle,
     ),
     background: QrBackground(
       brush: RadialGradientBrush(

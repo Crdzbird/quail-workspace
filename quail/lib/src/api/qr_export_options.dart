@@ -1,4 +1,5 @@
 import 'package:quail/src/api/layer_role.dart';
+import 'package:quail/src/api/qr_background_shape.dart';
 import 'package:quail/src/api/qr_color.dart';
 
 /// Colours and metadata for SVG and PDF export (R7, R12).
@@ -9,6 +10,7 @@ final class QrExportOptions {
     Map<LayerRole, QrColor> fills,
     QrColor background,
     double backgroundRadius,
+    QrBackgroundShape backgroundShape,
     int widthPx,
     int modulePoints,
     String title,
@@ -20,6 +22,7 @@ final class QrExportOptions {
     this.fills = const {},
     this.background = QrColor.white,
     this.backgroundRadius = 0,
+    this.backgroundShape = QrBackgroundShape.outline,
     this.widthPx = 0,
     this.modulePoints = 8,
     this.title = '',
@@ -37,6 +40,9 @@ final class QrExportOptions {
 
   /// Background corner radius in modules.
   final double backgroundRadius;
+
+  /// Whether the background fills the code's outline or the rectangle.
+  final QrBackgroundShape backgroundShape;
 
   /// SVG width attribute in pixels; 0 omits it.
   final int widthPx;
