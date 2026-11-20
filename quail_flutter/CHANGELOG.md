@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.0.5-dev.0
+
+- `analyzeScene` judges a scene as drawn: brush and gradient contrast,
+  device pixels per module, inverted colours and unmeasured brushes.
+- `verifyScene` paints a scene with its colours and reads it back.
+- `QuailCode` reports, in debug builds, a logo or colours outside the safe
+  envelope.
+
 ## 0.0.4-dev.0
 
 - Backgrounds take the code's outline (`QrBackground.shape`, ADR 0021);

@@ -11,6 +11,7 @@
 #include "export/svg_writer.h"
 #include "geometry/builder.h"
 #include "geometry/path_ir.h"
+#include "geometry_input.h"
 #include "quail.h"
 #include "quail_buffer.h"
 #include "raster/rasterizer.h"
@@ -19,73 +20,12 @@
 namespace {
 
 using quail::c_api::Emit;
+using quail::c_api::Flag;
 using quail::c_api::Guard;
-using quail::geometry::EyeShape;
-using quail::geometry::ModuleShape;
+using quail::c_api::ParseInput;
+using quail::c_api::ToGeometry;
 
 constexpr int32_t kMaxText = 4096;
-
-bool Flag(int32_t v) { return v == 0 || v == 1; }
-
-bool ToModule(const qr_module_style& in, quail::geometry::ModuleStyle& out) {
-  if (in.shape < 0 || in.shape > 5) {
-    return false;
-  }
-  out = {
-      .shape = static_cast<ModuleShape>(in.shape),
-      .scale = in.scale,
-      .radius = in.radius,
-  };
-  return true;
-}
-
-bool ToEye(const qr_eye_style& in, quail::geometry::EyeStyle& out) {
-  if (in.shape < 0 || in.shape > 4 || !Flag(in.mirror)) {
-    return false;
-  }
-  out = {
-      .shape = static_cast<EyeShape>(in.shape),
-      .radii = {in.radii[0], in.radii[1], in.radii[2], in.radii[3]},
-      .mirror = in.mirror == 1,
-  };
-  return true;
-}
-
-bool ToGeometry(const qr_geometry_options& in,
-                quail::geometry::GeometryOptions& out) {
-  if (in.struct_size < sizeof(qr_geometry_options) ||
-      !Flag(in.timing_as_data) || in.silhouette < 0 || in.silhouette > 4 ||
-      !Flag(in.silhouette_fit) || in.silhouette_point_count < 0 ||
-      in.silhouette_point_count > quail::geometry::kMaxOutlinePoints ||
-      (in.silhouette_points == nullptr && in.silhouette_point_count > 0)) {
-    return false;
-  }
-  out.quiet_zone = in.quiet_zone;
-  out.timing_as_data = in.timing_as_data == 1;
-  out.silhouette = {
-      .kind = static_cast<quail::geometry::SilhouetteKind>(in.silhouette),
-      .param = in.silhouette_param,
-      .points =
-          {
-              in.silhouette_points,
-              in.silhouette_points +
-                  (static_cast<std::ptrdiff_t>(2) * in.silhouette_point_count),
-          },
-      .fit = static_cast<quail::geometry::SilhouetteFit>(in.silhouette_fit),
-  };
-  out.outer_padding = in.outer_padding;
-  out.decoration_seed = in.decoration_seed;
-  if (in.hidden_length < 0 || (in.hidden == nullptr && in.hidden_length > 0)) {
-    return false;
-  }
-  out.hidden.assign(in.hidden, in.hidden + in.hidden_length);
-  return ToModule(in.data, out.data) && ToModule(in.timing, out.timing) &&
-         ToEye(in.finder_frame, out.finder_frame) &&
-         ToEye(in.finder_ball, out.finder_ball) &&
-         ToEye(in.alignment_frame, out.alignment_frame) &&
-         ToEye(in.alignment_ball, out.alignment_ball) &&
-         quail::geometry::ValidOptions(out);
-}
 
 bool Text(const char* data, int32_t length, std::string& out) {
   if (length < 0 || length > kMaxText || (data == nullptr && length > 0)) {
@@ -107,13 +47,6 @@ bool ToStyle(const qr_export_options& in, quail::exporter::ExportStyle& out) {
   out.background_radius = in.background_radius;
   out.background_outline = in.background_shape == 0;
   return in.background_radius >= 0 && Flag(in.background_shape);
-}
-
-bool ParseInput(const uint8_t* ir, int64_t ir_length,
-                quail::geometry::Geometry& out) {
-  std::span<const uint8_t> view;
-  return quail::c_api::View(ir, ir_length, view) &&
-         quail::geometry::ParseIr(view, out);
 }
 
 }

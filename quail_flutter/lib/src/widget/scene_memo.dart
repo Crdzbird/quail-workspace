@@ -2,10 +2,10 @@ import 'dart:convert';
 import 'dart:ui';
 
 import 'package:quail/quail.dart';
+import 'package:quail_flutter/src/analysis/envelope_debug.dart';
 import 'package:quail_flutter/src/scene/quail_scene.dart';
 import 'package:quail_flutter/src/scene/scene_builder.dart';
 import 'package:quail_flutter/src/scene/scene_key.dart';
-import 'package:quail_flutter/src/widget/contrast_check.dart';
 import 'package:quail_flutter/src/widget/quail_code.dart';
 
 /// Rebuilds a scene only when the inputs that shape it change (R9).
@@ -94,7 +94,7 @@ final class SceneMemo {
     scene = built;
     error = e;
     if (built != null) {
-      reportBrushContrast(widget);
+      reportScene(built, widget);
     }
   }
 }

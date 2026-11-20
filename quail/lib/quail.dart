@@ -4,6 +4,18 @@
 library;
 
 export 'reader.dart';
+export 'src/analyzer/envelope_warning.dart'
+    show QuailEnvelopeWarning, debugReportEnvelope, quailDebugEnvelope;
+export 'src/analyzer/qr_analyzer.dart' show QrAnalyzer;
+export 'src/analyzer/qr_envelope_violation.dart' show QrEnvelopeViolation;
+export 'src/analyzer/qr_safe_envelope.dart' show QrSafeEnvelope;
+export 'src/analyzer/qr_scan_check.dart' show QrScanCheck;
+export 'src/analyzer/qr_scan_flag.dart' show QrScanFlag;
+export 'src/analyzer/qr_scan_reason.dart' show QrScanReason;
+export 'src/analyzer/qr_scan_verdict.dart' show QrScanVerdict;
+export 'src/analyzer/qr_scannability_report.dart' show QrScannabilityReport;
+export 'src/analyzer/qr_verification.dart' show QrVerification;
+export 'src/analyzer/qr_verifier.dart' show QrVerifier;
 export 'src/api/corner_radii.dart' show CornerRadii;
 export 'src/api/eye_shape.dart' show EyeShape;
 export 'src/api/eye_style.dart' show EyeStyle;

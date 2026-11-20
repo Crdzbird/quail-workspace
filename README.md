@@ -157,6 +157,22 @@ Not yet at M6: EIP-55 and Base58Check address checksums.
 Not yet: photographed corpus images (need licensed photos), camera and
 scanner UI (M8), EIP-55 and Base58Check address checksums.
 
+## What M9 has verified
+
+- A scannability analyzer in the core (`qr_analyze`, `QrAnalyzer`,
+  `analyzeScene`): a score, a verdict and the reasons for codewords,
+  finders, timing, alignment, format, quiet zone, ink, contrast and module
+  size. On held-out codes, 17 of 1329 called ok were not read and 9 of 389
+  called failing were read by zxing-cpp.
+- A safe envelope (`QrSafeEnvelope`, [docs/safe-envelope.md](docs/safe-envelope.md)):
+  every one of 2000 envelope codes reads clean, 1997 after a simulated
+  capture; CI decodes 240 envelope images with zxing-cpp and the quail
+  reader. Debug builds warn once per style outside it.
+- A round-trip verifier on the core rasterizer (`QrVerifier`) and on what
+  Flutter paints (`verifyScene`); the gallery shows a badge and a Verify
+  action on every code.
+- Details: [benchmarks/analyzer-m9.md](benchmarks/analyzer-m9.md).
+
 ## Building the web assets
 
 `quail_web/assets/quail.js` and `quail.wasm` are build outputs and are not
