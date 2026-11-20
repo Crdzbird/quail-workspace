@@ -76,7 +76,7 @@ endif()
 file(GLOB QUAIL_READER_SOURCES CONFIGURE_DEPENDS ${QUAIL_ROOT}/src/reader/*.cpp)
 add_library(quail_reader STATIC ${QUAIL_READER_SOURCES})
 target_include_directories(quail_reader PUBLIC ${QUAIL_ROOT}/src)
-target_link_libraries(quail_reader PUBLIC zxing_reader)
+target_link_libraries(quail_reader PUBLIC quail_core zxing_reader)
 target_compile_options(quail_reader PRIVATE
   $<$<CXX_COMPILER_ID:Clang,AppleClang,GNU>:-Wall -Wextra -Wconversion -Werror>)
 
