@@ -1,8 +1,10 @@
 import 'package:material_ui/material_ui.dart';
+import 'package:quail_gallery/src/scanner/scanner_page.dart';
 import 'package:quail_gallery/src/showcase/showcase.dart';
 import 'package:quail_gallery/src/spike/spike_page.dart';
 
-/// Tabs for the shape matrix, fills, logos, motion and the M0 spike.
+/// Tabs for the shape matrix, fills, logos, motion, the scanner and the
+/// M0 spike.
 final class GalleryHome extends StatelessWidget {
   /// Creates the home screen.
   const factory({Key? key}) = GalleryHome._;
@@ -12,16 +14,18 @@ final class GalleryHome extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return DefaultTabController(
-      length: 5,
+      length: 6,
       child: Scaffold(
         appBar: AppBar(
           title: const Text('quail gallery'),
           bottom: const TabBar(
+            isScrollable: true,
             tabs: [
               Tab(text: 'Shapes'),
               Tab(text: 'Fills'),
               Tab(text: 'Logo'),
               Tab(text: 'Motion'),
+              Tab(text: 'Scanner'),
               Tab(text: 'Spike'),
             ],
           ),
@@ -32,6 +36,7 @@ final class GalleryHome extends StatelessWidget {
             fillsPage(),
             logoPage(),
             motionPage(),
+            scannerPage(),
             const SpikePage(),
           ],
         ),

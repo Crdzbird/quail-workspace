@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.0.8-dev.0
+
+- M8 (ADR 0019): `FrameSource` and the capability interfaces
+  `TorchControl`, `ZoomControl`, `FocusControl`, `LensControl` and
+  `FreezeControl`; `QrLens`, `QrLensFacing` and `QrLensType`.
+- `FrameView.withCrop`.
+
 ## 0.0.7-dev.0
 
 - M7 reader intelligence (ADR 0018). C ABI 0.6: `second_chance` and a
