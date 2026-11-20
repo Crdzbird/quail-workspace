@@ -32,6 +32,13 @@ for so in "$work"/lib/*/libquail.so; do
   echo "$abi size=$size budget=${limit:-none} align_ok=$([ -z "$bad_align" ] && echo yes || echo no) libm=$libm"
   if [ -n "$bad_align" ] || [ -n "$extra" ] || [ "$libm" != "1" ] || [ "$over" = 1 ]; then
     echo "  bad alignment: ${bad_align:-none}; extra exports: ${extra:-none}; over budget: $over"
+    if [ "$over" = 1 ]; then
+      echo "  largest sections:"
+      "$readelf" -SW "$so" | sed -n 's/^ *\[ *[0-9]*\] *//p' |
+        while read -r name _ _ _ hex _; do
+          case "$name" in .*) echo "$((16#$hex)) $name" ;; esac
+        done | sort -rn | head -8 | sed 's/^/    /'
+    fi
     status=1
   fi
 done
