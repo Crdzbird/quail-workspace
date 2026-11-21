@@ -15,6 +15,7 @@ final class QrExportOptions {
     int modulePoints,
     String title,
     String description,
+    List<QrColor> palette,
   }) = QrExportOptions._;
 
   const new _({
@@ -27,6 +28,7 @@ final class QrExportOptions {
     this.modulePoints = 8,
     this.title = '',
     this.description = '',
+    this.palette = const [],
   });
 
   /// Default fill of every layer.
@@ -58,4 +60,8 @@ final class QrExportOptions {
 
   /// The fill of [role].
   QrColor fillOf(LayerRole role) => fills[role] ?? foreground;
+
+  /// Palette colours (ADR 0025), up to 16: layers built with a palette
+  /// colour each module with entry `slot % length`; empty keeps [fills].
+  final List<QrColor> palette;
 }

@@ -1,7 +1,7 @@
 # quail C ABI
 
 The C ABI in `quail/src/c_api/quail.h` is what the Dart package, the WASM
-build and any future wrapper (React, Vue, Svelte, Go) call. ABI version 0.11.
+build and any future wrapper (React, Vue, Svelte, Go) call. ABI version 0.12.
 
 ## Rules
 
@@ -217,3 +217,15 @@ path IR layer role 8 (`decorationEdge`), clipped to the outline like the
 seamless decoration of 0.9. The dash width is the data style's `scale`.
 They have no effect for outline 0, though `ring_band` must still be 0 to
 32.
+
+## Palette colours (0.12, ADR 0025)
+
+`palette_size` (1 to 16; 0 off) in `qr_geometry_options` gives each data
+and decoration subpath a palette slot, stored in its path IR group id and
+picked by a hash of `palette_seed` and the subpath's first point. Layers
+with slots set bit 1 of the path IR layer flags (the `u16` at +2 of the
+layer entry). `palette` and `palette_length` (0 to 16) in
+`qr_export_options` colour those layers: a subpath with group id g takes
+entry g % palette_length. Without a palette the per-layer fills apply as
+before. Slots never change the shapes, so `qr_rasterize` draws the same
+image either way.

@@ -36,7 +36,7 @@ final class CodePainter extends CustomPainter {
   /// Device pixels per logical pixel, for anti-aliasing in animations.
   final double devicePixelRatio;
 
-  late final List<Paint> _paints = layerPaints(scene, brushes);
+  late final List<LayerStrokes> _paints = layerPaints(scene, brushes);
 
   /// How many times this painter painted; tests use it.
   int paints = 0;

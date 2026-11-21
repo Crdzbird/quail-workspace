@@ -15,6 +15,7 @@ final class QrPathLayer {
     required Int32List points,
     required Uint16List groups,
     bool nonZero,
+    bool palette,
   }) = QrPathLayer._;
 
   const new _({
@@ -23,6 +24,7 @@ final class QrPathLayer {
     required this.points,
     required this.groups,
     this.nonZero = false,
+    this.palette = false,
   });
 
   /// The layer role.
@@ -40,4 +42,8 @@ final class QrPathLayer {
   /// Filled with the non-zero winding rule instead of even-odd (ADR 0025):
   /// its clockwise subpaths overlap and form their union, as in chains.
   final bool nonZero;
+
+  /// Each group id is a palette slot (ADR 0025): a palette colours subpath
+  /// i with entry `groups[i] % length`.
+  final bool palette;
 }

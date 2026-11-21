@@ -79,7 +79,7 @@ TEST(CApi, StatusMessagesAndNullBuffers) {
   EXPECT_EQ(qr_buffer_data(nullptr), nullptr);
   EXPECT_EQ(qr_buffer_size(nullptr), 0);
   qr_buffer_free(nullptr);
-  EXPECT_EQ(qr_abi_version(), 11U);
+  EXPECT_EQ(qr_abi_version(), 12U);
 }
 
 TEST(CApi, PipelineMatchesTheCoreByteForByte) {
@@ -155,6 +155,8 @@ TEST(CApi, RejectsMisuseWithoutCrashing) {
            [](qr_geometry_options& o) { o.silhouette_placement = 2; },
            [](qr_geometry_options& o) { o.decoration_pattern = 2; },
            [](qr_geometry_options& o) { o.ring_band = 33; },
+           [](qr_geometry_options& o) { o.palette_size = 17; },
+           [](qr_geometry_options& o) { o.palette_size = -1; },
            [](qr_geometry_options& o) { o.data.shape = -1; },
            [](qr_geometry_options& o) { o.finder_frame.shape = 3; },
            [](qr_geometry_options& o) { o.finder_ball.mirror = 2; },
@@ -229,6 +231,15 @@ TEST(CApi, RejectsMisuseWithoutCrashing) {
   e = Export();
   e.background_shape = 2;
   EXPECT_EQ(qr_export_svg(qr_buffer_data(ir), qr_buffer_size(ir), &e, &out),
+            QR_ERR_INVALID_ARGUMENT);
+  e = Export();
+  e.palette_length = 1;
+  EXPECT_EQ(qr_export_svg(qr_buffer_data(ir), qr_buffer_size(ir), &e, &out),
+            QR_ERR_INVALID_ARGUMENT);
+  const std::array<qr_rgba, 17> colours{};
+  e.palette = colours.data();
+  e.palette_length = 17;
+  EXPECT_EQ(qr_export_pdf(qr_buffer_data(ir), qr_buffer_size(ir), &e, &out),
             QR_ERR_INVALID_ARGUMENT);
   e = Export();
   e.module_points = 0;

@@ -39,6 +39,8 @@ const CStruct geometryOptionsStruct = CStruct('qr_geometry_options', [
   CField('silhouette_placement', CType.i32),
   CField('decoration_pattern', CType.i32),
   CField('ring_band', CType.i32),
+  CField('palette_size', CType.i32),
+  CField('palette_seed', CType.u32),
 ]);
 
 /// `qr_logo_options`.

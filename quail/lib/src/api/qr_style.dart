@@ -23,6 +23,8 @@ final class QrStyle {
     int decorationSeed,
     DecorationPattern decoration,
     int ringBand,
+    int paletteSize,
+    int paletteSeed,
   }) = QrStyle._;
 
   const new _({
@@ -40,6 +42,8 @@ final class QrStyle {
     this.decorationSeed = 0,
     this.decoration = DecorationPattern.modules,
     this.ringBand = 4,
+    this.paletteSize = 0,
+    this.paletteSeed = 0,
   });
 
   /// Quiet zone in modules.
@@ -85,4 +89,11 @@ final class QrStyle {
   /// With [DecorationPattern.rings], full rings around the code, 0 to 32;
   /// the outline grows to hold them.
   final int ringBand;
+
+  /// Palette slots for data and decoration modules, 0 (off) to 16
+  /// (ADR 0025); paint them with a palette brush or export palette.
+  final int paletteSize;
+
+  /// Seed of each module's slot.
+  final int paletteSeed;
 }

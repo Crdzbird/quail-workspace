@@ -72,6 +72,8 @@ bool ToGeometry(const qr_geometry_options& in,
   out.decoration_pattern =
       static_cast<quail::geometry::DecorationPattern>(in.decoration_pattern);
   out.ring_band = in.ring_band;
+  out.palette_size = in.palette_size;
+  out.palette_seed = in.palette_seed;
   if (in.hidden_length < 0 || (in.hidden == nullptr && in.hidden_length > 0)) {
     return false;
   }

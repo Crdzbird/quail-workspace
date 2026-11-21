@@ -204,25 +204,28 @@ std::string ExportSvg(const geometry::Geometry& geometry,
     data.Append(background);
     out += PathElement(options.style.background, data.str());
   }
-  for (const FillGroup& group : GroupByFill(geometry, options.style)) {
+  const Fills fills = GroupByFill(geometry, options.style);
+  for (const FillGroup& group : fills.groups) {
     PathData data;
     for (const geometry::Path* path : group.paths) {
       data.Append(*path);
     }
     out += PathElement(group.fill, data.str(), group.nonzero);
   }
-  if (const geometry::Layer* edge = EdgeLayer(geometry)) {
+  if (EdgeLayer(geometry) != nullptr) {
     PathData clip;
     clip.Append(geometry.outline);
-    PathData cells;
-    cells.Append(edge->path);
     const std::string id = "quail-outline-" + ClipId(clip.str());
     out += "<clipPath id=\"" + id + "\"><path d=\"" + clip.str() +
-           "\"/></clipPath><g clip-path=\"url(#" + id + ")\">" +
-           PathElement(options.style.fills.at(static_cast<std::size_t>(
-                           geometry::LayerRole::kDecoration)),
-                       cells.str(), edge->nonzero) +
-           "</g>";
+           "\"/></clipPath><g clip-path=\"url(#" + id + ")\">";
+    for (const FillGroup& group : fills.edge) {
+      PathData cells;
+      for (const geometry::Path* path : group.paths) {
+        cells.Append(*path);
+      }
+      out += PathElement(group.fill, cells.str(), group.nonzero);
+    }
+    out += "</g>";
   }
   return out + "</svg>\n";
 }

@@ -33,7 +33,7 @@ QrPathLayer _layer(Uint8List bytes, ByteData data, int at) {
     }
     points += PathVerb.values[v].pointCount;
   }
-  if (role >= LayerRole.values.length || flags > 1 || points != pointCount) {
+  if (role >= LayerRole.values.length || flags > 3 || points != pointCount) {
     throw const FormatException('Inconsistent path IR layer.');
   }
   return QrPathLayer(
@@ -41,7 +41,8 @@ QrPathLayer _layer(Uint8List bytes, ByteData data, int at) {
     verbs: verbs,
     points: Int32List.sublistView(bytes, pointsAt, pointsAt + 8 * pointCount),
     groups: Uint16List.sublistView(bytes, groupsAt, groupsAt + 2 * subpaths),
-    nonZero: flags == 1,
+    nonZero: flags & 1 != 0,
+    palette: flags & 2 != 0,
   );
 }
 

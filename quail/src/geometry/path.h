@@ -84,6 +84,9 @@ struct Layer {
   /// overlapping subpaths, all drawn clockwise, form their union. Used by
   /// chain modules, whose dots and links overlap.
   bool nonzero = false;
+  /// Each subpath's group id is a palette slot (ADR 0025): exports and
+  /// painters colour it with that entry of a palette.
+  bool palette = false;
 };
 
 /// The vector geometry of a styled symbol.

@@ -94,11 +94,13 @@ QuailCode barsOnGradient(String data, ImageProvider logo) => QuailCode(
 );
 ```
 
-## Dots on a dark background
+## Dots in a palette on a dark background
 
-Circle modules at a scale of 0.85 with gold eyes over a radial gradient.
-Per-dot palette colours (each dot one of a few colours) come with ADR
-0025 part B; until then a gradient gives the warm mix.
+`QrStyle.paletteSize` gives each module one of that many slots, and a
+`PaletteBrush` paints slot s with its colour s % length, so each dot takes
+one of a few colours. The contrast guard and the analyzer judge the
+palette's darkest colour against the background. SVG and PDF exports take
+the same colours through `QrExportOptions.palette`.
 
 ```dart
 import 'package:material_ui/material_ui.dart';
@@ -106,8 +108,8 @@ import 'package:quail_flutter/quail_flutter.dart';
 
 const _gold = SolidBrush(Color(0xFFFFC107));
 
-/// Gold-to-orange dots and round gold eyes on a night background. Per-dot
-/// palette colours come with ADR 0025 part B; a radial gradient stands in.
+/// Dots in a warm palette (each dot one of four colours, ADR 0025) and
+/// round gold eyes on a night background.
 QuailCode goldDots(String data) => QuailCode(
   data: data,
   style: const QrStyle(
@@ -116,12 +118,15 @@ QuailCode goldDots(String data) => QuailCode(
     finderBall: EyeStyle(shape: EyeShape.circle),
     alignmentFrame: EyeStyle(shape: EyeShape.circle, mirror: false),
     alignmentBall: EyeStyle(shape: EyeShape.circle, mirror: false),
+    paletteSize: 4,
   ),
   brushes: const QuailBrushes(
-    foreground: RadialGradientBrush(
-      colors: [Color(0xFFFFE082), Color(0xFFFFB300), Color(0xFFEF6C00)],
-      radius: 0.8,
-    ),
+    foreground: PaletteBrush([
+      Color(0xFFFFC107),
+      Color(0xFFFFB74D),
+      Color(0xFFFB8C00),
+      Color(0xFFFFE0B2),
+    ]),
     layers: {
       LayerRole.finderFrame: _gold,
       LayerRole.finderBall: _gold,

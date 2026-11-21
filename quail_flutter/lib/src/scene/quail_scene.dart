@@ -14,6 +14,7 @@ final class QuailScene {
     required double width,
     required double height,
     required List<(LayerRole, Path)> layers,
+    List<List<Path>> slots,
     Path? outline,
     QrStyle style,
     Offset gridOrigin,
@@ -28,6 +29,7 @@ final class QuailScene {
     required this.width,
     required this.height,
     required this.layers,
+    this.slots = const [],
     this.outline,
     this.style = const QrStyle(),
     this.gridOrigin = Offset.zero,
@@ -48,6 +50,10 @@ final class QuailScene {
 
   /// Filled layers in paint order.
   final List<(LayerRole, Path)> layers;
+
+  /// Per layer, its subpaths by palette slot (ADR 0025); an empty list for
+  /// a layer without slots, and no entries at all without a palette.
+  final List<List<Path>> slots;
 
   /// The silhouette outline, for a background of the same shape; null for
   /// a square code without outer padding (ADR 0021).

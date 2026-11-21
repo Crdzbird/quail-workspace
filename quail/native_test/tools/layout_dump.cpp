@@ -65,6 +65,8 @@ int main() {
   Field("decoration_pattern",
         offsetof(qr_geometry_options, decoration_pattern));
   Field("ring_band", offsetof(qr_geometry_options, ring_band));
+  Field("palette_size", offsetof(qr_geometry_options, palette_size));
+  Field("palette_seed", offsetof(qr_geometry_options, palette_seed));
   End();
   Begin("qr_logo_options", sizeof(qr_logo_options));
   Field("struct_size", offsetof(qr_logo_options, struct_size));
@@ -131,6 +133,8 @@ int main() {
   Field("description", offsetof(qr_export_options, description));
   Field("description_length", offsetof(qr_export_options, description_length));
   Field("background_shape", offsetof(qr_export_options, background_shape));
+  Field("palette", offsetof(qr_export_options, palette));
+  Field("palette_length", offsetof(qr_export_options, palette_length));
   End();
   Begin("qr_encode_options", sizeof(qr_encode_options));
   Field("struct_size", offsetof(qr_encode_options, struct_size));

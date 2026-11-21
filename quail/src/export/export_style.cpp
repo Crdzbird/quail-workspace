@@ -2,32 +2,59 @@
 #include "export/export_style.h"
 
 #include <cstddef>
+#include <deque>
+#include <utility>
+#include <vector>
 
+#include "geometry/palette.h"
 #include "geometry/shapes.h"
 
 namespace quail::exporter {
 
-std::vector<FillGroup> GroupByFill(const geometry::Geometry& geometry,
-                                   const ExportStyle& style) {
-  std::vector<FillGroup> groups;
-  for (const auto& layer : geometry.layers) {
-    if (layer.role == geometry::LayerRole::kDecorationEdge) {
-      continue;
-    }
-    const Rgba fill = style.fills.at(static_cast<std::size_t>(layer.role));
-    bool added = false;
-    for (FillGroup& group : groups) {
-      if (!added && group.fill == fill && group.nonzero == layer.nonzero) {
-        group.paths.push_back(&layer.path);
-        added = true;
-      }
-    }
-    if (!added) {
-      groups.push_back(
-          {.fill = fill, .paths = {&layer.path}, .nonzero = layer.nonzero});
+namespace {
+
+void AddFill(std::vector<FillGroup>& groups, const Rgba& fill,
+             const geometry::Path* path, bool nonzero) {
+  for (FillGroup& group : groups) {
+    if (group.fill == fill && group.nonzero == nonzero) {
+      group.paths.push_back(path);
+      return;
     }
   }
-  return groups;
+  groups.push_back({.fill = fill, .paths = {path}, .nonzero = nonzero});
+}
+
+void AddLayerFills(std::vector<FillGroup>& groups,
+                   std::deque<geometry::Path>& owned,
+                   const geometry::Layer& layer, const Rgba& fill,
+                   const ExportStyle& style) {
+  if (!layer.palette || style.palette.empty()) {
+    AddFill(groups, fill, &layer.path, layer.nonzero);
+    return;
+  }
+  std::vector<geometry::Path> slots = geometry::SplitByGroup(layer.path);
+  for (std::size_t slot = 0; slot < slots.size(); ++slot) {
+    if (slots[slot].empty()) {
+      continue;
+    }
+    owned.push_back(std::move(slots[slot]));
+    AddFill(groups, style.palette[slot % style.palette.size()], &owned.back(),
+            layer.nonzero);
+  }
+}
+
+}
+
+Fills GroupByFill(const geometry::Geometry& geometry,
+                  const ExportStyle& style) {
+  Fills fills;
+  for (const auto& layer : geometry.layers) {
+    const bool edge = layer.role == geometry::LayerRole::kDecorationEdge;
+    const auto role = edge ? geometry::LayerRole::kDecoration : layer.role;
+    AddLayerFills(edge ? fills.edge : fills.groups, fills.owned, layer,
+                  style.fills.at(static_cast<std::size_t>(role)), style);
+  }
+  return fills;
 }
 
 const geometry::Layer* EdgeLayer(const geometry::Geometry& geometry) {

@@ -87,6 +87,11 @@ struct GeometryOptions {
   DecorationPattern decoration_pattern = DecorationPattern::kModules;
   /// Under kRings, full rings beyond the protected square, 0 to 32.
   int32_t ring_band = 0;
+  /// Palette slots for data and decoration subpaths, 0 (off) to 16
+  /// (ADR 0025).
+  int32_t palette_size = 0;
+  /// Seed mixed into the choice of each subpath's slot.
+  uint32_t palette_seed = 0;
   /// Data modules to leave out (logo excavation, ADR 0015): empty, or one
   /// byte per module of the symbol, non-zero to hide. Only data modules are
   /// hidden; function patterns are always drawn.

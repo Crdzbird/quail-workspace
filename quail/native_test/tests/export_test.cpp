@@ -193,6 +193,13 @@ TEST(Golden, GeometrySvgPdfAndRasterHashes) {
               .radius = geometry::kUnit / 4};
     styles.push_back({"rings-" + name, o});
   }
+  geometry::GeometryOptions palette;
+  palette.data = {.shape = geometry::ModuleShape::kCircle,
+                  .scale = (geometry::kUnit * 3) / 4,
+                  .radius = geometry::kUnit / 4};
+  palette.palette_size = 4;
+  palette.palette_seed = 3;
+  styles.push_back({"palette-dots", palette});
   for (const auto& style : styles) {
     const geometry::Geometry g = Sample(style.options);
     const auto ir = geometry::SerializeIr(g);

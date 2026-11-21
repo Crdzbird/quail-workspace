@@ -10,6 +10,7 @@
 #include "geometry/contours.h"
 #include "geometry/eyes.h"
 #include "geometry/linked_modules.h"
+#include "geometry/palette.h"
 #include "geometry/rings.h"
 #include "geometry/shapes.h"
 #include "geometry/silhouette.h"
@@ -258,6 +259,20 @@ void AddLayer(Geometry& g, LayerRole role, Path&& path, bool nonzero = false) {
   }
 }
 
+/// Adds a data or decoration layer, its subpaths tagged with palette
+/// slots when the options ask for a palette (ADR 0025).
+void AddColoured(Geometry& g, LayerRole role, Path&& path,
+                 const GeometryOptions& options) {
+  const bool palette = options.palette_size > 0;
+  if (palette) {
+    TagPalette(path, options.palette_size, options.palette_seed);
+  }
+  AddLayer(g, role, std::move(path), Chained(options.data));
+  if (palette && !g.layers.empty() && g.layers.back().role == role) {
+    g.layers.back().palette = true;
+  }
+}
+
 void AddEyes(Geometry& g, const encoder::QrCode& code,
              const std::vector<roles::ModuleInfo>& info,
              const GeometryOptions& o, Cell origin) {
@@ -378,8 +393,7 @@ bool BuildGeometry(const encoder::QrCode& code, const GeometryOptions& options,
   };
   Path decoration;
   AddModules(decoration, c.decoration, c.cells, options.data);
-  AddLayer(out, LayerRole::kDecoration, std::move(decoration),
-           Chained(options.data));
+  AddColoured(out, LayerRole::kDecoration, std::move(decoration), options);
   Path edge;
   AddModules(edge, c.edge, c.cells, options.data);
   if (rings) {
@@ -395,11 +409,10 @@ bool BuildGeometry(const encoder::QrCode& code, const GeometryOptions& options,
                  .seed = ContentSeed(code, options.decoration_seed),
              });
   }
-  AddLayer(out, LayerRole::kDecorationEdge, std::move(edge),
-           Chained(options.data));
+  AddColoured(out, LayerRole::kDecorationEdge, std::move(edge), options);
   Path data;
   AddModules(data, c.data, c.cells, options.data);
-  AddLayer(out, LayerRole::kData, std::move(data), Chained(options.data));
+  AddColoured(out, LayerRole::kData, std::move(data), options);
   Path timing;
   AddModules(timing, c.timing, c.cells, options.timing);
   AddLayer(out, LayerRole::kTiming, std::move(timing), Chained(options.timing));

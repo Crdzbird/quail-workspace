@@ -23,6 +23,8 @@ const CStruct exportOptionsStruct = CStruct('qr_export_options', [
   CField('description', CType.pointer),
   CField('description_length', CType.i32),
   CField('background_shape', CType.i32),
+  CField('palette', CType.pointer),
+  CField('palette_length', CType.i32),
 ]);
 
 /// `qr_encode_options`.

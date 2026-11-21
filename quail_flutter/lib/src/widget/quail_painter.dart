@@ -40,7 +40,7 @@ final class QuailPainter extends CustomPainter {
   /// Opacity of the contrast veil over the background image.
   final double veil;
 
-  late final List<Paint> _paints = layerPaints(scene, brushes);
+  late final List<LayerStrokes> _paints = layerPaints(scene, brushes);
 
   late final Paint _backgroundPaint = background.brush.toPaint(scene.bounds);
 
