@@ -28,6 +28,7 @@
 | [0024](0024-seamless-silhouettes.md) | Seamless silhouettes | Accepted |
 | [0025](0025-figures-bars-chains-palettes.md) | Codes inside figures, bar and chain modules, palette colours | Accepted |
 | [0026](0026-ring-decoration.md) | Ring decoration around the symbol | Accepted |
+| [0027](0027-random-looks-and-extensions.md) | Random looks, Dart extensions and a browser extension | Accepted |
 
 Measurements recorded so far (M0, release builds, QR-only reader, `-O3`):
 

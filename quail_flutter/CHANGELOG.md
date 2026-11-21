@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.0.10-dev.0
+
+- `'text'.toRandomQuailCode(seed:, options:, logo:)` (`QuailRandomText`)
+  draws a random look; `QrRandomLookPaint` maps a `QrRandomLook` to
+  brushes, a background and a `QuailCode`.
+
 ## 0.0.9-dev.0
 
 - `PaletteBrush(colors)` paints each module of a palette layer in its

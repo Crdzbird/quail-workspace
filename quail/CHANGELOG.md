@@ -1,5 +1,15 @@
 # Changelog
 
+## 0.0.15-dev.0
+
+- Random looks (ADR 0027): `QrRandomizer(options).look(data, seed:)` and
+  the `QrRandomText` extension (`'text'.randomLook(seed: 7)`) pick shapes,
+  eyes, outline, decoration, colours (`QrColorScheme`: solid, gradient or
+  palette) and a logo size. `QrRandomOptions` and `QrRandomColors` limit
+  or pin each part. The same seed gives the same look everywhere. The
+  default `QrRandomSafety.scannable` keeps every look inside the safe
+  envelope with an ok analyzer verdict; `anything` reports instead.
+
 ## 0.0.14-dev.0
 
 - Palette colours (ADR 0025, C ABI 0.12): `QrStyle.paletteSize` (1 to 16)

@@ -80,6 +80,14 @@ export 'src/guard/guard_finding.dart' show GuardFinding;
 export 'src/guard/guard_severity.dart' show GuardSeverity;
 export 'src/native/abi.dart'
     show quailAbiCompatible, quailAbiMajor, quailAbiVersion, quailHasReader;
+export 'src/random/qr_color_scheme.dart' show QrColorScheme;
+export 'src/random/qr_fill_mode.dart' show QrFillMode;
+export 'src/random/qr_random_colors.dart' show QrRandomColors;
+export 'src/random/qr_random_look.dart' show QrRandomLook;
+export 'src/random/qr_random_options.dart' show QrRandomOptions;
+export 'src/random/qr_random_safety.dart' show QrRandomSafety;
+export 'src/random/qr_random_text.dart' show QrRandomText;
+export 'src/random/qr_randomizer.dart' show QrRandomizer;
 export 'src/reference/ecc_level.dart' show EccLevel;
 export 'src/reference/eci_policy.dart' show EciPolicy;
 export 'src/reference/encode_error_code.dart' show EncodeErrorCode;

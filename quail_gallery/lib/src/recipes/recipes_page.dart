@@ -40,7 +40,7 @@ Widget recipesPage() => SingleChildScrollView(
             SizedBox(width: 240, height: 240, child: code),
             const SizedBox(height: 6),
             Text(name, style: const TextStyle(fontSize: 13)),
-            CodeCheck(code: code),
+            CodeCheck(code: code, size: 240),
           ],
         ),
     ],

@@ -30,6 +30,8 @@ export 'src/motion/qr_effect_look.dart' show QrEffectLook;
 export 'src/motion/qr_effect_order.dart' show QrEffectOrder;
 export 'src/motion/qr_module_effect.dart' show QrModuleEffect;
 export 'src/motion/quail_motion.dart' show QuailMotion;
+export 'src/random/quail_random_text.dart' show QuailRandomText;
+export 'src/random/random_look_paint.dart' show QrRandomLookPaint;
 export 'src/scanner/control_button.dart' show ControlButton;
 export 'src/scanner/control_glyph.dart' show ControlGlyph;
 export 'src/scanner/flutter_image_decoder.dart' show decodeImageBytes;
