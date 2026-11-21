@@ -3,8 +3,8 @@ import 'package:quail_flutter/quail_flutter.dart';
 
 const _gold = SolidBrush(Color(0xFFFFC107));
 
-/// Gold-to-orange dots and round gold eyes on a night background. Per-dot
-/// palette colours come with ADR 0025 part B; a radial gradient stands in.
+/// Dots in a warm palette (each dot one of four colours, ADR 0025) and
+/// round gold eyes on a night background.
 QuailCode goldDots(String data) => QuailCode(
   data: data,
   style: const QrStyle(
@@ -13,12 +13,15 @@ QuailCode goldDots(String data) => QuailCode(
     finderBall: EyeStyle(shape: EyeShape.circle),
     alignmentFrame: EyeStyle(shape: EyeShape.circle, mirror: false),
     alignmentBall: EyeStyle(shape: EyeShape.circle, mirror: false),
+    paletteSize: 4,
   ),
   brushes: const QuailBrushes(
-    foreground: RadialGradientBrush(
-      colors: [Color(0xFFFFE082), Color(0xFFFFB300), Color(0xFFEF6C00)],
-      radius: 0.8,
-    ),
+    foreground: PaletteBrush([
+      Color(0xFFFFC107),
+      Color(0xFFFFB74D),
+      Color(0xFFFB8C00),
+      Color(0xFFFFE0B2),
+    ]),
     layers: {
       LayerRole.finderFrame: _gold,
       LayerRole.finderBall: _gold,

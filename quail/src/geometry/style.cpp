@@ -3,6 +3,8 @@
 
 #include <algorithm>
 
+#include "geometry/palette.h"
+
 namespace quail::geometry {
 namespace {
 
@@ -44,7 +46,8 @@ bool ValidOptions(const GeometryOptions& options) {
          ValidSilhouette(options.silhouette) && options.outer_padding >= 0 &&
          options.outer_padding <= 16 &&
          static_cast<int>(options.decoration_pattern) <= 1 &&
-         options.ring_band >= 0 && options.ring_band <= 32;
+         options.ring_band >= 0 && options.ring_band <= 32 &&
+         options.palette_size >= 0 && options.palette_size <= kMaxPalette;
 }
 
 }

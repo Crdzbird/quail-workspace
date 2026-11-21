@@ -16,7 +16,7 @@ extern "C" {
 
 /// Major and minor version of the C ABI. qr_abi_version() packs them as
 /// (major << 16) | minor. The Dart side refuses a different major version.
-enum qr_abi_version_parts { QR_ABI_MAJOR = 0, QR_ABI_MINOR = 11 };
+enum qr_abi_version_parts { QR_ABI_MAJOR = 0, QR_ABI_MINOR = 12 };
 
 /// Status codes returned by every fallible function.
 enum qr_status_code {
@@ -133,6 +133,13 @@ typedef struct qr_geometry_options {
   /// With rings: full rings beyond the corners of the symbol and its
   /// one-module margin, 0 to 32; the outline grows to hold them.
   int32_t ring_band;
+  /// Palette slots (ABI 0.12, ADR 0025): 0 off, or 1 to 16. Each data and
+  /// decoration subpath gets a slot in its path IR group id, picked by a
+  /// hash of palette_seed and its first point; those layers set path IR
+  /// layer flag bit 1.
+  int32_t palette_size;
+  /// Seed of the slot choice.
+  uint32_t palette_seed;
 } qr_geometry_options;
 
 /// Builds the path IR (ADR 0006) of a symbol given as `version` (1 to 40)
@@ -313,6 +320,12 @@ typedef struct qr_export_options {
   /// else the rectangle (ADR 0021); 1: always the rectangle with
   /// background_radius.
   int32_t background_shape;
+  /// Palette colours (ABI 0.12, ADR 0025): layers built with a palette
+  /// fill each subpath with entry (group id % palette_length); NULL with
+  /// palette_length 0 keeps the per-layer fills.
+  const qr_rgba* palette;
+  /// Entries in palette, 0 to 16.
+  int32_t palette_length;
 } qr_export_options;
 
 /// Writes the path IR in `ir` as an SVG document into *out_svg.

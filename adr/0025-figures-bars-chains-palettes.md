@@ -130,3 +130,22 @@ next, in their own change.
 - `silhouetteFromPath` unions every contour before sampling, so a figure
   made of overlapping parts becomes one outline.
 
+## Implementation notes, palette colours (2026-11-21)
+
+- C ABI 0.12: `palette_size` (0 off, 1 to 16) and `palette_seed` appended
+  to `qr_geometry_options`; `palette` and `palette_length` (0 to 16) to
+  `qr_export_options`.
+- The slot of each data and decoration subpath (modules, merged runs,
+  ring dashes) is a hash of the seed and the subpath's first point, so a
+  module keeps its colour when other modules change. It is stored in the
+  subpath's group id; layers that carry slots set path IR layer flag bit
+  1. The format version is unchanged.
+- Slots do not change the shapes: the rasterizer output with and without
+  a palette is identical (native test), so decode rates are those of the
+  same style without a palette. The risk a palette adds is contrast,
+  which the guard and the analyzer judge with the palette's worst colour.
+- SVG and PDF write one path per colour; the decoration edge's slots stay
+  inside the outline clip. Flutter's `PaletteBrush` paints a palette
+  layer slot by slot; layers without slots, and motion effects, use its
+  first colour.
+

@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.0.14-dev.0
+
+- Palette colours (ADR 0025, C ABI 0.12): `QrStyle.paletteSize` (1 to 16)
+  and `paletteSeed` give each data and decoration module a palette slot;
+  `QrPathLayer.palette` marks layers that carry them.
+  `QrExportOptions.palette` colours those modules in SVG and PDF exports.
+  The shapes, and so decoding, do not change.
+
 ## 0.0.13-dev.0
 
 - Codes inside any figure (ADR 0025, C ABI 0.10): `SilhouettePlacement`

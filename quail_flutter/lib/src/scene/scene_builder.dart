@@ -79,6 +79,7 @@ QuailScene sceneFromPlan(ScenePlan plan, QrStyle style) {
     height: geometry.height.toDouble(),
     gridOrigin: Offset(origin.x * _unit, origin.y * _unit),
     layers: [for (final l in geometry.layers) (l.role, buildLayerPath(l))],
+    slots: [for (final l in geometry.layers) buildSlotPaths(l)],
     outline: switch (geometry.outline) {
       final QrPathLayer o => buildLayerPath(o),
       null => null,

@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.0.9-dev.0
+
+- `PaletteBrush(colors)` paints each module of a palette layer in its
+  slot's colour; the contrast guard and `analyzeScene` judge its worst
+  colour. Motion effects draw palette layers in the first colour.
+
 ## 0.0.8-dev.0
 
 - Figures (ADR 0025): `silhouetteFromPath` merges every contour of the

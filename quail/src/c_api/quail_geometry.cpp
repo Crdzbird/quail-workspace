@@ -10,6 +10,7 @@
 #include "export/pdf_writer.h"
 #include "export/svg_writer.h"
 #include "geometry/builder.h"
+#include "geometry/palette.h"
 #include "geometry/path_ir.h"
 #include "geometry_input.h"
 #include "quail.h"
@@ -46,6 +47,17 @@ bool ToStyle(const qr_export_options& in, quail::exporter::ExportStyle& out) {
   out.background = rgba(in.background);
   out.background_radius = in.background_radius;
   out.background_outline = in.background_shape == 0;
+  if (in.palette_length < 0 ||
+      in.palette_length > quail::geometry::kMaxPalette ||
+      (in.palette == nullptr && in.palette_length > 0)) {
+    return false;
+  }
+  const std::span<const qr_rgba> palette(
+      in.palette, static_cast<std::size_t>(in.palette_length));
+  out.palette.clear();
+  for (const qr_rgba& c : palette) {
+    out.palette.push_back(rgba(c));
+  }
   return in.background_radius >= 0 && Flag(in.background_shape);
 }
 

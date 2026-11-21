@@ -43,7 +43,7 @@ Future<void> main() async {
       copy()..[0] = 0x58,
       copy()..[4] = 2,
       copy()..[32] = 9,
-      copy()..[34] = 2,
+      copy()..[34] = 4,
       (copy()..[20] = 9),
     ];
     final verbs = copy();

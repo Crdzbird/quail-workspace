@@ -2,6 +2,7 @@ import 'dart:ui' as ui;
 
 import 'package:flutter/rendering.dart';
 import 'package:quail/quail.dart';
+import 'package:quail_flutter/src/brush/palette_brush.dart';
 import 'package:quail_flutter/src/scene/quail_scene.dart';
 import 'package:quail_flutter/src/widget/draw_layer.dart';
 import 'package:quail_flutter/src/widget/painter_parts.dart';
@@ -15,9 +16,23 @@ const Set<LayerRole> _underLogo = {
   LayerRole.timing,
 };
 
-/// One paint per layer of [scene], in layer order.
-List<Paint> layerPaints(QuailScene scene, QuailBrushes brushes) => [
-  for (final (role, _) in scene.layers) brushes.of(role).toPaint(scene.bounds),
+/// The paths of one layer and the paint of each.
+typedef LayerStrokes = List<(Path, Paint)>;
+
+LayerStrokes _strokes(QuailScene scene, QuailBrushes brushes, int i) {
+  final (role, path) = scene.layers[i];
+  final brush = brushes.of(role);
+  final slots = i < scene.slots.length ? scene.slots[i] : const <Path>[];
+  if (brush is! PaletteBrush || slots.isEmpty) {
+    return [(path, brush.toPaint(scene.bounds))];
+  }
+  return [for (final (s, p) in slots.indexed) (p, brush.slotPaint(s))];
+}
+
+/// The paths and paints of every layer of [scene], in layer order; a
+/// [PaletteBrush] on a palette layer paints each slot in its colour.
+List<LayerStrokes> layerPaints(QuailScene scene, QuailBrushes brushes) => [
+  for (var i = 0; i < scene.layers.length; i++) _strokes(scene, brushes, i),
 ];
 
 /// Paints the background fill, image and veil of [scene] into [size].
@@ -53,7 +68,7 @@ void paintCode(
   Canvas canvas,
   Size size,
   QuailScene scene,
-  List<Paint> paints,
+  List<LayerStrokes> paints,
   ui.Image? logo,
 ) {
   canvas
@@ -61,9 +76,11 @@ void paintCode(
     ..scale(size.width / scene.width, size.height / scene.height);
   for (final under in [true, false]) {
     for (var i = 0; i < scene.layers.length; i++) {
-      final (role, path) = scene.layers[i];
+      final (role, _) = scene.layers[i];
       if (_underLogo.contains(role) == under) {
-        drawLayer(canvas, role, path, paints[i], scene.outline);
+        for (final (path, paint) in paints[i]) {
+          drawLayer(canvas, role, path, paint, scene.outline);
+        }
       }
     }
     if (under) {

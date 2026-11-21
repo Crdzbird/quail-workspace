@@ -119,20 +119,26 @@ std::vector<uint8_t> ExportPdf(const geometry::Geometry& geometry,
     AppendPath(content, background);
     content += "f\n";
   }
-  for (const FillGroup& group : GroupByFill(geometry, options.style)) {
+  const Fills fills = GroupByFill(geometry, options.style);
+  for (const FillGroup& group : fills.groups) {
     content += Color(group.fill);
     for (const geometry::Path* path : group.paths) {
       AppendPath(content, *path);
     }
     content += group.nonzero ? "f\n" : "f*\n";
   }
-  if (const geometry::Layer* edge = EdgeLayer(geometry)) {
+  if (EdgeLayer(geometry) != nullptr) {
     content += "q\n";
     AppendPath(content, geometry.outline);
-    content += "W n\n" + Color(options.style.fills.at(static_cast<std::size_t>(
-                             geometry::LayerRole::kDecoration)));
-    AppendPath(content, edge->path);
-    content += edge->nonzero ? "f\nQ\n" : "f*\nQ\n";
+    content += "W n\n";
+    for (const FillGroup& group : fills.edge) {
+      content += Color(group.fill);
+      for (const geometry::Path* path : group.paths) {
+        AppendPath(content, *path);
+      }
+      content += group.nonzero ? "f\n" : "f*\n";
+    }
+    content += "Q\n";
   }
   content += "Q\n";
   const std::string title = Utf16Hex(options.title);

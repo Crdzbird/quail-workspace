@@ -1,45 +1,12 @@
 import 'dart:convert';
 import 'dart:typed_data';
 
-import 'package:quail/src/api/layer_role.dart';
+import 'package:quail/src/api/export_struct.dart';
 import 'package:quail/src/api/native_status.dart';
-import 'package:quail/src/api/qr_background_shape.dart';
-import 'package:quail/src/api/qr_color.dart';
 import 'package:quail/src/api/qr_export_options.dart';
 import 'package:quail/src/api/qr_raster.dart';
-import 'package:quail/src/api/style_struct.dart';
 import 'package:quail/src/core/core_arena.dart';
 import 'package:quail/src/core/core_buffer.dart';
-import 'package:quail/src/core/struct_ref.dart';
-import 'package:quail/src/core/structs_export.dart';
-
-void _color(StructRef out, QrColor c) => out
-  ..setU8('r', c.r)
-  ..setU8('g', c.g)
-  ..setU8('b', c.b)
-  ..setU8('a', c.a);
-
-int _options(CoreArena arena, QrExportOptions o) {
-  final title = utf8.encode(o.title);
-  final description = utf8.encode(o.description);
-  final s = arena.struct(exportOptionsStruct)
-    ..setI32('background_radius', (o.backgroundRadius * unitsPerModule).round())
-    ..setI32(
-      'background_shape',
-      o.backgroundShape == QrBackgroundShape.outline ? 0 : 1,
-    )
-    ..setI32('width_px', o.widthPx)
-    ..setI32('module_points', o.modulePoints)
-    ..setPointer('title', arena.bytes(title))
-    ..setI32('title_length', title.length)
-    ..setPointer('description', arena.bytes(description))
-    ..setI32('description_length', description.length);
-  for (final role in LayerRole.values.take(8)) {
-    _color(s.at('fills', role.index), o.fillOf(role));
-  }
-  _color(s.at('background'), o.background);
-  return s.address;
-}
 
 Uint8List _export(
   Uint8List ir,
@@ -49,7 +16,7 @@ Uint8List _export(
 ) => withCore((arena) {
   final out = arena.slot();
   checkStatus(
-    call(arena, arena.bytes(ir), _options(arena, options), out),
+    call(arena, arena.bytes(ir), exportOptions(arena, options), out),
     name,
   );
   return takeBuffer(arena.calls, arena.memory.getPointer(out));

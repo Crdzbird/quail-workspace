@@ -16,7 +16,7 @@ debug builds print a warning once per style.
 | Quiet zone | 2 modules or more (ISO/IEC 18004 asks for 4); not checked for `SilhouetteFit.seamless`, whose finder guard keeps every measured code readable (ADR 0024) |
 | Silhouettes | any, including custom outlines and figures placed at their widest spot, with any fit and outer padding, decorated with modules or rings at any band |
 | Logo | accepted by `solveLogo` with a budget of one half or less |
-| Contrast | worst WCAG ratio between dark and light of 3 or more |
+| Contrast | worst WCAG ratio between dark and light of 3 or more, taking the worst colour of a palette |
 | Module size | 3 device pixels or more |
 | Colours | dark modules on a light background; no shader brush |
 

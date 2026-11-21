@@ -7,6 +7,7 @@ export 'src/analysis/analyze_scene.dart' show analyzeScene, sceneModulePixels;
 export 'src/analysis/verify_scene.dart' show verifyScene;
 export 'src/brush/image_brush.dart' show ImageBrush;
 export 'src/brush/linear_gradient_brush.dart' show LinearGradientBrush;
+export 'src/brush/palette_brush.dart' show PaletteBrush;
 export 'src/brush/qr_brush.dart' show QrBrush;
 export 'src/brush/radial_gradient_brush.dart' show RadialGradientBrush;
 export 'src/brush/shader_brush.dart' show ShaderBrush;

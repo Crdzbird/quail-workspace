@@ -4,6 +4,7 @@
 
 #include <array>
 #include <cstdint>
+#include <deque>
 #include <string>
 #include <vector>
 
@@ -35,6 +36,10 @@ struct ExportStyle {
   /// Whether the background fills the silhouette outline when the geometry
   /// has one (ADR 0021).
   bool background_outline = true;
+  /// Colours of the palette slots (ADR 0025): a layer tagged with slots
+  /// fills each subpath with entry slot % size. Empty: every layer takes
+  /// its role's fill.
+  std::vector<Rgba> palette;
 };
 
 /// Layers grouped by fill colour, in first-seen order, so that each fill is
@@ -50,10 +55,20 @@ struct FillGroup {
 /// with the decoration fill (ADR 0024), or null when there is none.
 const geometry::Layer* EdgeLayer(const geometry::Geometry& geometry);
 
-/// Groups the layers of `geometry` by their fill in `style`, leaving out
-/// the decoration edge layer.
-std::vector<FillGroup> GroupByFill(const geometry::Geometry& geometry,
-                                   const ExportStyle& style);
+/// The fills of a geometry, ready to write.
+struct Fills {
+  /// Paths split by palette slot, which the groups point into.
+  std::deque<geometry::Path> owned;
+  /// Every layer but the decoration edge, grouped by fill in first-seen
+  /// order.
+  std::vector<FillGroup> groups;
+  /// The decoration edge layer's fills, drawn clipped to the outline.
+  std::vector<FillGroup> edge;
+};
+
+/// Groups the layers of `geometry` by their fill in `style`, splitting
+/// palette layers by slot when `style` has a palette.
+Fills GroupByFill(const geometry::Geometry& geometry, const ExportStyle& style);
 
 /// The background as a path, or an empty path when it is transparent.
 geometry::Path BackgroundPath(const geometry::Geometry& geometry,

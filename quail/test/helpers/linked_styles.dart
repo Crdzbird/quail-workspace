@@ -1,7 +1,7 @@
 import 'package:quail/quail.dart';
 
-/// Bar, chain and ring styles shared with the C++ goldens (ADR 0025,
-/// ADR 0026).
+/// Bar, chain, ring and palette styles shared with the C++ goldens
+/// (ADR 0025, ADR 0026).
 final Map<String, QrStyle> linkedStyles = {
   for (final (name, shape) in [
     ('bars-horizontal', ModuleShape.barsHorizontal),
@@ -20,4 +20,9 @@ final Map<String, QrStyle> linkedStyles = {
       silhouetteFit: SilhouetteFit.seamless,
       decoration: DecorationPattern.rings,
     ),
+  'palette-dots': const QrStyle(
+    data: ModuleStyle(shape: ModuleShape.circle, scale: 0.75),
+    paletteSize: 4,
+    paletteSeed: 3,
+  ),
 };
