@@ -180,6 +180,31 @@ QuailCode roundBadge(String data, ImageProvider logo) => QuailCode(
 );
 ```
 
+## Random looks
+
+`'text'.randomLook(seed: 7)` (package `quail`) or
+`'text'.toRandomQuailCode(seed: 7)` (package `quail_flutter`) picks the
+module shape, eyes, outline, decoration, colours and, with a logo, its
+shape and size. The same text, seed and options give the same look on
+every platform. By default every look stays inside the safe envelope and
+is re-rolled until the analyzer says ok; `QrRandomSafety.anything` lets it
+pick anything and reports the verdict. Pin a part by giving one choice:
+
+```dart
+'https://example.com'.toRandomQuailCode(
+  seed: 7,
+  options: QrRandomOptions(
+    moduleShapes: [ModuleShape.chain],
+    outlines: [QrSilhouette.heart],
+    colors: QrRandomColors(hues: (from: 260, to: 320)),
+  ),
+  logo: AssetImage('assets/logo.png'),
+)
+```
+
+The gallery's Random tab shows the call for every look it draws, and the
+browser extension (`quail_extension`) makes one for the page you are on.
+
 ## Sizing a logo
 
 - `QrLogo(width: 7, height: 7)` asks for 7 modules. On a short payload the

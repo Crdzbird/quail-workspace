@@ -282,3 +282,9 @@ jobs:
         working-directory: quail_gallery
       - run: flutter build web --release --wasm
         working-directory: quail_gallery
+      - run: flutter analyze
+        working-directory: quail_extension
+      - run: flutter test
+        working-directory: quail_extension
+      - name: Build the browser extension (ADR 0027)
+        run: quail_extension/tool/build_extension.sh

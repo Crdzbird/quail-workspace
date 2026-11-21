@@ -330,7 +330,7 @@ packages:
       path: "../quail"
       relative: true
     source: path
-    version: "0.0.14-dev.0"
+    version: "0.0.15-dev.0"
   quail_camera:
     dependency: "direct main"
     description:
@@ -344,7 +344,7 @@ packages:
       path: "../quail_flutter"
       relative: true
     source: path
-    version: "0.0.9-dev.0"
+    version: "0.0.10-dev.0"
   quail_web:
     dependency: "direct main"
     description:

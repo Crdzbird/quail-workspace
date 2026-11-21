@@ -16,6 +16,7 @@ published and no public API is stable yet.
 | `quail_camera` | `FrameSource` on the official `camera` plugin | skeleton |
 | `quail_cli` | Batch render and export | skeleton |
 | `quail_gallery` | Example and spike app | shows the M0 spike on each platform |
+| `quail_extension` | Chrome and Firefox extension: a random, scannable QR code for the current page | ADR 0027 |
 
 Packages are flat sibling folders linked with `path:` dependencies.
 

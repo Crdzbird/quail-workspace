@@ -1,11 +1,12 @@
 import 'package:material_ui/material_ui.dart';
+import 'package:quail_gallery/src/random/random_page.dart';
 import 'package:quail_gallery/src/recipes/recipes_page.dart';
 import 'package:quail_gallery/src/scanner/scanner_page.dart';
 import 'package:quail_gallery/src/showcase/showcase.dart';
 import 'package:quail_gallery/src/spike/spike_page.dart';
 
-/// Tabs for recipes, the shape matrix, fills, outlines, logos, motion,
-/// the scanner and the M0 spike.
+/// Tabs for recipes, random looks, the shape matrix, fills, outlines,
+/// logos, motion, the scanner and the M0 spike.
 final class GalleryHome extends StatelessWidget {
   /// Creates the home screen.
   const factory({Key? key}) = GalleryHome._;
@@ -15,7 +16,7 @@ final class GalleryHome extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return DefaultTabController(
-      length: 8,
+      length: 9,
       child: Scaffold(
         appBar: AppBar(
           title: const Text('quail gallery'),
@@ -23,6 +24,7 @@ final class GalleryHome extends StatelessWidget {
             isScrollable: true,
             tabs: [
               Tab(text: 'Recipes'),
+              Tab(text: 'Random'),
               Tab(text: 'Shapes'),
               Tab(text: 'Fills'),
               Tab(text: 'Outlines'),
@@ -36,6 +38,7 @@ final class GalleryHome extends StatelessWidget {
         body: TabBarView(
           children: [
             recipesPage(),
+            randomPage(),
             shapesPage(),
             fillsPage(),
             outlinesPage(),
