@@ -18,6 +18,11 @@ EyeStyle _ball(EyeShape shape) => switch (shape) {
   _ => EyeStyle(shape: shape),
 };
 
+double _scale(ModuleShape module) => switch (module) {
+  ModuleShape.chain || ModuleShape.chainFull => 0.7,
+  _ => 0.9,
+};
+
 /// Every module shape with every eye shape (R3 acceptance).
 Widget shapesPage() {
   return codeGrid([
@@ -28,7 +33,11 @@ Widget shapesPage() {
           QuailCode(
             data: 'https://example.com/${module.name}/${eye.name}',
             style: QrStyle(
-              data: ModuleStyle(shape: module, scale: 0.9, radius: 0.4),
+              data: ModuleStyle(
+                shape: module,
+                scale: _scale(module),
+                radius: 0.4,
+              ),
               finderFrame: _frame(eye),
               finderBall: _ball(eye),
             ),

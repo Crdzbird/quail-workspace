@@ -16,7 +16,7 @@ final class QuailScene {
     required List<(LayerRole, Path)> layers,
     Path? outline,
     QrStyle style,
-    double gridOrigin,
+    Offset gridOrigin,
     Uint8List? hidden,
     Rect? logoRect,
     Path? logoClip,
@@ -30,7 +30,7 @@ final class QuailScene {
     required this.layers,
     this.outline,
     this.style = const QrStyle(),
-    this.gridOrigin = 0,
+    this.gridOrigin = Offset.zero,
     this.hidden,
     this.logoRect,
     this.logoClip,
@@ -56,8 +56,9 @@ final class QuailScene {
   /// The style the geometry was built with.
   final QrStyle style;
 
-  /// Offset of the symbol's first module from the top left, in units.
-  final double gridOrigin;
+  /// Offset of the symbol's first module from the top left, in units; the
+  /// symbol may sit off centre in a figure (ADR 0025).
+  final Offset gridOrigin;
 
   /// Modules the logo excavated (one byte per module), or null.
   final Uint8List? hidden;

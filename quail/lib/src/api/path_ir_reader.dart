@@ -8,6 +8,7 @@ const List<int> _magic = [0x51, 0x50, 0x49, 0x52];
 
 QrPathLayer _layer(Uint8List bytes, ByteData data, int at) {
   final role = data.getUint16(at, Endian.little);
+  final flags = data.getUint16(at + 2, Endian.little);
   final subpaths = data.getUint32(at + 4, Endian.little);
   final verbCount = data.getUint32(at + 8, Endian.little);
   final pointCount = data.getUint32(at + 12, Endian.little);
@@ -32,7 +33,7 @@ QrPathLayer _layer(Uint8List bytes, ByteData data, int at) {
     }
     points += PathVerb.values[v].pointCount;
   }
-  if (role >= LayerRole.values.length || points != pointCount) {
+  if (role >= LayerRole.values.length || flags > 1 || points != pointCount) {
     throw const FormatException('Inconsistent path IR layer.');
   }
   return QrPathLayer(
@@ -40,6 +41,7 @@ QrPathLayer _layer(Uint8List bytes, ByteData data, int at) {
     verbs: verbs,
     points: Int32List.sublistView(bytes, pointsAt, pointsAt + 8 * pointCount),
     groups: Uint16List.sublistView(bytes, groupsAt, groupsAt + 2 * subpaths),
+    nonZero: flags == 1,
   );
 }
 
@@ -48,7 +50,13 @@ QrPathLayer _layer(Uint8List bytes, ByteData data, int at) {
 /// A buffer that does not start on a 4-byte boundary is copied first.
 /// Throws a [FormatException] for anything that is not a version 1 path
 /// IR. Assumes a little-endian host, as every supported platform is.
-({int width, int height, List<QrPathLayer> layers, QrPathLayer? outline})
+({
+  int width,
+  int height,
+  List<QrPathLayer> layers,
+  QrPathLayer? outline,
+  ({int x, int y})? symbol,
+})
 readPathIr(Uint8List source) {
   final bytes = source.offsetInBytes % 4 == 0
       ? source
@@ -81,5 +89,11 @@ readPathIr(Uint8List source) {
         if (l.role != LayerRole.outline) l,
     ],
     outline: outlines.firstOrNull,
+    symbol: data.getUint16(6, Endian.little) & 2 == 0
+        ? null
+        : (
+            x: data.getUint16(28, Endian.little),
+            y: data.getUint16(30, Endian.little),
+          ),
   );
 }

@@ -16,7 +16,7 @@ extern "C" {
 
 /// Major and minor version of the C ABI. qr_abi_version() packs them as
 /// (major << 16) | minor. The Dart side refuses a different major version.
-enum qr_abi_version_parts { QR_ABI_MAJOR = 0, QR_ABI_MINOR = 9 };
+enum qr_abi_version_parts { QR_ABI_MAJOR = 0, QR_ABI_MINOR = 11 };
 
 /// Status codes returned by every fallible function.
 enum qr_status_code {
@@ -53,7 +53,9 @@ QR_API void qr_buffer_free(qr_buffer* buffer);
 /// Style of data, timing and decoration modules (ADR 0006 units: 1024 per
 /// module).
 typedef struct qr_module_style {
-  /// 0 square, 1 rounded, 2 circle, 3 diamond, 4 connected, 5 liquid.
+  /// 0 square, 1 rounded, 2 circle, 3 diamond, 4 connected, 5 liquid,
+  /// and since ABI 0.10 (ADR 0025): 6 horizontal bars, 7 vertical bars,
+  /// 8 diagonal chain, 9 chain with row and column links too.
   int32_t shape;
   /// Shape size in units, 1 to 1024.
   int32_t scale;
@@ -119,6 +121,18 @@ typedef struct qr_geometry_options {
   int32_t silhouette_fit;
   /// Empty modules between the outline and the edge, 0 to 16.
   int32_t outer_padding;
+  /// Where the symbol sits inside the outline (ABI 0.10, ADR 0025): 0 in
+  /// the centre, 1 in the largest square the outline holds, so any figure
+  /// can carry a code. Zero-initialised callers keep the centre.
+  int32_t silhouette_placement;
+  /// What fills the outline around the symbol (ABI 0.11, ADR 0026): 0
+  /// decoration modules, 1 rings of dashes one module apart, kept one
+  /// module clear of the symbol and clipped to the outline (path IR layer
+  /// 8). Ignored for outline 0.
+  int32_t decoration_pattern;
+  /// With rings: full rings beyond the corners of the symbol and its
+  /// one-module margin, 0 to 32; the outline grows to hold them.
+  int32_t ring_band;
 } qr_geometry_options;
 
 /// Builds the path IR (ADR 0006) of a symbol given as `version` (1 to 40)

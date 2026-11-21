@@ -63,6 +63,14 @@ struct EnvelopeInput {
 /// Smallest per-module shape scale inside the envelope, in units.
 constexpr int32_t kEnvelopeMinScale = (geometry::kUnit * 8) / 10;
 
+/// Smallest bar thickness inside the envelope, in units (ADR 0025).
+constexpr int32_t kEnvelopeMinBarScale = geometry::kUnit / 2;
+
+/// Chain link widths inside the envelope, in units (ADR 0025): thinner
+/// links lose codes, thicker ones cover light module centres.
+constexpr int32_t kEnvelopeMinChainScale = (geometry::kUnit * 6) / 10;
+constexpr int32_t kEnvelopeMaxChainScale = (geometry::kUnit * 8) / 10;
+
 /// Largest finder frame corner radius inside the envelope, in units.
 constexpr int32_t kEnvelopeMaxFrameRadius = (geometry::kUnit * 3) / 2;
 

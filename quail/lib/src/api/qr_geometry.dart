@@ -18,6 +18,7 @@ final class QrGeometry {
     required int height,
     required List<QrPathLayer> layers,
     QrPathLayer? outline,
+    ({int x, int y})? symbol,
   }) = QrGeometry._;
 
   const new _({
@@ -26,6 +27,7 @@ final class QrGeometry {
     required this.height,
     required this.layers,
     this.outline,
+    this.symbol,
   });
 
   /// The path IR bytes.
@@ -43,6 +45,19 @@ final class QrGeometry {
   /// The silhouette outline, for backgrounds and scan windows; null for a
   /// square code without outer padding (ADR 0021).
   final QrPathLayer? outline;
+
+  /// Top-left module of the symbol when it is not centred (ADR 0025,
+  /// widest placement); null when it is centred.
+  final ({int x, int y})? symbol;
+
+  /// Top-left module of a symbol of [size] modules on this canvas.
+  ({double x, double y}) symbolOrigin(int size) {
+    final s = symbol;
+    final centred = (widthModules - size) / 2;
+    return s == null
+        ? (x: centred, y: centred)
+        : (x: s.x.toDouble(), y: s.y.toDouble());
+  }
 
   /// Width in modules.
   double get widthModules => width / 1024;
@@ -74,5 +89,6 @@ QrGeometry readGeometry(Uint8List ir) {
     height: parsed.height,
     layers: parsed.layers,
     outline: parsed.outline,
+    symbol: parsed.symbol,
   );
 }

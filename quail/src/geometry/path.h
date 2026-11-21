@@ -80,6 +80,10 @@ class Path {
 struct Layer {
   LayerRole role = LayerRole::kData;
   Path path;
+  /// Filled with the non-zero winding rule instead of even-odd (ADR 0025):
+  /// overlapping subpaths, all drawn clockwise, form their union. Used by
+  /// chain modules, whose dots and links overlap.
+  bool nonzero = false;
 };
 
 /// The vector geometry of a styled symbol.
@@ -90,6 +94,10 @@ struct Geometry {
   /// The silhouette outline, empty for a square code without outer
   /// padding (ADR 0021).
   Path outline;
+  /// Top-left module of the symbol when it is not centred on the canvas
+  /// (ADR 0025, widest placement); -1 when it is centred.
+  int32_t symbol_x = -1;
+  int32_t symbol_y = -1;
 };
 
 }

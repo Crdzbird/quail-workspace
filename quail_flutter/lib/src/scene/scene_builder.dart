@@ -60,14 +60,14 @@ Future<QuailScene> buildSceneInBackground({
 QuailScene sceneFromPlan(ScenePlan plan, QrStyle style) {
   final (:fit, :geometry) = plan;
   final code = fit.code;
-  final origin = (geometry.widthModules - code.size) / 2;
+  final origin = geometry.symbolOrigin(code.size);
   final placed = fit.placed;
   final rect = placed == null
       ? null
       : Rect.fromCenter(
           center: Offset(
-            (origin + (placed.centerX ?? code.size / 2)) * _unit,
-            (origin + (placed.centerY ?? code.size / 2)) * _unit,
+            (origin.x + (placed.centerX ?? code.size / 2)) * _unit,
+            (origin.y + (placed.centerY ?? code.size / 2)) * _unit,
           ),
           width: placed.width * _unit,
           height: placed.height * _unit,
@@ -77,7 +77,7 @@ QuailScene sceneFromPlan(ScenePlan plan, QrStyle style) {
     style: style,
     width: geometry.width.toDouble(),
     height: geometry.height.toDouble(),
-    gridOrigin: origin * _unit,
+    gridOrigin: Offset(origin.x * _unit, origin.y * _unit),
     layers: [for (final l in geometry.layers) (l.role, buildLayerPath(l))],
     outline: switch (geometry.outline) {
       final QrPathLayer o => buildLayerPath(o),

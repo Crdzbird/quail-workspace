@@ -2,6 +2,7 @@ import 'dart:ui';
 
 import 'package:flutter/foundation.dart' show immutable, listEquals;
 import 'package:flutter/painting.dart' show Alignment;
+import 'package:quail_flutter/src/brush/even_stops.dart';
 import 'package:quail_flutter/src/brush/qr_brush.dart';
 
 /// A linear gradient between two alignments of the code's bounds.
@@ -40,7 +41,7 @@ final class LinearGradientBrush implements QrBrush {
       begin.withinRect(bounds),
       end.withinRect(bounds),
       colors,
-      stops,
+      evenStops(colors, stops),
     );
 
   @override

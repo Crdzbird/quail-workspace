@@ -156,6 +156,43 @@ TEST(Golden, GeometrySvgPdfAndRasterHashes) {
     };
     styles.push_back({std::string("outline-") + name + "-seamless", o});
   }
+  geometry::GeometryOptions rabbit;
+  rabbit.silhouette = {.kind = geometry::SilhouetteKind::kPolygon,
+                       .param = 0,
+                       .points = test::OutlinePoints("rabbit"),
+                       .fit = geometry::SilhouetteFit::kSeamless,
+                       .placement = geometry::SilhouettePlacement::kWidest};
+  styles.push_back({"figure-rabbit-seamless-widest", rabbit});
+  for (const auto& [name, shape] :
+       {std::pair{"bars-horizontal", geometry::ModuleShape::kBarsHorizontal},
+        std::pair{"bars-vertical", geometry::ModuleShape::kBarsVertical},
+        std::pair{"chain", geometry::ModuleShape::kChain},
+        std::pair{"chain-full", geometry::ModuleShape::kChainFull}}) {
+    geometry::GeometryOptions o;
+    o.data = {.shape = shape,
+              .scale = (geometry::kUnit * 3) / 4,
+              .radius = geometry::kUnit / 4};
+    styles.push_back({name, o});
+  }
+  for (const std::string name : {"circle", "heart", "rabbit"}) {
+    geometry::GeometryOptions o;
+    o.silhouette = {
+        .kind = name == "circle" ? geometry::SilhouetteKind::kCircle
+                                 : geometry::SilhouetteKind::kPolygon,
+        .param = 0,
+        .points = name == "circle" ? std::vector<int32_t>{}
+                                   : test::OutlinePoints(name),
+        .fit = geometry::SilhouetteFit::kSeamless,
+        .placement = name == "rabbit" ? geometry::SilhouettePlacement::kWidest
+                                      : geometry::SilhouettePlacement::kCentre,
+    };
+    o.decoration_pattern = geometry::DecorationPattern::kRings;
+    o.ring_band = 4;
+    o.data = {.shape = geometry::ModuleShape::kBarsHorizontal,
+              .scale = (geometry::kUnit * 3) / 4,
+              .radius = geometry::kUnit / 4};
+    styles.push_back({"rings-" + name, o});
+  }
   for (const auto& style : styles) {
     const geometry::Geometry g = Sample(style.options);
     const auto ir = geometry::SerializeIr(g);

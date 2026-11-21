@@ -5,7 +5,8 @@ String _module(ModuleStyle m) => '${m.shape.index},${m.scale},${m.radius}';
 String _shape(QrStyle s) =>
     '${s.silhouette.kind.index},${s.silhouette.param},'
     '${Object.hashAll(s.silhouette.points)},${s.silhouetteFit.index},'
-    '${s.outerPadding}';
+    '${s.silhouette.placement.index},${s.outerPadding},'
+    '${s.decoration.index},${s.ringBand}';
 
 String _eye(EyeStyle e) =>
     '${e.shape.index},${e.radii.values.join('/')},${e.mirror}';
@@ -32,7 +33,8 @@ String sceneKey({
   final l = logo;
   final mark = l == null
       ? '-'
-      : '${l.width}|${l.height}|${l.shape.index}|${l.cornerRadius}|'
+      : '${l.share}|${l.width}|${l.height}|${l.shape.index}|'
+            '${l.cornerRadius}|'
             '${l.padding}|${l.centerX}|${l.centerY}|${l.budget}|'
             '${l.keepAlignment}|$autoRaiseEcc';
   return '$encode#$look#$mark#$data';

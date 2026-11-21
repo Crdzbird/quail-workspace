@@ -1,7 +1,7 @@
 {
   "qr_module_style": {"size": 12, "fields": {"shape": 0, "scale": 4, "radius": 8}},
   "qr_eye_style": {"size": 24, "fields": {"shape": 0, "radii": 4, "mirror": 20}},
-  "qr_geometry_options": {"size": 184, "fields": {"struct_size": 0, "quiet_zone": 4, "data": 8, "timing_as_data": 20, "timing": 24, "finder_frame": 36, "finder_ball": 60, "alignment_frame": 84, "alignment_ball": 108, "silhouette": 132, "decoration_seed": 136, "hidden": 144, "hidden_length": 152, "silhouette_param": 156, "silhouette_points": 160, "silhouette_point_count": 168, "silhouette_fit": 172, "outer_padding": 176}},
+  "qr_geometry_options": {"size": 192, "fields": {"struct_size": 0, "quiet_zone": 4, "data": 8, "timing_as_data": 20, "timing": 24, "finder_frame": 36, "finder_ball": 60, "alignment_frame": 84, "alignment_ball": 108, "silhouette": 132, "decoration_seed": 136, "hidden": 144, "hidden_length": 152, "silhouette_param": 156, "silhouette_points": 160, "silhouette_point_count": 168, "silhouette_fit": 172, "outer_padding": 176, "silhouette_placement": 180, "decoration_pattern": 184, "ring_band": 188}},
   "qr_logo_options": {"size": 44, "fields": {"struct_size": 0, "center_x": 4, "center_y": 8, "width": 12, "height": 16, "shape": 20, "corner_radius": 24, "padding": 28, "budget_numerator": 32, "budget_denominator": 36, "keep_alignment": 40}},
   "qr_logo_result": {"size": 28, "fields": {"struct_size": 0, "verdict": 4, "worst_affected": 8, "allowed": 12, "max_width": 16, "max_height": 20, "kept_alignment": 24}},
   "qr_check": {"size": 20, "fields": {"value": 0, "ideal": 4, "warn": 8, "fail": 12, "margin": 16}},

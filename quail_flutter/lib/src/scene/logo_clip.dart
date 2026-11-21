@@ -5,8 +5,14 @@ import 'package:quail/quail.dart';
 const double _unit = 1024;
 
 /// The outline of [logo] at [rect] (units), minus the 5x5 area of every
-/// alignment pattern of [code] that it overlaps, offset by [origin] modules.
-Path logoClipPath(QrCode code, QrLogo logo, Rect rect, double origin) {
+/// alignment pattern of [code] that it overlaps, offset by [origin] modules
+/// (the symbol's top-left module, ADR 0025).
+Path logoClipPath(
+  QrCode code,
+  QrLogo logo,
+  Rect rect,
+  ({double x, double y}) origin,
+) {
   final shape = Path();
   switch (logo.shape) {
     case LogoShape.rect:
@@ -31,8 +37,8 @@ Path logoClipPath(QrCode code, QrLogo logo, Rect rect, double origin) {
         continue;
       }
       final area = Rect.fromLTWH(
-        (origin + x - 2) * _unit,
-        (origin + y - 2) * _unit,
+        (origin.x + x - 2) * _unit,
+        (origin.y + y - 2) * _unit,
         5 * _unit,
         5 * _unit,
       );

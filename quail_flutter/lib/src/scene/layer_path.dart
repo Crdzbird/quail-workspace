@@ -2,9 +2,11 @@ import 'dart:ui';
 
 import 'package:quail/quail.dart';
 
-/// Converts a path IR layer into a [Path] in units, filled even-odd.
+/// Converts a path IR layer into a [Path] in units, filled even-odd, or
+/// non-zero for layers that ask for it (chains, ADR 0025).
 Path buildLayerPath(QrPathLayer layer) {
-  final path = Path()..fillType = PathFillType.evenOdd;
+  final path = Path()
+    ..fillType = layer.nonZero ? PathFillType.nonZero : PathFillType.evenOdd;
   final p = layer.points;
   var i = 0;
   for (final verb in layer.verbs) {

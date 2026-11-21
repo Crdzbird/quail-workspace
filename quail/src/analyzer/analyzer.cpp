@@ -27,7 +27,8 @@ constexpr int32_t kBlock = 2 * kPpm;
 struct Frame {
   const raster::Raster* image = nullptr;
   const raster::Raster* mask = nullptr;
-  int32_t offset = 0;
+  int32_t offset_x = 0;
+  int32_t offset_y = 0;
   int32_t size = 0;
 };
 
@@ -130,14 +131,18 @@ int32_t Coverage(const raster::Raster& image, int32_t x0, int32_t y0,
   return static_cast<int32_t>((dark * 1000) / (int64_t{side} * side * 255));
 }
 
-int32_t Center(const Frame& f, int32_t module) {
-  return ((f.offset + module) * kPpm) + (kPpm / 2);
+int32_t CenterX(const Frame& f, int32_t module) {
+  return ((f.offset_x + module) * kPpm) + (kPpm / 2);
+}
+
+int32_t CenterY(const Frame& f, int32_t module) {
+  return ((f.offset_y + module) * kPpm) + (kPpm / 2);
 }
 
 /// Whether the centre of module (x, y) reads the other colour.
 bool Wrong(const encoder::QrCode& code, const Frame& f, int32_t x, int32_t y) {
-  const int32_t px = ((f.offset + x) * kPpm) + (kPpm / 4);
-  const int32_t py = ((f.offset + y) * kPpm) + (kPpm / 4);
+  const int32_t px = ((f.offset_x + x) * kPpm) + (kPpm / 4);
+  const int32_t py = ((f.offset_y + y) * kPpm) + (kPpm / 4);
   const bool reads_dark = Coverage(*f.image, px, py, kPpm / 2) > 500;
   return (code.modules[Index(x, y, code.size)] != 0) != reads_dark;
 }
@@ -211,8 +216,8 @@ int32_t MeasureInk(const encoder::QrCode& code, std::span<const uint8_t> hidden,
           (!hidden.empty() && hidden[i] != 0)) {
         continue;
       }
-      ink += Coverage(*f.image, (f.offset + x) * kPpm, (f.offset + y) * kPpm,
-                      kPpm);
+      ink += Coverage(*f.image, (f.offset_x + x) * kPpm,
+                      (f.offset_y + y) * kPpm, kPpm);
       ++inked;
     }
   }
@@ -236,21 +241,21 @@ int32_t MeasureFinders(const Frame& f) {
   int32_t worst = 0;
   for (const auto& c : centres) {
     for (const auto& d : kLines) {
-      worst = std::max(worst, FinderDeviation(*f.image, Center(f, c[0]),
-                                              Center(f, c[1]), d[0], d[1]));
+      worst = std::max(worst, FinderDeviation(*f.image, CenterX(f, c[0]),
+                                              CenterY(f, c[1]), d[0], d[1]));
     }
   }
   return worst;
 }
 
 int32_t MeasureTiming(const Frame& f) {
-  const int32_t start = (f.offset + 8) * kPpm;
   const int32_t length = (f.size - 16) * kPpm;
   const int32_t dark = (f.size - 15) / 2;
-  const int32_t line = Center(f, 6);
   return std::max(
-      TimingDeviation(*f.image, start, line, 1, 0, length, kPpm, dark),
-      TimingDeviation(*f.image, line, start, 0, 1, length, kPpm, dark));
+      TimingDeviation(*f.image, (f.offset_x + 8) * kPpm, CenterY(f, 6), 1, 0,
+                      length, kPpm, dark),
+      TimingDeviation(*f.image, CenterX(f, 6), (f.offset_y + 8) * kPpm, 0, 1,
+                      length, kPpm, dark));
 }
 
 int32_t MeasureAlignment(const encoder::QrCode& code, const Frame& f) {
@@ -261,8 +266,8 @@ int32_t MeasureAlignment(const encoder::QrCode& code, const Frame& f) {
       if (info[Index(x, y, code.size)].role != Role::kAlignmentBall) {
         continue;
       }
-      const int32_t cx = Center(f, x);
-      const int32_t cy = Center(f, y);
+      const int32_t cx = CenterX(f, x);
+      const int32_t cy = CenterY(f, y);
       worst = std::max({
           worst,
           AlignmentDeviation(*f.image, cx, cy, 1, 0),
@@ -282,14 +287,22 @@ bool Bad(const Frame& f, int32_t x, int32_t y) {
          (!f.mask->gray.empty() && f.mask->gray[i] >= kDarkBelow);
 }
 
+/// The symbol's pixel box: [x0, x1) by [y0, y1).
+struct Box {
+  int32_t x0 = 0;
+  int32_t x1 = 0;
+  int32_t y0 = 0;
+  int32_t y1 = 0;
+};
+
 /// Chebyshev distance in pixels from (x, y) to the nearest finder pattern
-/// of the symbol spanning [s0, s1) on both axes.
-int32_t FinderDistance(int32_t x, int32_t y, int32_t s0, int32_t s1) {
+/// of the symbol in box `b`.
+int32_t FinderDistance(int32_t x, int32_t y, const Box& b) {
   const int32_t eye = 7 * kPpm;
   const std::array<std::array<int32_t, 2>, 3> corners = {
-      {{s0, s0}, {s1 - eye, s0}, {s0, s1 - eye}},
+      {{b.x0, b.y0}, {b.x1 - eye, b.y0}, {b.x0, b.y1 - eye}},
   };
-  int32_t best = s1 - s0;
+  int32_t best = b.x1 - b.x0;
   for (const auto& c : corners) {
     best = std::min(best, std::max({
                               c[0] - x,
@@ -308,14 +321,18 @@ int32_t FinderDistance(int32_t x, int32_t y, int32_t s0, int32_t s1) {
 /// zone is free of decoration it equals the margin around the symbol.
 int32_t MeasureQuietZone(const Frame& f) {
   const int32_t limit = kIsoQuietZone * kPpm;
-  const int32_t s0 = f.offset * kPpm;
-  const int32_t s1 = (f.offset + f.size) * kPpm;
+  const Box b{
+      .x0 = f.offset_x * kPpm,
+      .x1 = (f.offset_x + f.size) * kPpm,
+      .y0 = f.offset_y * kPpm,
+      .y1 = (f.offset_y + f.size) * kPpm,
+  };
   int32_t margin = limit;
-  for (int32_t y = s0 - limit; y < s1 + limit; ++y) {
-    for (int32_t x = s0 - limit; x < s1 + limit; ++x) {
+  for (int32_t y = b.y0 - limit; y < b.y1 + limit; ++y) {
+    for (int32_t x = b.x0 - limit; x < b.x1 + limit; ++x) {
       const int32_t outside =
-          std::max({s0 - x, x - s1 + 1, s0 - y, y - s1 + 1});
-      const int32_t d = FinderDistance(x, y, s0, s1);
+          std::max({b.x0 - x, x - b.x1 + 1, b.y0 - y, y - b.y1 + 1});
+      const int32_t d = FinderDistance(x, y, b);
       if (outside > 0 && d - 1 < margin && Bad(f, x, y)) {
         margin = d - 1;
       }
@@ -334,7 +351,9 @@ bool Fits(const encoder::QrCode& code, std::span<const uint8_t> hidden,
          (hidden.empty() || hidden.size() == cells) &&
          geometry.width == geometry.height && geometry.width > 0 &&
          geometry.width % geometry::kUnit == 0 && side >= code.size &&
-         (side - code.size) % 2 == 0;
+         (geometry.symbol_x >= 0 ? geometry.symbol_x + code.size <= side &&
+                                       geometry.symbol_y + code.size <= side
+                                 : (side - code.size) % 2 == 0);
 }
 
 raster::Raster OutlineMask(const geometry::Geometry& geometry) {
@@ -382,7 +401,9 @@ bool Measure(const encoder::QrCode& code, std::span<const uint8_t> hidden,
     return false;
   }
   const raster::Raster mask = OutlineMask(geometry);
-  const int32_t offset = ((geometry.width / geometry::kUnit) - code.size) / 2;
+  const int32_t centred = ((geometry.width / geometry::kUnit) - code.size) / 2;
+  const int32_t offset_x = geometry.symbol_x >= 0 ? geometry.symbol_x : centred;
+  const int32_t offset_y = geometry.symbol_y >= 0 ? geometry.symbol_y : centred;
   const raster::Raster sharp = Binarize(image);
   const raster::Raster soft = Binarize(
       BlurAxis(BlurAxis(image, kBlurRadius, true), kBlurRadius, false));
@@ -392,7 +413,8 @@ bool Measure(const encoder::QrCode& code, std::span<const uint8_t> hidden,
                 Frame{
                     .image = pass,
                     .mask = &mask,
-                    .offset = offset,
+                    .offset_x = offset_x,
+                    .offset_y = offset_y,
                     .size = code.size,
                 },
                 out);
@@ -400,7 +422,8 @@ bool Measure(const encoder::QrCode& code, std::span<const uint8_t> hidden,
   const Frame drawn{
       .image = &image,
       .mask = &mask,
-      .offset = offset,
+      .offset_x = offset_x,
+      .offset_y = offset_y,
       .size = code.size,
   };
   out.values.at(Slot(Check::kInk)) = MeasureInk(code, hidden, drawn);

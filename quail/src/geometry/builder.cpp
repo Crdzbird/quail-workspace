@@ -9,6 +9,8 @@
 
 #include "geometry/contours.h"
 #include "geometry/eyes.h"
+#include "geometry/linked_modules.h"
+#include "geometry/rings.h"
 #include "geometry/shapes.h"
 #include "geometry/silhouette.h"
 #include "roles/roles.h"
@@ -18,9 +20,16 @@ namespace {
 
 using roles::Role;
 
+/// A cell position on the canvas, in modules.
+struct Cell {
+  int32_t x = 0;
+  int32_t y = 0;
+};
+
 struct Canvas {
   int32_t cells = 0;
-  int32_t origin = 0;
+  /// Top-left cell of the symbol with its quiet zone.
+  Cell origin;
   std::vector<uint8_t> data;
   std::vector<uint8_t> timing;
   std::vector<uint8_t> decoration;
@@ -80,8 +89,8 @@ void FillDecoration(Canvas& c, const SilhouetteSpec& spec, int32_t side,
                     int32_t span, int32_t pad, uint32_t seed, bool by_centre) {
   for (int32_t y = 0; y < c.cells; ++y) {
     for (int32_t x = 0; x < c.cells; ++x) {
-      const bool inner = x >= c.origin && y >= c.origin &&
-                         x < c.origin + side && y < c.origin + side;
+      const bool inner = x >= c.origin.x && y >= c.origin.y &&
+                         x < c.origin.x + side && y < c.origin.y + side;
       const uint32_t h =
           Finalize(seed ^ (static_cast<uint32_t>(x) * 0x9E3779B1U) ^
                    (static_cast<uint32_t>(y) * 0x85EBCA77U));
@@ -113,20 +122,21 @@ void FillDecoration(Canvas& c, const SilhouetteSpec& spec, int32_t side,
 
 /// Marks the cells along the outer sides of the three finder patterns of a
 /// symbol of `size` modules at `origin`: an L of light cells per finder.
-void MarkFinderGuard(Canvas& c, int32_t origin, int32_t size) {
-  const int32_t far = origin + size;
+void MarkFinderGuard(Canvas& c, Cell origin, int32_t size) {
+  const int32_t far_x = origin.x + size;
+  const int32_t far_y = origin.y + size;
   const auto mark = [&c](int32_t x, int32_t y) {
     if (x >= 0 && y >= 0 && x < c.cells && y < c.cells) {
       Mark(c.cells, c.guard, x, y);
     }
   };
   for (int32_t i = -1; i <= 7; ++i) {
-    mark(origin + i, origin - 1);
-    mark(origin - 1, origin + i);
-    mark(far - 1 - i, origin - 1);
-    mark(far, origin + i);
-    mark(origin - 1, far - 1 - i);
-    mark(origin + i, far);
+    mark(origin.x + i, origin.y - 1);
+    mark(origin.x - 1, origin.y + i);
+    mark(far_x - 1 - i, origin.y - 1);
+    mark(far_x, origin.y + i);
+    mark(origin.x - 1, far_y - 1 - i);
+    mark(origin.x + i, far_y);
   }
 }
 
@@ -144,7 +154,7 @@ int32_t InnerSquare(SilhouetteFit fit, int32_t side, int32_t size) {
 /// masks of `c`.
 void MarkModules(Canvas& c, const encoder::QrCode& code,
                  const std::vector<roles::ModuleInfo>& info,
-                 const GeometryOptions& options, int32_t origin) {
+                 const GeometryOptions& options, Cell origin) {
   for (int32_t y = 0; y < code.size; ++y) {
     for (int32_t x = 0; x < code.size; ++x) {
       const std::size_t i =
@@ -156,11 +166,11 @@ void MarkModules(Canvas& c, const encoder::QrCode& code,
         continue;
       }
       if (info[i].role == Role::kTiming && !options.timing_as_data) {
-        Mark(c.cells, c.timing, origin + x, origin + y);
+        Mark(c.cells, c.timing, origin.x + x, origin.y + y);
         continue;
       }
       if (AsData(info[i].role, options)) {
-        Mark(c.cells, c.data, origin + x, origin + y);
+        Mark(c.cells, c.data, origin.x + x, origin.y + y);
       }
     }
   }
@@ -182,6 +192,17 @@ void AddModules(Path& path, const std::vector<uint8_t>& mask, int32_t cells,
     for (const auto& loop : TraceLoops(mask, cells, cells)) {
       AddRoundedLoop(path, loop, 0, 0, 0, 0, 0);
     }
+    return;
+  }
+  if (style.shape == ModuleShape::kBarsHorizontal ||
+      style.shape == ModuleShape::kBarsVertical) {
+    AddBars(path, mask, cells, style,
+            style.shape == ModuleShape::kBarsHorizontal);
+    return;
+  }
+  if (style.shape == ModuleShape::kChain ||
+      style.shape == ModuleShape::kChainFull) {
+    AddChain(path, mask, cells, style, style.shape == ModuleShape::kChainFull);
     return;
   }
   if (style.shape == ModuleShape::kConnected ||
@@ -225,15 +246,21 @@ void AddModules(Path& path, const std::vector<uint8_t>& mask, int32_t cells,
   }
 }
 
-void AddLayer(Geometry& g, LayerRole role, Path&& path) {
+bool Chained(const ModuleStyle& style) {
+  return style.shape == ModuleShape::kChain ||
+         style.shape == ModuleShape::kChainFull;
+}
+
+void AddLayer(Geometry& g, LayerRole role, Path&& path, bool nonzero = false) {
   if (!path.empty()) {
-    g.layers.push_back({.role = role, .path = std::move(path)});
+    g.layers.push_back(
+        {.role = role, .path = std::move(path), .nonzero = nonzero});
   }
 }
 
 void AddEyes(Geometry& g, const encoder::QrCode& code,
              const std::vector<roles::ModuleInfo>& info,
-             const GeometryOptions& o, int32_t origin) {
+             const GeometryOptions& o, Cell origin) {
   Path frames;
   Path balls;
   Path align_frames;
@@ -244,9 +271,9 @@ void AddEyes(Geometry& g, const encoder::QrCode& code,
   };
   for (int i = 0; i < 3; ++i) {
     const int32_t x =
-        (origin + finders.at(static_cast<std::size_t>(i))[0]) * kUnit;
+        (origin.x + finders.at(static_cast<std::size_t>(i))[0]) * kUnit;
     const int32_t y =
-        (origin + finders.at(static_cast<std::size_t>(i))[1]) * kUnit;
+        (origin.y + finders.at(static_cast<std::size_t>(i))[1]) * kUnit;
     if (o.finder_frame.shape != EyeShape::kAsData) {
       AddFrame(frames, x, y, 7, o.finder_frame, i);
     }
@@ -262,8 +289,8 @@ void AddEyes(Geometry& g, const encoder::QrCode& code,
       if (m.role != Role::kAlignmentBall) {
         continue;
       }
-      const int32_t ux = (origin + x) * kUnit;
-      const int32_t uy = (origin + y) * kUnit;
+      const int32_t ux = (origin.x + x) * kUnit;
+      const int32_t uy = (origin.y + y) * kUnit;
       if (o.alignment_frame.shape != EyeShape::kAsData) {
         AddFrame(align_frames, ux - (2 * kUnit), uy - (2 * kUnit), 5,
                  o.alignment_frame, 0);
@@ -305,15 +332,25 @@ bool BuildGeometry(const encoder::QrCode& code, const GeometryOptions& options,
   const int32_t quiet = seamless ? 0 : options.quiet_zone;
   const int32_t side = code.size + (2 * quiet);
   const int32_t inner = InnerSquare(shape.fit, side, code.size);
-  const int32_t margin = SilhouetteMargin(shape, side, inner);
-  if (margin < 0) {
+  const bool rings = options.decoration_pattern == DecorationPattern::kRings &&
+                     shape.kind != SilhouetteKind::kSquare;
+  const int32_t fitted =
+      rings ? inner + (2 * RingMargin(options.ring_band)) : inner;
+  const bool widest = shape.placement == SilhouettePlacement::kWidest &&
+                      shape.kind != SilhouetteKind::kSquare;
+  const Placement placed = widest ? PlaceWidest(shape, fitted)
+                                  : CentredPlacement(shape, side, fitted);
+  if (placed.span < 0) {
     return false;
   }
   const int32_t pad = options.outer_padding;
-  const int32_t span = side + (2 * margin);
+  const int32_t span = placed.span;
   Canvas c;
   c.cells = span + (2 * pad);
-  c.origin = pad + margin;
+  c.origin = {
+      .x = pad + placed.x - ((side - fitted) / 2),
+      .y = pad + placed.y - ((side - fitted) / 2),
+  };
   const auto area =
       static_cast<std::size_t>(c.cells) * static_cast<std::size_t>(c.cells);
   c.data.assign(area, 0);
@@ -322,12 +359,12 @@ bool BuildGeometry(const encoder::QrCode& code, const GeometryOptions& options,
   c.edge.assign(area, 0);
   c.guard.assign(area, 0);
   const std::vector<roles::ModuleInfo> info = roles::Classify(code.version);
-  const int32_t origin = c.origin + quiet;
-  if (seamless && shape.finder_guard) {
+  const Cell origin{.x = c.origin.x + quiet, .y = c.origin.y + quiet};
+  if (seamless && shape.finder_guard && !rings) {
     MarkFinderGuard(c, origin, code.size);
   }
   MarkModules(c, code, info, options, origin);
-  if (shape.kind != SilhouetteKind::kSquare) {
+  if (shape.kind != SilhouetteKind::kSquare && !rings) {
     FillDecoration(c, shape, side, span, pad,
                    ContentSeed(code, options.decoration_seed), seamless);
   }
@@ -336,19 +373,36 @@ bool BuildGeometry(const encoder::QrCode& code, const GeometryOptions& options,
       .height = c.cells * kUnit,
       .layers = {},
       .outline = {},
+      .symbol_x = widest ? origin.x : -1,
+      .symbol_y = widest ? origin.y : -1,
   };
   Path decoration;
   AddModules(decoration, c.decoration, c.cells, options.data);
-  AddLayer(out, LayerRole::kDecoration, std::move(decoration));
+  AddLayer(out, LayerRole::kDecoration, std::move(decoration),
+           Chained(options.data));
   Path edge;
   AddModules(edge, c.edge, c.cells, options.data);
-  AddLayer(out, LayerRole::kDecorationEdge, std::move(edge));
+  if (rings) {
+    AddRings(edge, shape,
+             {
+                 .cx = ((2 * c.origin.x) + side) * kUnit / 2,
+                 .cy = ((2 * c.origin.y) + side) * kUnit / 2,
+                 .clear = inner * kUnit / 2,
+                 .stroke = options.data.scale,
+                 .canvas = c.cells * kUnit,
+                 .outline_at = pad * kUnit,
+                 .outline_span = span * kUnit,
+                 .seed = ContentSeed(code, options.decoration_seed),
+             });
+  }
+  AddLayer(out, LayerRole::kDecorationEdge, std::move(edge),
+           Chained(options.data));
   Path data;
   AddModules(data, c.data, c.cells, options.data);
-  AddLayer(out, LayerRole::kData, std::move(data));
+  AddLayer(out, LayerRole::kData, std::move(data), Chained(options.data));
   Path timing;
   AddModules(timing, c.timing, c.cells, options.timing);
-  AddLayer(out, LayerRole::kTiming, std::move(timing));
+  AddLayer(out, LayerRole::kTiming, std::move(timing), Chained(options.timing));
   AddEyes(out, code, info, options, origin);
   if (shape.kind != SilhouetteKind::kSquare || pad > 0) {
     AddOutline(out.outline, shape, pad * kUnit, pad * kUnit, span * kUnit);

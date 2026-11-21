@@ -50,6 +50,39 @@ constexpr std::array<int32_t, 12> kHexagon = {
     32768, 65536, 4390,  49152, 4390,  16384,
 };
 
+/// A test figure (ADR 0025), drawn on a 0 to 100 grid.
+constexpr std::array<int32_t, 64> kRabbit = {
+    36700, 20971, 37355, 9175,  38010, 1966,  40632, 0,     42598, 2621,  41943,
+    11796, 41287, 19660, 43253, 19660, 45219, 6553,  47185, 1966,  49807, 1310,
+    50462, 5242,  47841, 15728, 46530, 20971, 52428, 23592, 57016, 27525, 57671,
+    32112, 54394, 35389, 49807, 36700, 52428, 41943, 56360, 51118, 53739, 58982,
+    48496, 63569, 36700, 65536, 22282, 65536, 10485, 62259, 3932,  55050, 1966,
+    45875, 3932,  36700, 10485, 30146, 19660, 26214, 28835, 24248,
+};
+
+/// A test figure (ADR 0025), drawn on a 0 to 100 grid.
+constexpr std::array<int32_t, 60> kPerson = {
+    32768, 0,     37355, 1966,  38666, 6553,  36700, 11141, 34734, 13107,
+    35389, 14417, 43253, 17039, 47185, 20971, 49807, 30146, 52428, 38010,
+    57671, 43253, 64225, 51118, 62914, 57671, 52428, 60293, 39321, 61603,
+    32768, 60293, 26214, 61603, 13107, 60293, 2621,  57671, 1310,  51118,
+    7864,  43253, 13107, 38010, 15728, 30146, 18350, 20971, 22282, 17039,
+    30146, 14417, 30801, 13107, 28835, 11141, 26869, 6553,  28180, 1966,
+};
+
+/// A test figure (ADR 0025), drawn on a 0 to 100 grid.
+constexpr std::array<int32_t, 16> kBottle = {
+    26214, 0,     39321, 0,     39321, 13107, 49152, 22937,
+    49152, 65536, 16384, 65536, 16384, 22937, 26214, 13107,
+};
+
+/// A test figure (ADR 0025), drawn on a 0 to 100 grid.
+constexpr std::array<int32_t, 26> kState = {
+    13107, 0,     23592, 0,     23592, 19660, 30146, 26214, 28835,
+    36044, 39321, 39321, 52428, 40632, 65536, 41943, 65536, 65536,
+    13107, 65536, 13107, 39321, 18350, 29491, 14417, 19660,
+};
+
 template <std::size_t N>
 std::vector<int32_t> ToVector(const std::array<int32_t, N>& a) {
   return {a.begin(), a.end()};
@@ -69,6 +102,18 @@ std::vector<int32_t> OutlinePoints(const std::string& name) {
   }
   if (name == "speech-bubble") {
     return ToVector(kSpeechBubble);
+  }
+  if (name == "rabbit") {
+    return ToVector(kRabbit);
+  }
+  if (name == "person") {
+    return ToVector(kPerson);
+  }
+  if (name == "bottle") {
+    return ToVector(kBottle);
+  }
+  if (name == "state") {
+    return ToVector(kState);
   }
   return ToVector(kHexagon);
 }

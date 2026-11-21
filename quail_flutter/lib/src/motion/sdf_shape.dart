@@ -24,6 +24,11 @@ SdfShape? sdfShape(ModuleStyle style) {
     ),
     ModuleShape.circle => (kind: 1, half: half, radius: 0, bleed: 0),
     ModuleShape.diamond => (kind: 2, half: half, radius: 0, bleed: 0),
-    ModuleShape.connected || ModuleShape.liquid => null,
+    ModuleShape.connected ||
+    ModuleShape.liquid ||
+    ModuleShape.barsHorizontal ||
+    ModuleShape.barsVertical ||
+    ModuleShape.chain ||
+    ModuleShape.chainFull => null,
   };
 }

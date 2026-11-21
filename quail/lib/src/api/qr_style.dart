@@ -1,3 +1,4 @@
+import 'package:quail/src/api/decoration_pattern.dart';
 import 'package:quail/src/api/eye_style.dart';
 import 'package:quail/src/api/module_style.dart';
 import 'package:quail/src/api/qr_silhouette.dart';
@@ -20,6 +21,8 @@ final class QrStyle {
     SilhouetteFit silhouetteFit,
     int outerPadding,
     int decorationSeed,
+    DecorationPattern decoration,
+    int ringBand,
   }) = QrStyle._;
 
   const new _({
@@ -35,6 +38,8 @@ final class QrStyle {
     this.silhouetteFit = SilhouetteFit.symbol,
     this.outerPadding = 0,
     this.decorationSeed = 0,
+    this.decoration = DecorationPattern.modules,
+    this.ringBand = 4,
   });
 
   /// Quiet zone in modules.
@@ -73,4 +78,11 @@ final class QrStyle {
 
   /// Seed mixed into the decoration pattern.
   final int decorationSeed;
+
+  /// What fills the outline around the code (ADR 0026).
+  final DecorationPattern decoration;
+
+  /// With [DecorationPattern.rings], full rings around the code, 0 to 32;
+  /// the outline grows to hold them.
+  final int ringBand;
 }

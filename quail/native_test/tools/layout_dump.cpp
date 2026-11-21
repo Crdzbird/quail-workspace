@@ -60,6 +60,11 @@ int main() {
         offsetof(qr_geometry_options, silhouette_point_count));
   Field("silhouette_fit", offsetof(qr_geometry_options, silhouette_fit));
   Field("outer_padding", offsetof(qr_geometry_options, outer_padding));
+  Field("silhouette_placement",
+        offsetof(qr_geometry_options, silhouette_placement));
+  Field("decoration_pattern",
+        offsetof(qr_geometry_options, decoration_pattern));
+  Field("ring_band", offsetof(qr_geometry_options, ring_band));
   End();
   Begin("qr_logo_options", sizeof(qr_logo_options));
   Field("struct_size", offsetof(qr_logo_options, struct_size));

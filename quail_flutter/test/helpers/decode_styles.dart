@@ -45,4 +45,24 @@ final Map<String, QrStyle> decodeStyles = {
     silhouette: QrSilhouette.star,
     silhouetteFit: SilhouetteFit.seamless,
   ),
+  'horizontal bars': const QrStyle(
+    data: ModuleStyle(shape: ModuleShape.barsHorizontal, scale: 0.8),
+  ),
+  'vertical bars': const QrStyle(
+    data: ModuleStyle(shape: ModuleShape.barsVertical, scale: 0.8),
+  ),
+  'chain': const QrStyle(
+    data: ModuleStyle(shape: ModuleShape.chain, scale: 0.7),
+  ),
+  'rings in a circle': const QrStyle(
+    data: ModuleStyle(shape: ModuleShape.barsHorizontal, scale: 0.6),
+    silhouette: QrSilhouette.circle,
+    silhouetteFit: SilhouetteFit.seamless,
+    decoration: DecorationPattern.rings,
+  ),
+  'full chain in a seamless circle': const QrStyle(
+    data: ModuleStyle(shape: ModuleShape.chainFull, scale: 0.7),
+    silhouette: QrSilhouette.circle,
+    silhouetteFit: SilhouetteFit.seamless,
+  ),
 };

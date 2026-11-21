@@ -12,7 +12,11 @@ bool ValidModule(const ModuleStyle& style) {
                           style.shape == ModuleShape::kCircle ||
                           style.shape == ModuleShape::kDiamond;
   const bool merged = style.shape == ModuleShape::kConnected ||
-                      style.shape == ModuleShape::kLiquid;
+                      style.shape == ModuleShape::kLiquid ||
+                      style.shape == ModuleShape::kBarsHorizontal ||
+                      style.shape == ModuleShape::kBarsVertical ||
+                      style.shape == ModuleShape::kChain ||
+                      style.shape == ModuleShape::kChainFull;
   return (per_module || merged) && style.scale >= 1 && style.scale <= kUnit &&
          style.radius >= 0 && style.radius <= kUnit / 2;
 }
@@ -38,7 +42,9 @@ bool ValidOptions(const GeometryOptions& options) {
          ValidEye(options.alignment_frame, true) &&
          ValidEye(options.alignment_ball, false) &&
          ValidSilhouette(options.silhouette) && options.outer_padding >= 0 &&
-         options.outer_padding <= 16;
+         options.outer_padding <= 16 &&
+         static_cast<int>(options.decoration_pattern) <= 1 &&
+         options.ring_band >= 0 && options.ring_band <= 32;
 }
 
 }

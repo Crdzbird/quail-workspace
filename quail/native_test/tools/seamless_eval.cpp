@@ -18,6 +18,7 @@
 #include "degrade.h"
 #include "encoder/encoder.h"
 #include "geometry/builder.h"
+#include "outlines.h"
 #include "raster/rasterizer.h"
 #include "read_support.h"
 #include "style_catalog.h"
@@ -113,6 +114,71 @@ void Print(const char* title, const std::map<std::string, Row>& rows) {
 
 }
 
+/// Figures of ADR 0025: canvas size with the code centred and at the
+/// widest spot, then decode rates of figure codes placed at the widest
+/// spot under the symbol and seamless fits.
+void Figures() {
+  quail::encoder::EncodeOptions eo;
+  eo.ecc = quail::encoder::EccLevel::kQuartile;
+  const auto payload = quail::test::CorpusPayload(0);
+  const auto code = quail::encoder::EncodeText(payload, eo).value();
+  std::printf("\n| Figure | centred canvas | widest canvas | code share |\n");
+  std::printf("|---|---|---|---|\n");
+  std::map<std::string, Row> rows;
+  int wrong = 0;
+  for (const char* name : {"rabbit", "person", "bottle", "state", "heart"}) {
+    quail::geometry::GeometryOptions o;
+    o.silhouette = {.kind = quail::geometry::SilhouetteKind::kPolygon,
+                    .param = 0,
+                    .points = quail::test::OutlinePoints(name),
+                    .fit = quail::geometry::SilhouetteFit::kSeamless};
+    quail::geometry::Geometry centred;
+    const bool built = quail::geometry::BuildGeometry(code, o, centred);
+    o.silhouette.placement = quail::geometry::SilhouettePlacement::kWidest;
+    quail::geometry::Geometry widest;
+    quail::geometry::BuildGeometry(code, o, widest);
+    const int cw = built ? centred.width / kUnit : 0;
+    const int ww = widest.width / kUnit;
+    std::printf("| %s | %s | %d | %d%% |\n", name,
+                built ? std::to_string(cw).c_str() : "refused", ww,
+                (100 * code.size) / ww);
+    for (const auto fit : {quail::geometry::SilhouetteFit::kSymbol,
+                           quail::geometry::SilhouetteFit::kSeamless}) {
+      for (const auto& module : kModules) {
+        for (const bool dark : {false, true}) {
+          for (const char* condition : kConditions) {
+            auto f = o;
+            f.silhouette.fit = fit;
+            f.data = module.style;
+            quail::geometry::Geometry g;
+            if (!quail::geometry::BuildGeometry(code, f, g)) {
+              continue;
+            }
+            Gray image = Render(g, dark);
+            quail::test::Remap(image, 30, 225);
+            std::mt19937_64 rng(
+                quail::test::SeedOf(std::string(name) + condition));
+            Degrade(image, condition, rng);
+            const std::string key =
+                std::string(name) +
+                (fit == quail::geometry::SilhouetteFit::kSeamless
+                     ? " / seamless"
+                     : " / symbol");
+            auto& row = rows[key];
+            row[0] += quail::test::ZxingReads(image, payload) ? 1 : 0;
+            row[1] += quail::test::QuailReads(image, payload, false) ? 1 : 0;
+            row[2] += quail::test::QuailReads(image, payload, true) ? 1 : 0;
+            row[3] += 1;
+            wrong += QuailWrong(image, payload) ? 1 : 0;
+          }
+        }
+      }
+    }
+  }
+  std::printf("\nFigure codes at the widest spot, wrong payloads: %d\n", wrong);
+  Print("Figure / fit", rows);
+}
+
 int main() {
   std::map<std::string, Row> by_guard;
   std::map<std::string, Row> by_outline;
@@ -169,5 +235,6 @@ int main() {
   Print("Finder guard / page", by_guard);
   Print("Module style / guard", by_module);
   Print("Outline / guard", by_outline);
+  Figures();
   return 0;
 }

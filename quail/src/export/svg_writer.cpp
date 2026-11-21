@@ -158,13 +158,17 @@ std::string ClipId(const std::string& d) {
   return out;
 }
 
-std::string PathElement(const Rgba& fill, const std::string& data) {
+std::string PathElement(const Rgba& fill, const std::string& data,
+                        bool nonzero = false) {
   std::string out = "<path fill=\"" + Hex(fill) + "\"";
   if (fill.a < 255) {
     out +=
         " fill-opacity=\"" + FormatDecimal((fill.a * 10000LL) / 255, 4) + "\"";
   }
-  return out + R"( fill-rule="evenodd" d=")" + data + "\"/>";
+  return out +
+         (nonzero ? R"( fill-rule="nonzero" d=")"
+                  : R"( fill-rule="evenodd" d=")") +
+         data + "\"/>";
 }
 
 }
@@ -205,19 +209,19 @@ std::string ExportSvg(const geometry::Geometry& geometry,
     for (const geometry::Path* path : group.paths) {
       data.Append(*path);
     }
-    out += PathElement(group.fill, data.str());
+    out += PathElement(group.fill, data.str(), group.nonzero);
   }
-  if (const geometry::Path* edge = EdgePath(geometry)) {
+  if (const geometry::Layer* edge = EdgeLayer(geometry)) {
     PathData clip;
     clip.Append(geometry.outline);
     PathData cells;
-    cells.Append(*edge);
+    cells.Append(edge->path);
     const std::string id = "quail-outline-" + ClipId(clip.str());
     out += "<clipPath id=\"" + id + "\"><path d=\"" + clip.str() +
            "\"/></clipPath><g clip-path=\"url(#" + id + ")\">" +
            PathElement(options.style.fills.at(static_cast<std::size_t>(
                            geometry::LayerRole::kDecoration)),
-                       cells.str()) +
+                       cells.str(), edge->nonzero) +
            "</g>";
   }
   return out + "</svg>\n";

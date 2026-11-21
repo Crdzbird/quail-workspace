@@ -17,6 +17,19 @@ final class QrLogo {
     bool keepAlignment,
   }) = QrLogo._;
 
+  /// A centred logo [share] of the symbol's width wide (above 0, at most
+  /// 1) and [aspect] times as tall. [cornerRadius] is a share of the logo's
+  /// width. The widget picks the smallest version where it fits.
+  const factory share(
+    double share, {
+    double aspect,
+    LogoShape shape,
+    double cornerRadius,
+    double padding,
+    double budget,
+    bool keepAlignment,
+  }) = QrLogo._share;
+
   const new _({
     required this.width,
     required this.height,
@@ -27,9 +40,25 @@ final class QrLogo {
     this.centerY,
     this.budget = 0.5,
     this.keepAlignment = true,
-  });
+  }) : share = null;
 
-  /// Logo width in modules.
+  const new _share(
+    double this.share, {
+    double aspect = 1,
+    this.shape = LogoShape.rect,
+    this.cornerRadius = 0,
+    this.padding = 0.5,
+    this.budget = 0.5,
+    this.keepAlignment = true,
+  }) : width = 1,
+       height = aspect,
+       centerX = null,
+       centerY = null;
+
+  /// Share of the symbol's width, or null when sized in modules.
+  final double? share;
+
+  /// Logo width in modules (1 for a [share] logo, see `forSymbol`).
   final double width;
 
   /// Logo height in modules.
@@ -55,17 +84,4 @@ final class QrLogo {
 
   /// Keep alignment patterns visible under the logo.
   final bool keepAlignment;
-
-  /// A copy with another size.
-  QrLogo resized(double width, double height) => QrLogo(
-    width: width,
-    height: height,
-    shape: shape,
-    cornerRadius: cornerRadius * width / this.width,
-    padding: padding,
-    centerX: centerX,
-    centerY: centerY,
-    budget: budget,
-    keepAlignment: keepAlignment,
-  );
 }

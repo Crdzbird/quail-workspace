@@ -1,9 +1,9 @@
 import 'dart:math' as math;
-
 import 'dart:ui';
 
 import 'package:flutter/foundation.dart' show immutable, listEquals;
 import 'package:flutter/painting.dart' show Alignment;
+import 'package:quail_flutter/src/brush/even_stops.dart';
 import 'package:quail_flutter/src/brush/qr_brush.dart';
 
 /// A sweep (conic) gradient around [center].
@@ -46,7 +46,7 @@ final class SweepGradientBrush implements QrBrush {
     ..shader = Gradient.sweep(
       center.withinRect(bounds),
       colors,
-      stops,
+      evenStops(colors, stops),
       TileMode.clamp,
       startAngle,
       endAngle,

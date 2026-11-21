@@ -79,7 +79,7 @@ TEST(CApi, StatusMessagesAndNullBuffers) {
   EXPECT_EQ(qr_buffer_data(nullptr), nullptr);
   EXPECT_EQ(qr_buffer_size(nullptr), 0);
   qr_buffer_free(nullptr);
-  EXPECT_EQ(qr_abi_version(), 9U);
+  EXPECT_EQ(qr_abi_version(), 11U);
 }
 
 TEST(CApi, PipelineMatchesTheCoreByteForByte) {
@@ -151,7 +151,10 @@ TEST(CApi, RejectsMisuseWithoutCrashing) {
             QR_ERR_INVALID_ARGUMENT);
   for (const auto mutate : std::vector<void (*)(qr_geometry_options&)>{
            [](qr_geometry_options& o) { o.struct_size = 4; },
-           [](qr_geometry_options& o) { o.data.shape = 6; },
+           [](qr_geometry_options& o) { o.data.shape = 10; },
+           [](qr_geometry_options& o) { o.silhouette_placement = 2; },
+           [](qr_geometry_options& o) { o.decoration_pattern = 2; },
+           [](qr_geometry_options& o) { o.ring_band = 33; },
            [](qr_geometry_options& o) { o.data.shape = -1; },
            [](qr_geometry_options& o) { o.finder_frame.shape = 3; },
            [](qr_geometry_options& o) { o.finder_ball.mirror = 2; },

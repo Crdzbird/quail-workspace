@@ -34,3 +34,14 @@ List<int> unitPoints(List<(double, double)> points, bool fit) {
   }
   return out;
 }
+
+/// Whether [a] and [b] hold the same integers.
+bool sameInts(List<int> a, List<int> b) =>
+    a.length == b.length &&
+    Iterable<int>.generate(a.length).every((i) => a[i] == b[i]);
+
+/// [exponent] when it is a supported squircle exponent (4, 6 or 8).
+int squircleExponent(int exponent) => switch (exponent) {
+  4 || 6 || 8 => exponent,
+  _ => throw ArgumentError.value(exponent, 'exponent', 'must be 4, 6 or 8'),
+};

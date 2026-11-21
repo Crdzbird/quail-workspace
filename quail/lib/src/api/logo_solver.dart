@@ -1,5 +1,6 @@
 import 'dart:typed_data';
 
+import 'package:quail/src/api/logo_sizing.dart';
 import 'package:quail/src/api/logo_verdict.dart';
 import 'package:quail/src/api/native_status.dart';
 import 'package:quail/src/api/qr_logo.dart';
@@ -12,10 +13,12 @@ import 'package:quail/src/reference/qr_code.dart';
 
 int _u(double modules) => (modules * unitsPerModule).round();
 
-/// Checks [logo] against the error correction budget of [code] (R5).
+/// Checks [spec] against the error correction budget of [code] (R5); a
+/// share logo is resolved to modules for [code] first.
 ///
 /// Throws a `QuailException` for invalid sizes or budgets.
-QrLogoSolution solveLogo(QrCode code, QrLogo logo) => withCore((arena) {
+QrLogoSolution solveLogo(QrCode code, QrLogo spec) => withCore((arena) {
+  final logo = spec.forSymbol(code.size);
   final options = arena.struct(logoOptionsStruct)
     ..setI32('center_x', _u(logo.centerX ?? code.size / 2))
     ..setI32('center_y', _u(logo.centerY ?? code.size / 2))
