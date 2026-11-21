@@ -9,18 +9,20 @@ debug builds print a warning once per style.
 
 | Part | Inside the envelope |
 |---|---|
-| Data and timing modules | connected or liquid at any radius; square, rounded, circle or diamond at a scale of 0.8 or more |
+| Data and timing modules | connected or liquid at any radius; square, rounded, circle or diamond at a scale of 0.8 or more; horizontal or vertical bars at a scale of 0.5 or more; chains at a scale from 0.6 to 0.8 |
 | Finder frames | square, or rounded with every corner radius up to 1.5 modules |
 | Finder balls | square, rounded or circle |
 | Alignment patterns | any frame and ball except drawn as data |
 | Quiet zone | 2 modules or more (ISO/IEC 18004 asks for 4); not checked for `SilhouetteFit.seamless`, whose finder guard keeps every measured code readable (ADR 0024) |
-| Silhouettes | any, including custom outlines, with any fit and outer padding |
+| Silhouettes | any, including custom outlines and figures placed at their widest spot, with any fit and outer padding, decorated with modules or rings at any band |
 | Logo | accepted by `solveLogo` with a budget of one half or less |
 | Contrast | worst WCAG ratio between dark and light of 3 or more |
 | Module size | 3 device pixels or more |
 | Colours | dark modules on a light background; no shader brush |
 
-Measurements behind each bound: `benchmarks/analyzer-m9.md`.
+Measurements behind each bound: `benchmarks/analyzer-m9.md`, for bars,
+chains and figures `benchmarks/figures-0025.md`, and for rings
+`benchmarks/rings-0026.md`.
 
 ## Checking a style
 

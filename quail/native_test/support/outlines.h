@@ -9,7 +9,8 @@
 namespace quail::test {
 
 /// The vertices (x, y pairs, 0 to 65536) of a preset outline: "heart",
-/// "star", "shield", "speech-bubble" or "hexagon". The same numbers are
+/// "star", "shield", "speech-bubble" or "hexagon", or a test figure of ADR
+/// 0025: "rabbit", "person", "bottle" or "state". The same numbers are
 /// the presets of `QrSilhouette` in Dart.
 std::vector<int32_t> OutlinePoints(const std::string& name);
 

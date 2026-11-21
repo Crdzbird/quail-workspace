@@ -1,7 +1,7 @@
 # quail C ABI
 
 The C ABI in `quail/src/c_api/quail.h` is what the Dart package, the WASM
-build and any future wrapper (React, Vue, Svelte, Go) call. ABI version 0.8.
+build and any future wrapper (React, Vue, Svelte, Go) call. ABI version 0.11.
 
 ## Rules
 
@@ -180,3 +180,40 @@ No struct changed; only the accepted values of `silhouette_fit`. The
 decoration of a seamless code is in path IR layer role 8
 (`decorationEdge`): draw it with the decoration fill, clipped to the
 outline (role 7). The SVG and PDF exports and `qr_rasterize` already do.
+
+## Figures, bars and chains (0.10, ADR 0025)
+
+`silhouette_placement` is appended to `qr_geometry_options`: 0 centres the
+symbol in the outline (as before), 1 places it at the outline's widest
+spot, so any figure works, including ones whose centre is outside them.
+The core searches the outline on a 128 by 128 grid for the largest square
+of cells whose corners are all inside, then the smallest canvas whose
+outline holds the symbol and the ring the fit needs inside that square.
+The square outline ignores the field. When the symbol is placed this way
+the path IR header flags (`u16` at offset 6) set bit 1 (value 2), and
+the header stores the symbol's top-left
+module as two `u16` at offsets 28 and 30; otherwise the symbol is centred
+as before.
+
+`qr_module_style.shape` accepts four more values: 6 horizontal bars, 7
+vertical bars, 8 chain (dots joined to dark diagonal neighbours) and 9
+full chain (also joined to row and column neighbours). A bar is one
+rounded rectangle per run with corner radius `min(radius, scale / 2)`.
+Chain layers overlap themselves, so the path IR layer entry stores flags
+in the `u16` at +2: bit 0 means fill with the non-zero rule instead of
+even-odd. SVG writes `fill-rule="nonzero"`, PDF uses `f` instead of `f*`,
+and `qr_rasterize` follows the flag.
+
+## Ring decoration (0.11, ADR 0026)
+
+Two fields are appended to `qr_geometry_options`. `decoration_pattern` 1
+fills the outline around the symbol with rings one module apart, broken
+into seeded dashes with round ends, instead of decoration modules (0).
+The dashes keep the area the fit protects free (the symbol and one module
+for fits 0 and 2, the quiet zone for fit 1) and are cut at the outline.
+`ring_band` (0 to 32) grows the outline so a circle holds at least that
+many full rings beyond the corners of the protected square. Rings are in
+path IR layer role 8 (`decorationEdge`), clipped to the outline like the
+seamless decoration of 0.9. The dash width is the data style's `scale`.
+They have no effect for outline 0, though `ring_band` must still be 0 to
+32.

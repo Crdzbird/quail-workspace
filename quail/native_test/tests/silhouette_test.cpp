@@ -5,12 +5,14 @@
 
 #include <cstddef>
 #include <cstdint>
+#include <utility>
 #include <vector>
 
 #include "encoder/encoder.h"
 #include "export/export_style.h"
 #include "geometry/builder.h"
 #include "geometry/path_ir.h"
+#include "outlines.h"
 #include "raster/rasterizer.h"
 #include "test_support.h"
 
@@ -151,6 +153,43 @@ TEST(Silhouette, SeamlessCodesDecode) {
       EXPECT_TRUE(decoded.ok) << static_cast<int>(shape.kind);
       EXPECT_EQ(decoded.bytes, test::Bytes("silhouette"));
     }
+  }
+}
+
+TEST(Silhouette, WidestPlacementPutsTheCodeInsideAnyFigure) {
+  const encoder::QrCode code = Code(5);
+  for (const char* name : {"rabbit", "person", "bottle", "state"}) {
+    GeometryOptions o;
+    o.silhouette = {.kind = SilhouetteKind::kPolygon,
+                    .param = 0,
+                    .points = test::OutlinePoints(name),
+                    .fit = SilhouetteFit::kSeamless,
+                    .placement = SilhouettePlacement::kWidest};
+    Geometry placed;
+    ASSERT_TRUE(BuildGeometry(code, o, placed)) << name;
+    ASSERT_GE(placed.symbol_x, 0);
+    const int32_t span = Cells(placed);
+    for (int32_t i = -1; i <= code.size + 1; ++i) {
+      for (const auto& [x, y] :
+           {std::pair{placed.symbol_x + i, placed.symbol_y - 1},
+            std::pair{placed.symbol_x + i, placed.symbol_y + code.size + 1},
+            std::pair{placed.symbol_x - 1, placed.symbol_y + i},
+            std::pair{placed.symbol_x + code.size + 1, placed.symbol_y + i}}) {
+        EXPECT_TRUE(ShapeContains(o.silhouette, x, y, span)) << name;
+      }
+    }
+    o.silhouette.placement = SilhouettePlacement::kCentre;
+    Geometry centred;
+    if (BuildGeometry(code, o, centred)) {
+      EXPECT_LE(placed.width, centred.width) << name;
+      EXPECT_EQ(centred.symbol_x, -1);
+    }
+    const auto decoded = test::DecodeRaster(raster::Rasterize(placed, 4));
+    EXPECT_TRUE(decoded.ok) << name;
+    Geometry back;
+    ASSERT_TRUE(ParseIr(SerializeIr(placed), back));
+    EXPECT_EQ(back.symbol_x, placed.symbol_x);
+    EXPECT_EQ(back.symbol_y, placed.symbol_y);
   }
 }
 

@@ -42,7 +42,10 @@ StructRef writeStyle(CoreArena arena, QrStyle style) {
     ..setI32('silhouette_point_count', shape.points.length ~/ 2)
     ..setI32('silhouette_fit', style.silhouetteFit.index)
     ..setI32('outer_padding', style.outerPadding)
-    ..setI32('decoration_seed', style.decorationSeed & 0xFFFFFFFF);
+    ..setI32('silhouette_placement', shape.placement.index)
+    ..setI32('decoration_seed', style.decorationSeed & 0xFFFFFFFF)
+    ..setI32('decoration_pattern', style.decoration.index)
+    ..setI32('ring_band', style.ringBand);
   _module(o.at('data'), style.data);
   _module(o.at('timing'), style.timing);
   _eye(o.at('finder_frame'), style.finderFrame);

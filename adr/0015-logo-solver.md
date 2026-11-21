@@ -48,3 +48,27 @@ one block. A block of `e` error correction codewords corrects up to
 - The budget assumes errors, not erasures: zxing-cpp and most decoders do
   not know which modules a logo covers, so each covered codeword counts as
   a full error.
+
+## Amendment: logos sized by share (2026-11-21)
+
+The owner found gallery logos small: a logo asked for in modules on a
+short payload is shrunk to what the small code holds. Measured with
+`solveLogo` at level H, budget one half, rect logos centred: the largest
+share of the symbol's width a logo may take is 13.8% at version 3, 18.2%
+at version 4, 21.6% at version 5, 29.3% at version 6, 28.1% at version 10
+and 33.9% at version 40; it does not grow steadily with the version
+(version 7 holds 22.2%). Circle logos hold a little more.
+
+Owner decision: a logo can be sized as a share of the code's width.
+
+- `QrLogo.share(share, {aspect, ...})`: a centred logo `share` of the
+  symbol's width wide (above 0, at most 1), `aspect` times as tall; its
+  corner radius is a share of the logo's width. `forSymbol(size)` resolves
+  it to modules; `solveLogo` and `QrSafeEnvelope` resolve it for the code
+  they are given.
+- The Flutter widget tries versions from the payload's own upward and, at
+  each, levels from the requested one up to H when `autoRaiseEcc`; the
+  first code where the logo fits at its share wins. When none does up to
+  `maxVersion`, the logo shrinks on the code where it came closest.
+- Logos sized in modules keep the old behaviour. No C ABI change.
+

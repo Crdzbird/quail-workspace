@@ -3,6 +3,7 @@ import 'package:test/test.dart';
 
 import '../../helpers/core_setup.dart';
 import '../../helpers/golden_case.dart';
+import '../../helpers/linked_styles.dart';
 import '../../helpers/test_files.dart';
 
 const _radius2 = CornerRadii(topLeft: 2, bottomRight: 2);
@@ -84,6 +85,7 @@ Future<void> main() async {
   for (final MapEntry(key: name, value: style) in {
     ..._styles,
     ..._outlines,
+    ...linkedStyles,
   }.entries) {
     test('$name matches the C++ goldens for IR, SVG, PDF and raster', () {
       final code = const QrEncoder().encode('https://example.com/geometry');

@@ -17,25 +17,26 @@ std::vector<FillGroup> GroupByFill(const geometry::Geometry& geometry,
     const Rgba fill = style.fills.at(static_cast<std::size_t>(layer.role));
     bool added = false;
     for (FillGroup& group : groups) {
-      if (!added && group.fill == fill) {
+      if (!added && group.fill == fill && group.nonzero == layer.nonzero) {
         group.paths.push_back(&layer.path);
         added = true;
       }
     }
     if (!added) {
-      groups.push_back({.fill = fill, .paths = {&layer.path}});
+      groups.push_back(
+          {.fill = fill, .paths = {&layer.path}, .nonzero = layer.nonzero});
     }
   }
   return groups;
 }
 
-const geometry::Path* EdgePath(const geometry::Geometry& geometry) {
+const geometry::Layer* EdgeLayer(const geometry::Geometry& geometry) {
   if (geometry.outline.empty()) {
     return nullptr;
   }
   for (const auto& layer : geometry.layers) {
     if (layer.role == geometry::LayerRole::kDecorationEdge) {
-      return &layer.path;
+      return &layer;
     }
   }
   return nullptr;

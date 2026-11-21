@@ -1,5 +1,27 @@
 # Changelog
 
+## 0.0.13-dev.0
+
+- Codes inside any figure (ADR 0025, C ABI 0.10): `SilhouettePlacement`
+  puts the code at the outline's widest spot instead of its centre, so a
+  rabbit, a person or a map works. `QrSilhouette.custom` defaults to it;
+  built-in outlines stay centred (`withPlacement` changes either).
+  `QrGeometry.symbol` tells where a placed code sits.
+- `ModuleShape.barsHorizontal` and `barsVertical` draw runs of dark
+  modules as pills; `chain` joins each dot to its dark diagonal
+  neighbours and `chainFull` also to row and column ones.
+  `QrPathLayer.nonZero` says a layer fills with the non-zero rule.
+- The safe envelope takes bars at a scale of 0.5 or more and chains from
+  0.6 to 0.8.
+- Ring decoration (ADR 0026, C ABI 0.11): `QrStyle.decoration` set to
+  `DecorationPattern.rings` fills the outline around the code with
+  dashed rings instead of modules, kept one module clear of the code;
+  `QrStyle.ringBand` sets how many full rings surround it (default 4).
+  Every measured ring code decodes, so rings are in the safe envelope.
+- `QrLogo.share` sizes a logo as a share of the code's width (ADR 0015
+  amendment); `forSymbol` resolves it to modules and `solveLogo` does so
+  for its code.
+
 ## 0.0.12-dev.0
 
 - `SilhouetteFit.seamless` (ADR 0024, C ABI 0.9): decoration runs up to

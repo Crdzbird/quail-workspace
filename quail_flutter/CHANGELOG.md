@@ -1,5 +1,20 @@
 # Changelog
 
+## 0.0.8-dev.0
+
+- Figures (ADR 0025): `silhouetteFromPath` merges every contour of the
+  path first, so a figure drawn from overlapping parts works, and the code
+  goes to the figure's widest spot. Scenes, logos and transitions follow a
+  code placed off centre.
+- Bar and chain modules paint and read back; chain layers fill with the
+  non-zero rule.
+- A logo sized with `QrLogo.share` keeps its share: the widget picks the
+  smallest version and level where it fits instead of shrinking it.
+- Changing a silhouette's placement, decoration pattern or ring band now
+  rebuilds the scene; ring codes paint and read back.
+- Gradient brushes with more than two colours and no stops paint with
+  evenly spaced stops instead of throwing.
+
 ## 0.0.7-dev.0
 
 - Seamless silhouettes paint and read back (`SilhouetteFit.seamless`),

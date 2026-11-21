@@ -13,9 +13,24 @@ using geometry::EyeShape;
 using geometry::ModuleShape;
 
 bool ModuleInside(const geometry::ModuleStyle& style) {
-  return style.shape == ModuleShape::kConnected ||
-         style.shape == ModuleShape::kLiquid ||
-         style.scale >= kEnvelopeMinScale;
+  switch (style.shape) {
+    case ModuleShape::kConnected:
+    case ModuleShape::kLiquid:
+      return true;
+    case ModuleShape::kBarsHorizontal:
+    case ModuleShape::kBarsVertical:
+      return style.scale >= kEnvelopeMinBarScale;
+    case ModuleShape::kChain:
+    case ModuleShape::kChainFull:
+      return style.scale >= kEnvelopeMinChainScale &&
+             style.scale <= kEnvelopeMaxChainScale;
+    case ModuleShape::kSquare:
+    case ModuleShape::kRounded:
+    case ModuleShape::kCircle:
+    case ModuleShape::kDiamond:
+      return style.scale >= kEnvelopeMinScale;
+  }
+  return false;
 }
 
 bool FinderInside(const geometry::EyeStyle& frame,

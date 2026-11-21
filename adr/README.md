@@ -26,6 +26,8 @@
 | [0022](0022-scannability-analyzer-and-safe-envelope.md) | Scannability analyzer, safe envelope and round-trip verifier | Accepted |
 | [0023](0023-web-backend.md) | Web backend for the generator and the reader | Accepted |
 | [0024](0024-seamless-silhouettes.md) | Seamless silhouettes | Accepted |
+| [0025](0025-figures-bars-chains-palettes.md) | Codes inside figures, bar and chain modules, palette colours | Accepted |
+| [0026](0026-ring-decoration.md) | Ring decoration around the symbol | Accepted |
 
 Measurements recorded so far (M0, release builds, QR-only reader, `-O3`):
 

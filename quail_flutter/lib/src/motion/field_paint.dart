@@ -9,12 +9,12 @@ const SdfShape _fullCell = (kind: 0, half: 512, radius: 0, bleed: 1);
 /// Everything but the progress and pixel size is set once (ADR 0016).
 final class FieldPaint {
   /// Creates the paint of a field over [cells] modules per side whose first
-  /// module sits at [origin] units, drawn with [blendMode].
+  /// module sits at [origin] in units, drawn with [blendMode].
   factory({
     required FragmentProgram program,
     required Image state,
     required int cells,
-    required double origin,
+    required Offset origin,
     required QrModuleEffect effect,
     required bool entering,
     required BlendMode blendMode,
@@ -25,8 +25,8 @@ final class FieldPaint {
     final a = shapeA ?? _fullCell;
     final b = shapeB ?? a;
     final values = <double>[
-      origin,
-      origin,
+      origin.dx,
+      origin.dy,
       cells.toDouble(),
       1,
       0,
@@ -59,7 +59,12 @@ final class FieldPaint {
       Paint()
         ..shader = shader
         ..blendMode = blendMode,
-      Rect.fromLTWH(origin, origin, cells * 1024, cells * 1024).inflate(1024),
+      Rect.fromLTWH(
+        origin.dx,
+        origin.dy,
+        cells * 1024,
+        cells * 1024,
+      ).inflate(1024),
     );
   }
 

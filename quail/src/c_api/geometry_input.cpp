@@ -16,7 +16,7 @@ using quail::geometry::EyeShape;
 using quail::geometry::ModuleShape;
 
 bool ToModule(const qr_module_style& in, quail::geometry::ModuleStyle& out) {
-  if (in.shape < 0 || in.shape > 5) {
+  if (in.shape < 0 || in.shape > 9) {
     return false;
   }
   out = {
@@ -46,6 +46,7 @@ bool ToGeometry(const qr_geometry_options& in,
   if (in.struct_size < sizeof(qr_geometry_options) ||
       !Flag(in.timing_as_data) || in.silhouette < 0 || in.silhouette > 4 ||
       in.silhouette_fit < 0 || in.silhouette_fit > 2 ||
+      !Flag(in.silhouette_placement) || !Flag(in.decoration_pattern) ||
       in.silhouette_point_count < 0 ||
       in.silhouette_point_count > quail::geometry::kMaxOutlinePoints ||
       (in.silhouette_points == nullptr && in.silhouette_point_count > 0)) {
@@ -63,9 +64,14 @@ bool ToGeometry(const qr_geometry_options& in,
                   (static_cast<std::ptrdiff_t>(2) * in.silhouette_point_count),
           },
       .fit = static_cast<quail::geometry::SilhouetteFit>(in.silhouette_fit),
+      .placement = static_cast<quail::geometry::SilhouettePlacement>(
+          in.silhouette_placement),
   };
   out.outer_padding = in.outer_padding;
   out.decoration_seed = in.decoration_seed;
+  out.decoration_pattern =
+      static_cast<quail::geometry::DecorationPattern>(in.decoration_pattern);
+  out.ring_band = in.ring_band;
   if (in.hidden_length < 0 || (in.hidden == nullptr && in.hidden_length > 0)) {
     return false;
   }

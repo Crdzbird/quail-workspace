@@ -14,6 +14,7 @@ final class QrPathLayer {
     required Uint8List verbs,
     required Int32List points,
     required Uint16List groups,
+    bool nonZero,
   }) = QrPathLayer._;
 
   const new _({
@@ -21,6 +22,7 @@ final class QrPathLayer {
     required this.verbs,
     required this.points,
     required this.groups,
+    this.nonZero = false,
   });
 
   /// The layer role.
@@ -34,4 +36,8 @@ final class QrPathLayer {
 
   /// Group id per subpath.
   final Uint16List groups;
+
+  /// Filled with the non-zero winding rule instead of even-odd (ADR 0025):
+  /// its clockwise subpaths overlap and form their union, as in chains.
+  final bool nonZero;
 }

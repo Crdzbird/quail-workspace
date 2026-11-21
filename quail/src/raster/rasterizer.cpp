@@ -105,20 +105,45 @@ void MarkSpans(std::vector<int64_t>& xs, std::vector<uint8_t>& row,
   }
 }
 
+/// Marks the spans of non-zero winding. Each entry of `xs` is twice the
+/// crossing x plus 1 for an edge going down, 0 for one going up.
+void MarkWinding(std::vector<int64_t>& xs, std::vector<uint8_t>& row,
+                 int64_t step) {
+  std::ranges::sort(xs);
+  int64_t winding = 0;
+  int64_t start = 0;
+  for (const int64_t v : xs) {
+    const int64_t down = ((v % 2) + 2) % 2;
+    const int64_t x = (v - down) / 2;
+    const int64_t before = winding;
+    winding += down != 0 ? 1 : -1;
+    if (before == 0) {
+      start = x;
+    }
+    if (winding == 0) {
+      std::vector<int64_t> span = {start, x};
+      MarkSpans(span, row, step);
+    }
+  }
+}
+
 struct Scan {
   std::vector<Edge> edges;
   std::size_t next = 0;
   std::vector<Edge> active;
   /// Drawn only inside the outline (the decoration edge, ADR 0024).
   bool clipped = false;
+  /// Filled with the non-zero winding rule (ADR 0025).
+  bool nonzero = false;
 };
 
-Scan PrepareScan(const Path& path, int64_t scale, bool clipped) {
+Scan PrepareScan(const Path& path, int64_t scale, bool clipped, bool nonzero) {
   Scan scan{
       .edges = Flatten(path, scale),
       .next = 0,
       .active = {},
       .clipped = clipped,
+      .nonzero = nonzero,
   };
   std::ranges::sort(scan.edges, [](const Edge& a, const Edge& b) {
     return std::min(a.y0, a.y1) < std::min(b.y0, b.y1);
@@ -134,7 +159,8 @@ std::vector<Scan> PrepareLayers(const geometry::Geometry& geometry,
     layers.push_back(
         PrepareScan(layer.path, scale,
                     layer.role == geometry::LayerRole::kDecorationEdge &&
-                        !geometry.outline.empty()));
+                        !geometry.outline.empty(),
+                    layer.nonzero));
   }
   return layers;
 }
@@ -153,8 +179,13 @@ void ScanRow(Scan& scan, int64_t y, int64_t step, std::vector<int64_t>& xs,
   xs.clear();
   for (const Edge& e : scan.active) {
     if ((e.y0 <= y && y < e.y1) || (e.y1 <= y && y < e.y0)) {
-      xs.push_back(e.x0 + (((y - e.y0) * (e.x1 - e.x0)) / (e.y1 - e.y0)));
+      const int64_t x = e.x0 + (((y - e.y0) * (e.x1 - e.x0)) / (e.y1 - e.y0));
+      xs.push_back(scan.nonzero ? (x * 2) + (e.y1 > e.y0 ? 1 : 0) : x);
     }
+  }
+  if (scan.nonzero) {
+    MarkWinding(xs, row, step);
+    return;
   }
   MarkSpans(xs, row, step);
 }
@@ -217,7 +248,7 @@ Raster Rasterize(const geometry::Geometry& geometry,
                       static_cast<std::size_t>(out.height),
                   255);
   std::vector<Scan> layers = PrepareLayers(geometry, 2 * kSub * ppm);
-  Scan outline = PrepareScan(geometry.outline, 2 * kSub * ppm, false);
+  Scan outline = PrepareScan(geometry.outline, 2 * kSub * ppm, false, false);
   const auto sub_columns = static_cast<std::size_t>(out.width) * kSub;
   Rows r{
       .cover = std::vector<uint8_t>(sub_columns),

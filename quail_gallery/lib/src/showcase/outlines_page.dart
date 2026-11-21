@@ -52,10 +52,22 @@ Map<String, QrStyle> _outlines() => {
     silhouette: QrSilhouette.star,
     silhouetteFit: SilhouetteFit.seamless,
   ),
+  'rabbit figure, seamless': QrStyle(
+    silhouette: silhouetteFromPath(
+      Path()
+        ..addOval(const Rect.fromLTWH(0, 40, 80, 60))
+        ..addOval(const Rect.fromLTWH(55, 25, 35, 30))
+        ..addOval(const Rect.fromLTWH(58, 0, 9, 34))
+        ..addOval(const Rect.fromLTWH(70, 0, 9, 34)),
+    ),
+    silhouetteFit: SilhouetteFit.seamless,
+    data: const ModuleStyle(shape: ModuleShape.chain, scale: 0.7),
+  ),
 };
 
 /// Code outlines with backgrounds of the same shape (ADR 0021), and
-/// seamless ones whose modules form the shape (ADR 0024).
+/// seamless ones whose modules form the shape (ADR 0024), up to any
+/// figure with the code at its widest spot (ADR 0025).
 Widget outlinesPage() => ColoredBox(
   color: const Color(0xFF263238),
   child: DefaultTextStyle.merge(

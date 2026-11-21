@@ -42,11 +42,13 @@ struct ExportStyle {
 struct FillGroup {
   Rgba fill;
   std::vector<const geometry::Path*> paths;
+  /// The group is filled with the non-zero rule (ADR 0025).
+  bool nonzero = false;
 };
 
 /// The decoration edge layer of `geometry`, drawn clipped to the outline
 /// with the decoration fill (ADR 0024), or null when there is none.
-const geometry::Path* EdgePath(const geometry::Geometry& geometry);
+const geometry::Layer* EdgeLayer(const geometry::Geometry& geometry);
 
 /// Groups the layers of `geometry` by their fill in `style`, leaving out
 /// the decoration edge layer.

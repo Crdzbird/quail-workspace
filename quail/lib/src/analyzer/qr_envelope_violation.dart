@@ -1,7 +1,8 @@
 /// Why a style lies outside the safe envelope (ADR 0022), in the bit order
 /// of `qr_envelope_check`.
 enum QrEnvelopeViolation {
-  /// A per-module data shape is drawn under 0.8 of a module.
+  /// A per-module data shape is drawn under 0.8 of a module, bars under
+  /// 0.5, or chain links outside 0.6 to 0.8 (ADR 0025).
   dataShape,
 
   /// The timing pattern style is outside the envelope.

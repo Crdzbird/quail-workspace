@@ -42,12 +42,13 @@ uint32_t Get32(std::span<const uint8_t> b, std::size_t at) {
 }
 
 struct Entry {
-  uint32_t role, subpaths, verbs, points, groups_at, verbs_at, points_at;
+  uint32_t role, flags, subpaths, verbs, points, groups_at, verbs_at, points_at;
 };
 
 bool ReadEntry(std::span<const uint8_t> b, std::size_t at, Entry& e) {
   e = {
       .role = Get16(b, at),
+      .flags = Get16(b, at + 2),
       .subpaths = Get32(b, at + 4),
       .verbs = Get32(b, at + 8),
       .points = Get32(b, at + 12),
@@ -59,8 +60,8 @@ bool ReadEntry(std::span<const uint8_t> b, std::size_t at, Entry& e) {
     return start % 4 == 0 && start + length <= b.size();
   };
   return e.role <= static_cast<uint32_t>(LayerRole::kDecorationEdge) &&
-         fits(e.groups_at, 2ULL * e.subpaths) && fits(e.verbs_at, e.verbs) &&
-         fits(e.points_at, 8ULL * e.points);
+         e.flags <= 1U && fits(e.groups_at, 2ULL * e.subpaths) &&
+         fits(e.verbs_at, e.verbs) && fits(e.points_at, 8ULL * e.points);
 }
 
 bool ReadLayer(std::span<const uint8_t> b, const Entry& e, Layer& layer) {
@@ -88,6 +89,7 @@ bool ReadLayer(std::span<const uint8_t> b, const Entry& e, Layer& layer) {
     coords[i] = static_cast<int32_t>(Get32(b, e.points_at + (4 * i)));
   }
   layer.role = static_cast<LayerRole>(e.role);
+  layer.nonzero = e.flags == 1U;
   layer.path =
       Path::FromParts(std::move(verbs), std::move(coords), std::move(groups));
   return true;
@@ -121,7 +123,12 @@ std::vector<uint8_t> SerializeIr(const Geometry& input) {
   std::vector<uint8_t> b(size, 0);
   std::ranges::copy(kMagic, b.begin());
   Put16(b, 4, kIrFormatVersion);
-  Put16(b, 6, 1);
+  const bool placed = geometry.symbol_x >= 0 && geometry.symbol_y >= 0;
+  Put16(b, 6, placed ? 3U : 1U);
+  if (placed) {
+    Put16(b, 28, static_cast<uint32_t>(geometry.symbol_x));
+    Put16(b, 30, static_cast<uint32_t>(geometry.symbol_y));
+  }
   Put32(b, 8, static_cast<uint32_t>(kUnit));
   Put32(b, 12, static_cast<uint32_t>(geometry.width));
   Put32(b, 16, static_cast<uint32_t>(geometry.height));
@@ -132,6 +139,7 @@ std::vector<uint8_t> SerializeIr(const Geometry& input) {
     const Path& p = geometry.layers[i].path;
     const std::size_t entry = kIrHeaderSize + (kIrLayerEntrySize * i);
     Put16(b, entry, static_cast<uint32_t>(geometry.layers[i].role));
+    Put16(b, entry + 2, geometry.layers[i].nonzero ? 1U : 0U);
     Put32(b, entry + 4, static_cast<uint32_t>(p.groups().size()));
     Put32(b, entry + 8, static_cast<uint32_t>(p.verbs().size()));
     Put32(b, entry + 12, static_cast<uint32_t>(p.points().size() / 2));
@@ -168,11 +176,14 @@ bool ParseIr(std::span<const uint8_t> bytes, Geometry& out) {
           bytes.size()) {
     return false;
   }
+  const bool placed = (Get16(bytes, 6) & 2U) != 0;
   Geometry g{
       .width = static_cast<int32_t>(Get32(bytes, 12)),
       .height = static_cast<int32_t>(Get32(bytes, 16)),
       .layers = {},
       .outline = {},
+      .symbol_x = placed ? static_cast<int32_t>(Get16(bytes, 28)) : -1,
+      .symbol_y = placed ? static_cast<int32_t>(Get16(bytes, 30)) : -1,
   };
   if (g.width <= 0 || g.height <= 0 || g.width > kIrMaxExtent ||
       g.height > kIrMaxExtent) {

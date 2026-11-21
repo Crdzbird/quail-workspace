@@ -14,6 +14,7 @@
 #include "encoder/encoder.h"
 #include "geometry/builder.h"
 #include "geometry/path_ir.h"
+#include "outlines.h"
 #include "test_support.h"
 
 namespace {
@@ -107,6 +108,20 @@ TEST(Analyzer, GappedFindersAndThinDotsAreFlagged) {
   EXPECT_EQ(Value(a, Check::kFinders), 1000);
   EXPECT_LT(Value(a, Check::kInk), 200);
   EXPECT_NE(a.verdict, Verdict::kOk);
+}
+
+TEST(Analyzer, ReadsACodePlacedOffCentreInAFigure) {
+  GeometryOptions o;
+  o.silhouette = {.kind = quail::geometry::SilhouetteKind::kPolygon,
+                  .param = 0,
+                  .points = quail::test::OutlinePoints("rabbit"),
+                  .fit = quail::geometry::SilhouetteFit::kSeamless,
+                  .placement = quail::geometry::SilhouettePlacement::kWidest};
+  const auto a = Analyze(Code(5, quail::encoder::EccLevel::kMedium), o);
+  EXPECT_EQ(Value(a, Check::kCodewords), 0);
+  EXPECT_LT(Value(a, Check::kFinders), 1000);
+  EXPECT_GE(Value(a, Check::kQuietZone), 1000);
+  EXPECT_EQ(a.verdict, Verdict::kOk);
 }
 
 TEST(Analyzer, RejectsGeometryOfAnotherSize) {

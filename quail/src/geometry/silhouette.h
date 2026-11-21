@@ -38,6 +38,11 @@ enum class SilhouetteFit : uint8_t {
   kSeamless = 2,
 };
 
+/// Where the symbol sits inside the outline (ADR 0025): in the centre, or
+/// in the largest square the outline holds, wherever that is, so figures
+/// such as an animal or a person can carry a code.
+enum class SilhouettePlacement : uint8_t { kCentre = 0, kWidest = 1 };
+
 /// A silhouette. `param` is the corner radius of kRoundedSquare in
 /// thousandths of half the side (0 to 1000) and the exponent of kSquircle
 /// (4, 6 or 8). `points` holds x, y pairs of a closed kPolygon outline in
@@ -47,6 +52,7 @@ struct SilhouetteSpec {
   int32_t param = 0;
   std::vector<int32_t> points;
   SilhouetteFit fit = SilhouetteFit::kSymbol;
+  SilhouettePlacement placement = SilhouettePlacement::kCentre;
   /// Under kSeamless, keeps the cells along the outer sides of the three
   /// finder patterns light, so each eye keeps its 1:1:3:1:1 ratio.
   bool finder_guard = true;
@@ -66,6 +72,25 @@ bool ShapeContains(const SilhouetteSpec& spec, int64_t nx, int64_t ny,
 /// star-shaped around its centre.
 int32_t SilhouetteMargin(const SilhouetteSpec& spec, int32_t side,
                          int32_t inner);
+
+/// An outline drawn over `span` cells holding a square of the requested
+/// size whose top-left cell is (x, y); `span` is -1 when none fits.
+struct Placement {
+  int32_t span = -1;
+  int32_t x = 0;
+  int32_t y = 0;
+};
+
+/// The centred placement of ADR 0021: a square of `inner` cells centred
+/// in a square of `side` cells, with the smallest margin that fits.
+Placement CentredPlacement(const SilhouetteSpec& spec, int32_t side,
+                           int32_t inner);
+
+/// The widest placement (ADR 0025): finds the largest axis-aligned square
+/// inside the outline on a grid of the unit square, then the smallest span
+/// for which a square of `inner` cells, centred in it, lies inside the
+/// outline exactly. The outline need not be star-shaped.
+Placement PlaceWidest(const SilhouetteSpec& spec, int32_t inner);
 
 /// Adds the outline spanning the square from (x0, y0) with side `size`
 /// units.

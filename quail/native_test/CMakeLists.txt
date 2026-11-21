@@ -148,6 +148,22 @@ add_executable(seamless_eval tools/seamless_eval.cpp
 target_include_directories(seamless_eval PRIVATE support)
 target_link_libraries(seamless_eval PRIVATE quail_c_api quail_core zxing_reader)
 
+add_executable(linked_eval tools/linked_eval.cpp
+  support/analyzer_suite.cpp support/corpus.cpp support/degrade.cpp
+  support/logo_render.cpp support/read_support.cpp support/outlines.cpp
+  support/style_catalog.cpp support/silhouette_catalog.cpp
+  support/test_support.cpp)
+target_include_directories(linked_eval PRIVATE support)
+target_link_libraries(linked_eval PRIVATE quail_c_api quail_core zxing_reader)
+
+add_executable(rings_eval tools/rings_eval.cpp
+  support/analyzer_suite.cpp support/corpus.cpp support/degrade.cpp
+  support/logo_render.cpp support/read_support.cpp support/outlines.cpp
+  support/style_catalog.cpp support/silhouette_catalog.cpp
+  support/test_support.cpp)
+target_include_directories(rings_eval PRIVATE support)
+target_link_libraries(rings_eval PRIVATE quail_c_api quail_core zxing_reader)
+
 add_executable(corpus_dump tools/corpus_dump.cpp support/corpus.cpp
   support/degrade.cpp support/logo_render.cpp support/read_support.cpp
   support/style_catalog.cpp support/test_support.cpp

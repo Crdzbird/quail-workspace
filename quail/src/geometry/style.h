@@ -19,6 +19,14 @@ enum class ModuleShape : uint8_t {
   kDiamond = 3,
   kConnected = 4,
   kLiquid = 5,
+  /// Runs along each row become one bar (ADR 0025).
+  kBarsHorizontal = 6,
+  /// Runs along each column become one bar.
+  kBarsVertical = 7,
+  /// Dots linked to their diagonal neighbours.
+  kChain = 8,
+  /// Dots linked to their diagonal, row and column neighbours.
+  kChainFull = 9,
 };
 
 /// Style of a module layer. `scale` is the shape size in units (1 to
@@ -34,6 +42,14 @@ struct ModuleStyle {
 
 /// Shape of a finder or alignment frame or ball. kDiamond is for balls only.
 /// kAsData draws the pattern's modules in the data layer with the data style.
+/// What fills an outline around the symbol (ADR 0026).
+enum class DecorationPattern : uint8_t {
+  /// Seeded modules in the data's style (ADR 0021, 0024).
+  kModules = 0,
+  /// Seeded dashes along rings one module apart around the symbol.
+  kRings = 1,
+};
+
 enum class EyeShape : uint8_t {
   kSquare = 0,
   kRounded = 1,
@@ -67,6 +83,10 @@ struct GeometryOptions {
   /// Empty modules between the outline and the edge, 0 to 16.
   int32_t outer_padding = 0;
   uint32_t decoration_seed = 0;
+  /// What fills the outline around the symbol (ADR 0026).
+  DecorationPattern decoration_pattern = DecorationPattern::kModules;
+  /// Under kRings, full rings beyond the protected square, 0 to 32.
+  int32_t ring_band = 0;
   /// Data modules to leave out (logo excavation, ADR 0015): empty, or one
   /// byte per module of the symbol, non-zero to hide. Only data modules are
   /// hidden; function patterns are always drawn.
