@@ -38,87 +38,88 @@ float farthestCorner(vec2 f) {
 float delayOf(vec2 cell, float n) {
   vec2 c = (cell + 0.5) / n;
   float order = uMode.x;
+  float delay = 0.0;
   if (order < 0.5) {
-    return 0.0;
-  }
-  if (order < 1.5) {
-    return (cell.y * n + cell.x) / max(n * n - 1.0, 1.0);
-  }
-  if (order < 2.5) {
+    delay = 0.0;
+  } else if (order < 1.5) {
+    delay = (cell.y * n + cell.x) / max(n * n - 1.0, 1.0);
+  } else if (order < 2.5) {
     float far = max(farthestCorner(uFocus.xy), 0.0001);
-    return clamp(length(c - uFocus.xy) / far, 0.0, 1.0);
-  }
-  if (order < 3.5) {
+    delay = clamp(length(c - uFocus.xy) / far, 0.0, 1.0);
+  } else if (order < 3.5) {
     vec2 d = uFocus.zw;
     float lo = min(min(0.0, d.x), min(d.y, d.x + d.y));
     float hi = max(max(0.0, d.x), max(d.y, d.x + d.y));
-    return clamp((dot(c, d) - lo) / max(hi - lo, 0.0001), 0.0, 1.0);
+    delay = clamp((dot(c, d) - lo) / max(hi - lo, 0.0001), 0.0, 1.0);
+  } else {
+    delay = fract(sin(cell.x * 12.9898 + cell.y * 78.233) * 43758.5453);
   }
-  return fract(sin(cell.x * 12.9898 + cell.y * 78.233) * 43758.5453);
+  return delay;
 }
 
 float ease(float p) {
+  float eased = p;
   if (uMode.z < 0.5) {
-    return p;
+    eased = p;
+  } else if (uMode.z < 1.5) {
+    eased = p * p * (3.0 - 2.0 * p);
+  } else {
+    float q = 1.0 - p;
+    eased = 1.0 - q * q * q;
   }
-  if (uMode.z < 1.5) {
-    return p * p * (3.0 - 2.0 * p);
-  }
-  float q = 1.0 - p;
-  return 1.0 - q * q * q;
+  return eased;
 }
 
 float shapeDistance(vec2 q, vec4 s, float pixel) {
   float h = s.y + s.w * pixel;
+  float dist = 0.0;
   if (s.x < 0.5) {
     vec2 a = abs(q) - vec2(h - s.z);
-    return length(max(a, 0.0)) + min(max(a.x, a.y), 0.0) - s.z;
+    dist = length(max(a, 0.0)) + min(max(a.x, a.y), 0.0) - s.z;
+  } else if (s.x < 1.5) {
+    dist = length(q) - h;
+  } else {
+    dist = (abs(q.x) + abs(q.y) - h) * 0.70710678;
   }
-  if (s.x < 1.5) {
-    return length(q) - h;
-  }
-  return (abs(q.x) + abs(q.y) - h) * 0.70710678;
+  return dist;
 }
 
+/// Every path ends at the one write of fragColor and the texture is sampled
+/// outside any branch (flutter/flutter#190809: texture samplers next to
+/// several returns may not compile on Windows).
 void main() {
   vec2 p = FlutterFragCoord().xy - uGrid.xy;
   float n = uGrid.z;
   vec2 cell = floor(p / kUnit);
-  if (cell.x < -1.0 || cell.y < -1.0 || cell.x > n || cell.y > n) {
-    fragColor = vec4(0.0);
-    return;
-  }
+  bool near = cell.x >= -1.0 && cell.y >= -1.0 && cell.x <= n && cell.y <= n;
   cell = clamp(cell, vec2(0.0), vec2(n - 1.0));
   float state = texture(uState, (cell + 0.5) / n).r;
-  if (state < 0.25) {
-    fragColor = vec4(0.0);
-    return;
+  float cover = 0.0;
+  if (near && state >= 0.25) {
+    float spread = max(uTiming.y, 0.0001);
+    float delay = delayOf(cell, n);
+    float progress = ease(clamp((uTiming.x - delay * (1.0 - spread)) / spread,
+                                0.0, 1.0));
+    float shown = uTiming.w > 0.0 ? progress : 1.0 - progress;
+    if (state < 0.75) {
+      shown = 1.0;
+    }
+    float v = mix(uTiming.z, 1.0, shown);
+    float alpha = uMode.y > 0.5 && uMode.y < 1.5 ? 1.0 : v;
+    float scale = uMode.y < 0.5 ? 1.0 : v;
+    if (scale >= 0.001) {
+      float pixel = uGrid.w;
+      vec2 q = (p - (cell + 0.5) * kUnit) / scale;
+      float dist = 0.0;
+      if (uMode.w < 0.5) {
+        dist = shapeDistance(q, vec4(0.0, kUnit * 0.5, 0.0, 1.0), pixel);
+      } else {
+        float a = shapeDistance(q, uShapeA, pixel);
+        float b = shapeDistance(q, uShapeB, pixel);
+        dist = mix(a, b, uMorph * progress);
+      }
+      cover = clamp(0.5 - dist * scale / pixel, 0.0, 1.0) * alpha;
+    }
   }
-  float spread = max(uTiming.y, 0.0001);
-  float delay = delayOf(cell, n);
-  float progress = ease(clamp((uTiming.x - delay * (1.0 - spread)) / spread,
-                              0.0, 1.0));
-  float shown = uTiming.w > 0.0 ? progress : 1.0 - progress;
-  if (state < 0.75) {
-    shown = 1.0;
-  }
-  float v = mix(uTiming.z, 1.0, shown);
-  float alpha = uMode.y > 0.5 && uMode.y < 1.5 ? 1.0 : v;
-  float scale = uMode.y < 0.5 ? 1.0 : v;
-  if (scale < 0.001) {
-    fragColor = vec4(0.0);
-    return;
-  }
-  float pixel = uGrid.w;
-  vec2 q = (p - (cell + 0.5) * kUnit) / scale;
-  float dist;
-  if (uMode.w < 0.5) {
-    dist = shapeDistance(q, vec4(0.0, kUnit * 0.5, 0.0, 1.0), pixel);
-  } else {
-    float a = shapeDistance(q, uShapeA, pixel);
-    float b = shapeDistance(q, uShapeB, pixel);
-    dist = mix(a, b, uMorph * progress);
-  }
-  float cover = clamp(0.5 - dist * scale / pixel, 0.0, 1.0) * alpha;
   fragColor = vec4(cover);
 }
