@@ -25,6 +25,28 @@ constexpr bool operator==(const Rgba& x, const Rgba& y) {
   return x.r == y.r && x.g == y.g && x.b == y.b && x.a == y.a;
 }
 
+/// A linear gradient across the whole canvas (ADR 0028), laid out as
+/// quail_flutter lays a gradient brush across a code's bounds.
+struct Gradient {
+  /// Bit (1 << role) set: layers of that role (0 to 6; the decoration edge
+  /// counts as decoration) are filled with the gradient.
+  uint32_t roles = 0;
+  /// Direction in 1/65536 of a turn: 0 runs left to right, 16384 top to
+  /// bottom.
+  int32_t angle = 0;
+  /// Colours from start to end; fewer than two means no gradient.
+  std::vector<Rgba> colors;
+  /// Offsets 0 to 65536, one per colour; empty spaces them evenly.
+  std::vector<int32_t> stops;
+};
+
+/// Whether `gradient` fills the layers of `role`.
+constexpr bool GradientFills(const Gradient& gradient,
+                             geometry::LayerRole role) {
+  return gradient.colors.size() >= 2 &&
+         ((gradient.roles >> static_cast<uint32_t>(role)) & 1U) != 0;
+}
+
 /// Colours shared by the SVG and PDF exporters.
 struct ExportStyle {
   /// Fill per layer role (index = geometry::LayerRole).
@@ -40,6 +62,9 @@ struct ExportStyle {
   /// fills each subpath with entry slot % size. Empty: every layer takes
   /// its role's fill.
   std::vector<Rgba> palette;
+  /// A linear gradient for some layers; the SVG draws it, the PDF fills
+  /// those layers with its first colour.
+  Gradient gradient;
 };
 
 /// Layers grouped by fill colour, in first-seen order, so that each fill is
@@ -49,6 +74,9 @@ struct FillGroup {
   std::vector<const geometry::Path*> paths;
   /// The group is filled with the non-zero rule (ADR 0025).
   bool nonzero = false;
+  /// The group is filled with the style's gradient, `fill` being its first
+  /// colour (ADR 0028).
+  bool gradient = false;
 };
 
 /// The decoration edge layer of `geometry`, drawn clipped to the outline

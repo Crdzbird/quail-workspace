@@ -193,6 +193,24 @@ TEST(Silhouette, WidestPlacementPutsTheCodeInsideAnyFigure) {
   }
 }
 
+TEST(Silhouette, PolygonTestHoldsOnLargeCanvases) {
+  const SilhouetteSpec hexagon{.kind = SilhouetteKind::kPolygon,
+                               .param = 0,
+                               .points = test::OutlinePoints("hexagon"),
+                               .fit = SilhouetteFit::kSymbol};
+  for (const int64_t den : {int64_t{69}, int64_t{70656}, int64_t{1} << 24}) {
+    const int64_t right = (hexagon.points[2] * den) / kShapeOne;
+    EXPECT_TRUE(ShapeContains(hexagon, right - (den / 64), den / 2, den))
+        << den;
+    EXPECT_FALSE(ShapeContains(hexagon, right + (den / 64), den / 2, den))
+        << den;
+    EXPECT_FALSE(
+        ShapeContains(hexagon, right + (den / 64), (den * 4) / 10, den))
+        << den;
+    EXPECT_TRUE(ShapeContains(hexagon, den / 2, den / 2, den)) << den;
+  }
+}
+
 TEST(Silhouette, SquareCodesGetAnOutlineOnlyWithPadding) {
   const encoder::QrCode code = Code(1);
   GeometryOptions o;

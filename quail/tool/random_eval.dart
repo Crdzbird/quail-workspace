@@ -26,7 +26,10 @@ void main() {
       final watch = Stopwatch()..start();
       final look = randomizer.look(data, seed: seed * 7919, logo: seed.isOdd);
       ms += watch.elapsedMilliseconds;
-      final moved = look.seed - seed * 7919;
+      final moved = [
+        for (var i = 0; i < QrRandomizer.tries; i++)
+          if (QrRandomizer.retrySeed(seed * 7919, i) == look.seed) i,
+      ].first;
       rerolls[moved] = (rerolls[moved] ?? 0) + 1;
       good += look.inside && look.report.verdict == QrScanVerdict.ok ? 1 : 0;
       final code = QrEncoder(options: look.encodeOptions).encode(data);

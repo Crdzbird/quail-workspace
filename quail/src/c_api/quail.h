@@ -16,7 +16,7 @@ extern "C" {
 
 /// Major and minor version of the C ABI. qr_abi_version() packs them as
 /// (major << 16) | minor. The Dart side refuses a different major version.
-enum qr_abi_version_parts { QR_ABI_MAJOR = 0, QR_ABI_MINOR = 12 };
+enum qr_abi_version_parts { QR_ABI_MAJOR = 0, QR_ABI_MINOR = 13 };
 
 /// Status codes returned by every fallible function.
 enum qr_status_code {
@@ -326,6 +326,25 @@ typedef struct qr_export_options {
   const qr_rgba* palette;
   /// Entries in palette, 0 to 16.
   int32_t palette_length;
+  /// Linear gradient (ABI 0.13, ADR 0028): layer roles 0 to 6 whose bit
+  /// (1 << role) is set are filled with it instead of their fill; palette
+  /// layers keep the palette when one is given. The SVG draws the
+  /// gradient; the PDF fills those layers with its first colour. Bits 7
+  /// and up must be 0.
+  uint32_t gradient_roles;
+  /// Direction in 1/65536 of a turn: 0 runs left to right, 16384 top to
+  /// bottom. The gradient runs across the canvas through its centre, from
+  /// the centre minus (width / 2 * cos, height / 2 * sin) to the centre
+  /// plus them.
+  int32_t gradient_angle;
+  /// Gradient colours from start to end (may be NULL when
+  /// gradient_length is 0).
+  const qr_rgba* gradient_colors;
+  /// Offsets of the colours, 0 to 65536 and never decreasing, one per
+  /// colour; NULL spaces them evenly.
+  const int32_t* gradient_stops;
+  /// Colours in the gradient: 0 (none) or 2 to 16.
+  int32_t gradient_length;
 } qr_export_options;
 
 /// Writes the path IR in `ir` as an SVG document into *out_svg.

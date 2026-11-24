@@ -45,28 +45,34 @@ QrStyle rollStyle(Mix32 rng, QrRandomOptions o, int paletteSize) {
   );
   final radius = rng.step(0.1, 0.5, 8);
   final max = maxEyeRadius(o);
+  final frame = _eye(rng, rng.pick(frameChoices(o)), max);
+  final ball = _eye(rng, rng.pick(ballChoices(o)), max / 2);
+  final alignmentFrame = _eye(
+    rng,
+    rng.pick(_drawn(frameChoices(o))),
+    1,
+    mirror: false,
+  );
+  final alignmentBall = _eye(
+    rng,
+    rng.pick(_drawn(ballChoices(o))),
+    0.5,
+    mirror: false,
+  );
+  final outline = rng.pick(outlineChoices(o));
   return QrStyle(
     data: ModuleStyle(shape: shape, scale: scale, radius: radius),
-    finderFrame: _eye(rng, rng.pick(frameChoices(o)), max),
-    finderBall: _eye(rng, rng.pick(ballChoices(o)), max / 2),
-    alignmentFrame: _eye(
-      rng,
-      rng.pick(_drawn(frameChoices(o))),
-      1,
-      mirror: false,
-    ),
-    alignmentBall: _eye(
-      rng,
-      rng.pick(_drawn(ballChoices(o))),
-      0.5,
-      mirror: false,
-    ),
-    silhouette: rng.pick(outlineChoices(o)),
+    finderFrame: frame,
+    finderBall: ball,
+    alignmentFrame: alignmentFrame,
+    alignmentBall: alignmentBall,
+    silhouette: outline,
     silhouetteFit: rng.pick(fitChoices(o)),
     decoration: rng.pick(decorationChoices(o)),
     ringBand: 2 + rng.below(5),
     decorationSeed: rng.next(),
     paletteSize: paletteSize,
     paletteSeed: rng.next(),
+    outerPadding: paddingOf(outline, o),
   );
 }

@@ -25,6 +25,11 @@ const CStruct exportOptionsStruct = CStruct('qr_export_options', [
   CField('background_shape', CType.i32),
   CField('palette', CType.pointer),
   CField('palette_length', CType.i32),
+  CField('gradient_roles', CType.u32),
+  CField('gradient_angle', CType.i32),
+  CField('gradient_colors', CType.pointer),
+  CField('gradient_stops', CType.pointer),
+  CField('gradient_length', CType.i32),
 ]);
 
 /// `qr_encode_options`.

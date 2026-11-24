@@ -54,3 +54,10 @@ Ring decoration (ADR 0026), wrong payloads: 0
 
 Every image decodes with both readers, so ring decoration is inside the
 safe envelope with any outline, fit and band.
+
+## Re-run for ADR 0028 (2026-11-24)
+
+Same machine and command after ring dashes were made to end where their
+round ends meet the outline and the polygon outline test was made exact
+on large canvases: every table above came out identical (1152 of 1152
+images decode with each reader, 0 wrong payloads), in about 42 seconds.

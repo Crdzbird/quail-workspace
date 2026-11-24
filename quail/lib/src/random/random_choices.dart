@@ -83,3 +83,14 @@ List<LogoShape> logoChoices(QrRandomOptions o) =>
 /// Logo share range: 15 to 25 percent inside the envelope.
 ({double min, double max}) logoShareRange(QrRandomOptions o) =>
     o.logoShare ?? (_safe(o) ? (min: 0.15, max: 0.25) : (min: 0.1, max: 0.3));
+
+/// Outer padding of a look with [outline]: the caller's, or 2 modules
+/// around any outline but the square, so nothing drawn reaches the edge of
+/// the canvas (ADR 0028). Throws an [ArgumentError] outside 0 to 16.
+int paddingOf(QrSilhouette outline, QrRandomOptions o) {
+  final padding = o.outerPadding ?? (outline == QrSilhouette.square ? 0 : 2);
+  if (padding < 0 || padding > 16) {
+    throw ArgumentError.value(padding, 'outerPadding', 'must be 0 to 16');
+  }
+  return padding;
+}

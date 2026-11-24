@@ -58,6 +58,46 @@ bool InSquircle(int64_t nx, int64_t ny, int64_t den, int32_t n) {
   return PowerQ16(u, n) + PowerQ16(v, n) <= kShapeOne;
 }
 
+/// The magnitude of a product of two values under 2^63, in two words.
+struct Wide {
+  uint64_t hi;
+  uint64_t lo;
+};
+
+Wide Multiply(uint64_t a, uint64_t b) {
+  constexpr uint64_t kLow = 0xFFFFFFFFU;
+  const uint64_t p00 = (a & kLow) * (b & kLow);
+  const uint64_t p01 = (a & kLow) * (b >> 32U);
+  const uint64_t p10 = (a >> 32U) * (b & kLow);
+  const uint64_t p11 = (a >> 32U) * (b >> 32U);
+  const uint64_t mid = (p00 >> 32U) + (p01 & kLow) + (p10 & kLow);
+  return {
+      .hi = p11 + (p01 >> 32U) + (p10 >> 32U) + (mid >> 32U),
+      .lo = (mid << 32U) | (p00 & kLow),
+  };
+}
+
+}
+
+bool ProductLess(int64_t a, int64_t b, int64_t c, int64_t d) {
+  const bool left_negative = a != 0 && b != 0 && ((a < 0) != (b < 0));
+  const bool right_negative = c != 0 && d != 0 && ((c < 0) != (d < 0));
+  if (left_negative != right_negative) {
+    return left_negative;
+  }
+  const Wide l =
+      Multiply(static_cast<uint64_t>(Abs(a)), static_cast<uint64_t>(Abs(b)));
+  const Wide r =
+      Multiply(static_cast<uint64_t>(Abs(c)), static_cast<uint64_t>(Abs(d)));
+  if (l.hi == r.hi && l.lo == r.lo) {
+    return false;
+  }
+  const bool smaller = l.hi != r.hi ? l.hi < r.hi : l.lo < r.lo;
+  return left_negative ? !smaller : smaller;
+}
+
+namespace {
+
 bool InPolygon(const std::vector<int32_t>& p, int64_t nx, int64_t ny,
                int64_t den) {
   const std::size_t count = p.size() / 2;
@@ -72,9 +112,10 @@ bool InPolygon(const std::vector<int32_t>& p, int64_t nx, int64_t ny,
     if ((ay > py) == (by > py)) {
       continue;
     }
-    const int64_t lhs = (px - ax) * (by - ay);
-    const int64_t rhs = (bx - ax) * (py - ay);
-    if ((by > ay) ? lhs < rhs : lhs > rhs) {
+    const bool left = (by > ay)
+                          ? ProductLess(px - ax, by - ay, bx - ax, py - ay)
+                          : ProductLess(bx - ax, py - ay, px - ax, by - ay);
+    if (left) {
       inside = !inside;
     }
   }

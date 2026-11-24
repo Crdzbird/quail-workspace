@@ -5,6 +5,9 @@
 #include <cstddef>
 #include <cstdint>
 #include <initializer_list>
+#include <string>
+
+#include "geometry/fixed_trig.h"
 
 namespace quail::exporter {
 namespace {
@@ -159,9 +162,12 @@ std::string ClipId(const std::string& d) {
 }
 
 std::string PathElement(const Rgba& fill, const std::string& data,
-                        bool nonzero = false) {
-  std::string out = "<path fill=\"" + Hex(fill) + "\"";
-  if (fill.a < 255) {
+                        bool nonzero = false,
+                        const std::string& gradient = "") {
+  std::string out = "<path fill=\"" +
+                    (gradient.empty() ? Hex(fill) : "url(#" + gradient + ")") +
+                    "\"";
+  if (gradient.empty() && fill.a < 255) {
     out +=
         " fill-opacity=\"" + FormatDecimal((fill.a * 10000LL) / 255, 4) + "\"";
   }
@@ -169,6 +175,51 @@ std::string PathElement(const Rgba& fill, const std::string& data,
          (nonzero ? R"( fill-rule="nonzero" d=")"
                   : R"( fill-rule="evenodd" d=")") +
          data + "\"/>";
+}
+
+bool UsesGradient(const Fills& fills) {
+  for (const auto* list : {&fills.groups, &fills.edge}) {
+    for (const FillGroup& group : *list) {
+      if (group.gradient) {
+        return true;
+      }
+    }
+  }
+  return false;
+}
+
+/// The stops and end points of `gradient` across the canvas of `geometry`:
+/// from the centre minus half the width times the cosine and half the
+/// height times the sine of its angle to the centre plus those (ADR 0028).
+std::string GradientBody(const geometry::Geometry& geometry,
+                         const Gradient& gradient) {
+  const int64_t cx = geometry.width / 2;
+  const int64_t cy = geometry.height / 2;
+  const int64_t dx = geometry::RoundQ30(cx * geometry::CosQ30(gradient.angle));
+  const int64_t dy = geometry::RoundQ30(cy * geometry::SinQ30(gradient.angle));
+  std::string out =
+      R"( gradientUnits="userSpaceOnUse" x1=")" + std::to_string(cx - dx) +
+      "\" y1=\"" + std::to_string(cy - dy) + "\" x2=\"" +
+      std::to_string(cx + dx) + "\" y2=\"" + std::to_string(cy + dy) + "\">";
+  const auto last = static_cast<int64_t>(gradient.colors.size()) - 1;
+  for (int64_t i = 0; i <= last; ++i) {
+    const auto at = static_cast<std::size_t>(i);
+    const int64_t offset = gradient.stops.size() == gradient.colors.size()
+                               ? gradient.stops.at(at)
+                               : (i * geometry::kTurn) / last;
+    const Rgba& c = gradient.colors.at(at);
+    out +=
+        "<stop offset=\"" +
+        FormatDecimal(
+            ((offset * 10000) + (geometry::kTurn / 2)) / geometry::kTurn, 4) +
+        "\" stop-color=\"" + Hex(c) + "\"";
+    if (c.a < 255) {
+      out +=
+          " stop-opacity=\"" + FormatDecimal((c.a * 10000LL) / 255, 4) + "\"";
+    }
+    out += "/>";
+  }
+  return out;
 }
 
 }
@@ -205,12 +256,20 @@ std::string ExportSvg(const geometry::Geometry& geometry,
     out += PathElement(options.style.background, data.str());
   }
   const Fills fills = GroupByFill(geometry, options.style);
+  std::string gradient;
+  if (UsesGradient(fills)) {
+    const std::string body = GradientBody(geometry, options.style.gradient);
+    gradient = "quail-gradient-" + ClipId(body);
+    out += "<defs><linearGradient id=\"" + gradient + "\"" + body +
+           "</linearGradient></defs>";
+  }
   for (const FillGroup& group : fills.groups) {
     PathData data;
     for (const geometry::Path* path : group.paths) {
       data.Append(*path);
     }
-    out += PathElement(group.fill, data.str(), group.nonzero);
+    out += PathElement(group.fill, data.str(), group.nonzero,
+                       group.gradient ? gradient : "");
   }
   if (EdgeLayer(geometry) != nullptr) {
     PathData clip;
@@ -223,7 +282,8 @@ std::string ExportSvg(const geometry::Geometry& geometry,
       for (const geometry::Path* path : group.paths) {
         cells.Append(*path);
       }
-      out += PathElement(group.fill, cells.str(), group.nonzero);
+      out += PathElement(group.fill, cells.str(), group.nonzero,
+                         group.gradient ? gradient : "");
     }
     out += "</g>";
   }

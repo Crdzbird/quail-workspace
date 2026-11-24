@@ -14,22 +14,32 @@ namespace quail::exporter {
 namespace {
 
 void AddFill(std::vector<FillGroup>& groups, const Rgba& fill,
-             const geometry::Path* path, bool nonzero) {
+             const geometry::Path* path, bool nonzero, bool gradient = false) {
   for (FillGroup& group : groups) {
-    if (group.fill == fill && group.nonzero == nonzero) {
+    if (group.fill == fill && group.nonzero == nonzero &&
+        group.gradient == gradient) {
       group.paths.push_back(path);
       return;
     }
   }
-  groups.push_back({.fill = fill, .paths = {path}, .nonzero = nonzero});
+  groups.push_back({
+      .fill = fill,
+      .paths = {path},
+      .nonzero = nonzero,
+      .gradient = gradient,
+  });
 }
 
 void AddLayerFills(std::vector<FillGroup>& groups,
                    std::deque<geometry::Path>& owned,
-                   const geometry::Layer& layer, const Rgba& fill,
+                   const geometry::Layer& layer, geometry::LayerRole role,
                    const ExportStyle& style) {
   if (!layer.palette || style.palette.empty()) {
-    AddFill(groups, fill, &layer.path, layer.nonzero);
+    const bool gradient = GradientFills(style.gradient, role);
+    AddFill(groups,
+            gradient ? style.gradient.colors.front()
+                     : style.fills.at(static_cast<std::size_t>(role)),
+            &layer.path, layer.nonzero, gradient);
     return;
   }
   std::vector<geometry::Path> slots = geometry::SplitByGroup(layer.path);
@@ -51,8 +61,8 @@ Fills GroupByFill(const geometry::Geometry& geometry,
   for (const auto& layer : geometry.layers) {
     const bool edge = layer.role == geometry::LayerRole::kDecorationEdge;
     const auto role = edge ? geometry::LayerRole::kDecoration : layer.role;
-    AddLayerFills(edge ? fills.edge : fills.groups, fills.owned, layer,
-                  style.fills.at(static_cast<std::size_t>(role)), style);
+    AddLayerFills(edge ? fills.edge : fills.groups, fills.owned, layer, role,
+                  style);
   }
   return fills;
 }

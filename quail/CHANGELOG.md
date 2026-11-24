@@ -9,6 +9,21 @@
   or pin each part. The same seed gives the same look everywhere. The
   default `QrRandomSafety.scannable` keeps every look inside the safe
   envelope with an ok analyzer verdict; `anything` reports instead.
+- Linear gradients in the SVG export (ADR 0028, C ABI 0.13):
+  `QrLinearGradient` and `QrExportOptions.gradient` fill every layer
+  without its own fill; `QrRandomLook.exportOptions()`
+  (`QrRandomLookExport`) maps a look's colours, gradients included. The
+  PDF still uses the gradient's first colour. Stops that do not match the
+  colours one to one throw an `ArgumentError`.
+- Random looks with an outline get 2 modules of outer padding, so nothing
+  reaches the edge of the canvas; `QrRandomOptions.outerPadding` (0 to 16)
+  sets it, and 0 keeps the canvas of earlier builds.
+- The scannable mode re-rolls with `QrRandomizer.retrySeed` instead of
+  seed + 1, so neighbouring seeds no longer share a look; a look's `seed`
+  still gives it back. Looks that re-rolled differ from earlier builds.
+- Fixed: ring dashes stay inside the outline (their round ends crossed it
+  by up to half a stroke), and the polygon outline test no longer
+  overflows on canvases wider than about 45 modules.
 
 ## 0.0.14-dev.0
 

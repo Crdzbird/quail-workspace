@@ -39,6 +39,22 @@ void main() {
     expect(svg, contains('<title>$_url</title>'));
   });
 
+  test('the SVG of a gradient look keeps its gradient', () {
+    final look = _url.randomLook(
+      seed: 5,
+      options: const QrRandomOptions(
+        colors: QrRandomColors(modes: [QrFillMode.linearGradient]),
+      ),
+    );
+    final svg = svgOf(_url, look);
+    String hex(QrColor c) =>
+        '#${(c.argb & 0xFFFFFF).toRadixString(16).padLeft(6, '0')}';
+    expect(svg, contains('<linearGradient '));
+    for (final f in look.colors.fills) {
+      expect(svg, contains('stop-color="${hex(f)}"'));
+    }
+  });
+
   testWidgets('the popup shows a look for the address and re-rolls', (
     tester,
   ) async {

@@ -2,6 +2,7 @@
 #include "geometry/rings.h"
 
 #include <algorithm>
+#include <cstddef>
 #include <cstdint>
 #include <cstdlib>
 
@@ -81,6 +82,94 @@ void Dash(Path& path, const RingSpec& s, int64_t r, int32_t a0, int32_t a1) {
   path.Close();
 }
 
+/// Points tested on a circle around each sampled point of a dash.
+constexpr int32_t kDiscPoints = 16;
+
+/// Radius of the tested circle for a dash of half width `half`: the
+/// polygon through its points holds the stroke's disc (1 / cos(pi / 16) is
+/// under 1.02), and 32 units more cover the chords of a drawn squircle.
+int64_t DiscRadius(int64_t half) { return half + ((half * 2) / 100) + 32; }
+
+bool InOutline(const SilhouetteSpec& outline, const RingSpec& s, int64_t x,
+               int64_t y) {
+  return ShapeContains(outline, x - s.outline_at, y - s.outline_at,
+                       s.outline_span);
+}
+
+/// Whether a vertex of a polygon outline lies within `radius` of (x, y),
+/// where a concave corner could reach into the stroke between the tested
+/// points.
+bool NearVertex(const SilhouetteSpec& outline, const RingSpec& s, int64_t x,
+                int64_t y, int64_t radius) {
+  if (outline.kind != SilhouetteKind::kPolygon) {
+    return false;
+  }
+  for (std::size_t i = 0; i + 1 < outline.points.size(); i += 2) {
+    const int64_t dx =
+        s.outline_at +
+        ((outline.points[i] * int64_t{s.outline_span}) / kShapeOne) - x;
+    const int64_t dy =
+        s.outline_at +
+        ((outline.points[i + 1] * int64_t{s.outline_span}) / kShapeOne) - y;
+    if ((dx * dx) + (dy * dy) <= radius * radius) {
+      return true;
+    }
+  }
+  return false;
+}
+
+/// Units by which a sample must clear every polygon edge to skip the
+/// tested circle: vertices are rounded down to whole units (under 1.5
+/// units off) and the circle's points to the nearest unit (under 1), so
+/// with this margin the circle and every vertex lie inside and away from
+/// the sample, and both tests would pass anyway.
+constexpr int64_t kClearMargin = 4;
+
+/// Whether the segment from (ax, ay) to (bx, by) stays at least `radius`
+/// from the origin, exactly.
+bool SegmentClear(int64_t ax, int64_t ay, int64_t bx, int64_t by,
+                  int64_t radius) {
+  const int64_t ex = bx - ax;
+  const int64_t ey = by - ay;
+  const int64_t along = -((ax * ex) + (ay * ey));
+  const int64_t length = (ex * ex) + (ey * ey);
+  if (along <= 0) {
+    return (ax * ax) + (ay * ay) >= radius * radius;
+  }
+  if (along >= length) {
+    return (bx * bx) + (by * by) >= radius * radius;
+  }
+  const int64_t cross = (ax * by) - (ay * bx);
+  return !ProductLess(cross, cross, radius * radius, length);
+}
+
+/// Whether every edge of a polygon outline, with its vertices placed as
+/// NearVertex places them, stays at least `radius` from (x, y). Most
+/// samples of a dash are far inside the outline; this one pass over the
+/// edges spares them the tested circle (ADR 0028).
+bool ClearOfEdges(const SilhouetteSpec& outline, const RingSpec& s, int64_t x,
+                  int64_t y, int64_t radius) {
+  const std::size_t n = outline.points.size() / 2;
+  const auto at = [&](std::size_t i, std::size_t k, int64_t from) {
+    return s.outline_at +
+           ((outline.points[(2 * i) + k] * int64_t{s.outline_span}) /
+            kShapeOne) -
+           from;
+  };
+  for (std::size_t i = 0; i < n; ++i) {
+    const std::size_t j = (i + 1) % n;
+    if (!SegmentClear(at(i, 0, x), at(i, 1, y), at(j, 0, x), at(j, 1, y),
+                      radius)) {
+      return false;
+    }
+  }
+  return true;
+}
+
+/// Whether the dash may cover angle `a` of the ring of radius `r`: the
+/// centre line keeps half the stroke clear of the protected square, and
+/// the whole round end drawn there stays inside the outline, so no dash
+/// reaches past it (ADR 0028).
 bool Keep(const SilhouetteSpec& outline, const RingSpec& s, int64_t r,
           int32_t a) {
   const int64_t dx = RoundQ30(r * CosQ30(a));
@@ -89,8 +178,24 @@ bool Keep(const SilhouetteSpec& outline, const RingSpec& s, int64_t r,
   if (std::max(std::abs(dx), std::abs(dy)) < reach) {
     return false;
   }
-  return ShapeContains(outline, s.cx + dx - s.outline_at,
-                       s.cy + dy - s.outline_at, s.outline_span);
+  const int64_t x = s.cx + dx;
+  const int64_t y = s.cy + dy;
+  if (!InOutline(outline, s, x, y)) {
+    return false;
+  }
+  const int64_t radius = DiscRadius(s.stroke / 2);
+  if (outline.kind == SilhouetteKind::kPolygon &&
+      ClearOfEdges(outline, s, x, y, radius + kClearMargin)) {
+    return true;
+  }
+  for (int32_t k = 0; k < kDiscPoints; ++k) {
+    const int32_t turn = k * (kTurn / kDiscPoints);
+    if (!InOutline(outline, s, x + RoundQ30(radius * CosQ30(turn)),
+                   y + RoundQ30(radius * SinQ30(turn)))) {
+      return false;
+    }
+  }
+  return !NearVertex(outline, s, x, y, radius);
 }
 
 /// Adds the parts of the dash from `a0` to `a1` that Keep allows.
