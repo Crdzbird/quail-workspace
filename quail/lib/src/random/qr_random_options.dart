@@ -23,6 +23,7 @@ final class QrRandomOptions {
     QrRandomColors colors,
     List<LogoShape>? logoShapes,
     ({double min, double max})? logoShare,
+    int? outerPadding,
   }) = QrRandomOptions._;
 
   const new _({
@@ -37,6 +38,7 @@ final class QrRandomOptions {
     this.colors = const QrRandomColors(),
     this.logoShapes,
     this.logoShare,
+    this.outerPadding,
   });
 
   /// Scannable (default) or anything.
@@ -71,4 +73,9 @@ final class QrRandomOptions {
 
   /// Logo width as a share of the code's, when a logo is asked for.
   final ({double min, double max})? logoShare;
+
+  /// Empty modules between the outline and the edge of the canvas, 0 to
+  /// 16; null gives 2 to every look with an outline and 0 to a square one,
+  /// whose quiet zone is already inside its canvas (ADR 0028).
+  final int? outerPadding;
 }
