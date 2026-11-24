@@ -77,8 +77,8 @@ Wide Multiply(uint64_t a, uint64_t b) {
   };
 }
 
-/// Whether a * b < c * d, exactly: the products of large outlines need
-/// more than 64 bits (ADR 0028).
+}
+
 bool ProductLess(int64_t a, int64_t b, int64_t c, int64_t d) {
   const bool left_negative = a != 0 && b != 0 && ((a < 0) != (b < 0));
   const bool right_negative = c != 0 && d != 0 && ((c < 0) != (d < 0));
@@ -95,6 +95,8 @@ bool ProductLess(int64_t a, int64_t b, int64_t c, int64_t d) {
   const bool smaller = l.hi != r.hi ? l.hi < r.hi : l.lo < r.lo;
   return left_negative ? !smaller : smaller;
 }
+
+namespace {
 
 bool InPolygon(const std::vector<int32_t>& p, int64_t nx, int64_t ny,
                int64_t den) {

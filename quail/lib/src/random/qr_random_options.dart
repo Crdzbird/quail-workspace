@@ -76,6 +76,7 @@ final class QrRandomOptions {
 
   /// Empty modules between the outline and the edge of the canvas, 0 to
   /// 16; null gives 2 to every look with an outline and 0 to a square one,
-  /// whose quiet zone is already inside its canvas (ADR 0028).
+  /// whose quiet zone is already inside its canvas (ADR 0028). Looks
+  /// throw an [ArgumentError] when it is outside 0 to 16.
   final int? outerPadding;
 }

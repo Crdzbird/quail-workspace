@@ -26,6 +26,14 @@ Future<void> main() async {
       final look = QrRandomizer(options).look(_payload, seed: 9);
       expect(look.style.outerPadding, padding);
     }
+    for (final padding in [-1, 17]) {
+      expect(
+        () =>
+            QrRandomizer(QrRandomOptions(outerPadding: padding))
+                .look(_payload, seed: 9),
+        throwsArgumentError,
+      );
+    }
   });
 
   test('nothing a random look draws leaves its canvas', () {

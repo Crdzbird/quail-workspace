@@ -47,6 +47,10 @@ Read from the source on 2026-11-24:
   the outline (16 points; their polygon holds the stroke's disc) and, for
   polygon outlines, no outline vertex lies within that radius, so concave
   corners cannot reach in between the points.
+- A sample whose exact distance to every edge of a polygon outline is at
+  least that radius plus 4 units skips the circle: rounding moves the
+  vertices and the circle's points by under 2.5 units together, so both
+  tests would pass anyway and the dashes are the same.
 - `InPolygon` compares the products exactly in 128 bits (two 64-bit
   words), so the test holds on any canvas. Every result that did not
   overflow before is the same.
@@ -69,11 +73,14 @@ Read from the source on 2026-11-24:
   `QrExportOptions.gradient`, which fills every layer missing from
   `fills`, in place of `foreground`. `QrRandomLook.exportOptions()`
   (extension `QrRandomLookExport`) maps a look's colours to export
-  options; the browser extension's SVG download uses it.
+  options; the browser extension's SVG download uses it. A gradient whose
+  `stops` do not match its colours one to one throws an `ArgumentError`
+  before the core is called, which reads one stop per colour.
 
 ### Outer padding of random looks
 
-- `QrRandomOptions.outerPadding` (0 to 16). Null gives 2 modules to every
+- `QrRandomOptions.outerPadding` (0 to 16; other values throw an
+  `ArgumentError` when a look is made). Null gives 2 modules to every
   look with an outline and 0 to a square one, whose quiet zone is already
   inside its canvas. ojo already pads its looks by 2.
 - The padding is not drawn from the generator, so every other part of a
@@ -117,6 +124,11 @@ Read from the source on 2026-11-24:
   canvas bounds, gradient export and layout tests.
 - Shader: `test/motion/shader_source_test.dart`; impellerc on the old file
   prints the warning, on the new file nothing.
+- Ring build time (Dart VM, mean of 5 builds, rings with band 6 and bars
+  at 0.6): circle 1.3 ms before ADR 0028 and 1.2 ms after, heart 2.0 ms
+  and 3.5 ms, a 256-point custom outline 5.9 ms and 8.2 ms. Without the
+  edge-distance shortcut the heart took 12.3 ms and the 256-point outline
+  22.7 ms; the shortcut leaves every golden hash as it was.
 
 ## Consequences
 

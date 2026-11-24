@@ -61,6 +61,10 @@ struct SilhouetteSpec {
 /// Whether `spec` is in range.
 bool ValidSilhouette(const SilhouetteSpec& spec);
 
+/// Whether a * b < c * d, exactly, for factors of magnitude under 2^63:
+/// the products of large outlines need more than 64 bits (ADR 0028).
+bool ProductLess(int64_t a, int64_t b, int64_t c, int64_t d);
+
 /// Whether the point (nx / den, ny / den) of the unit square lies inside
 /// the outline. Exact integer arithmetic (ADR 0005).
 bool ShapeContains(const SilhouetteSpec& spec, int64_t nx, int64_t ny,

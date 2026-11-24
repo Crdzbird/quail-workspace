@@ -1,7 +1,7 @@
 # quail C ABI
 
 The C ABI in `quail/src/c_api/quail.h` is what the Dart package, the WASM
-build and any future wrapper (React, Vue, Svelte, Go) call. ABI version 0.12.
+build and any future wrapper (React, Vue, Svelte, Go) call. ABI version 0.13.
 
 ## Rules
 

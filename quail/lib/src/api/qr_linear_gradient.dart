@@ -16,8 +16,9 @@ final class QrLinearGradient {
   /// Two to sixteen colours from start to end.
   final List<QrColor> colors;
 
-  /// Positions of [colors] from 0 to 1, never decreasing, or null to space
-  /// them evenly.
+  /// Positions of [colors] from 0 to 1, never decreasing, one per colour,
+  /// or null to space them evenly. Exports throw an [ArgumentError] when
+  /// the counts differ.
   final List<double>? stops;
 
   /// Direction in degrees: 0 runs left to right, 90 top to bottom. The

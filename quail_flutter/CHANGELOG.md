@@ -5,6 +5,9 @@
 - `'text'.toRandomQuailCode(seed:, options:, logo:)` (`QuailRandomText`)
   draws a random look; `QrRandomLookPaint` maps a `QrRandomLook` to
   brushes, a background and a `QuailCode`.
+- The module shader returns once per function and samples its texture
+  outside any branch, so `flutter build` no longer warns that it may not
+  compile on Windows (flutter/flutter#190809); what it draws is unchanged.
 
 ## 0.0.9-dev.0
 

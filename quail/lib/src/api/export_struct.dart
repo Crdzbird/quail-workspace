@@ -25,6 +25,9 @@ void _gradient(CoreArena arena, StructRef s, QrExportOptions o) {
     return;
   }
   final stops = g.stops;
+  if (stops != null && stops.length != g.colors.length) {
+    throw ArgumentError.value(stops, 'stops', 'needs one stop per colour');
+  }
   s
     ..setI32(
       'gradient_roles',

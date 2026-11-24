@@ -58,6 +58,17 @@ Future<void> main() async {
         throwsA(isA<QuailException>()),
       );
     }
+    expect(
+      () => g.toSvg(
+        const QrExportOptions(
+          gradient: QrLinearGradient(
+            colors: [_teal, _red, _indigo],
+            stops: [0, 0.5],
+          ),
+        ),
+      ),
+      throwsArgumentError,
+    );
   });
 
   test('a gradient look exports its gradient, eyes and background', () {
