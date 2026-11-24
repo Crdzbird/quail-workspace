@@ -229,3 +229,22 @@ layer entry). `palette` and `palette_length` (0 to 16) in
 entry g % palette_length. Without a palette the per-layer fills apply as
 before. Slots never change the shapes, so `qr_rasterize` draws the same
 image either way.
+
+## Linear gradients in exports (0.13, ADR 0028)
+
+Five fields are appended to `qr_export_options`. `gradient_length` 2 to
+16 (0 off) colours from `gradient_colors`, at `gradient_stops` (0 to
+65536, never decreasing; NULL spaces them evenly), fill every layer role
+whose bit is set in `gradient_roles` (roles 0 to 6; the decoration edge
+counts as decoration) instead of its entry in `fills`. Palette layers keep
+the palette when one is given. `gradient_angle` is in 1/65536 of a turn
+(0 left to right, 16384 top to bottom); the gradient runs through the
+centre of the canvas from the centre minus (width / 2 cos, height / 2 sin)
+to the centre plus them, as quail_flutter lays a gradient brush across a
+code. The SVG writes one `<linearGradient>` in user space; the PDF fills
+those layers with the first colour. Zero-initialised callers get the
+exports of 0.12.
+
+Also in 0.13: ring dashes (0.11) now end where their round ends would
+cross the outline, not where their centre line does, and the polygon
+outline test no longer overflows on canvases wider than about 45 modules.

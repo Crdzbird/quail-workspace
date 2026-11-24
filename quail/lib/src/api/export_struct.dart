@@ -16,6 +16,39 @@ void _color(StructRef out, QrColor c) => out
   ..setU8('b', c.b)
   ..setU8('a', c.a);
 
+/// Units of a turn in the core's angles.
+const int _turn = 65536;
+
+void _gradient(CoreArena arena, StructRef s, QrExportOptions o) {
+  final g = o.gradient;
+  if (g == null) {
+    return;
+  }
+  final stops = g.stops;
+  s
+    ..setI32(
+      'gradient_roles',
+      [
+        for (final role in LayerRole.values.take(7))
+          if (!o.fills.containsKey(role)) 1 << role.index,
+      ].fold(0, (a, b) => a | b),
+    )
+    ..setI32('gradient_angle', (g.angle / 360 * _turn).round() % _turn)
+    ..setPointer(
+      'gradient_colors',
+      arena.bytes([
+        for (final c in g.colors) ...[c.r, c.g, c.b, c.a],
+      ]),
+    )
+    ..setI32('gradient_length', g.colors.length);
+  if (stops != null) {
+    final words = Int32List.fromList([
+      for (final t in stops) (t * _turn).round(),
+    ]);
+    s.setPointer('gradient_stops', arena.bytes(words.buffer.asUint8List()));
+  }
+}
+
 /// Writes [o] as a `qr_export_options` struct in [arena]; its address.
 int exportOptions(CoreArena arena, QrExportOptions o) {
   final title = utf8.encode(o.title);
@@ -41,6 +74,7 @@ int exportOptions(CoreArena arena, QrExportOptions o) {
       ),
     )
     ..setI32('palette_length', o.palette.length);
+  _gradient(arena, s, o);
   for (final role in LayerRole.values.take(8)) {
     _color(s.at('fills', role.index), o.fillOf(role));
   }

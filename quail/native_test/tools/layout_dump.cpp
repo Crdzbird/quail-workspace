@@ -135,6 +135,11 @@ int main() {
   Field("background_shape", offsetof(qr_export_options, background_shape));
   Field("palette", offsetof(qr_export_options, palette));
   Field("palette_length", offsetof(qr_export_options, palette_length));
+  Field("gradient_roles", offsetof(qr_export_options, gradient_roles));
+  Field("gradient_angle", offsetof(qr_export_options, gradient_angle));
+  Field("gradient_colors", offsetof(qr_export_options, gradient_colors));
+  Field("gradient_stops", offsetof(qr_export_options, gradient_stops));
+  Field("gradient_length", offsetof(qr_export_options, gradient_length));
   End();
   Begin("qr_encode_options", sizeof(qr_encode_options));
   Field("struct_size", offsetof(qr_encode_options, struct_size));

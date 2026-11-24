@@ -1,6 +1,7 @@
 import 'package:quail/src/api/layer_role.dart';
 import 'package:quail/src/api/qr_background_shape.dart';
 import 'package:quail/src/api/qr_color.dart';
+import 'package:quail/src/api/qr_linear_gradient.dart';
 
 /// Colours and metadata for SVG and PDF export (R7, R12).
 final class QrExportOptions {
@@ -16,6 +17,7 @@ final class QrExportOptions {
     String title,
     String description,
     List<QrColor> palette,
+    QrLinearGradient? gradient,
   }) = QrExportOptions._;
 
   const new _({
@@ -29,6 +31,7 @@ final class QrExportOptions {
     this.title = '',
     this.description = '',
     this.palette = const [],
+    this.gradient,
   });
 
   /// Default fill of every layer.
@@ -64,4 +67,10 @@ final class QrExportOptions {
   /// Palette colours (ADR 0025), up to 16: layers built with a palette
   /// colour each module with entry `slot % length`; empty keeps [fills].
   final List<QrColor> palette;
+
+  /// A linear gradient (ADR 0028) for every layer missing from [fills],
+  /// in place of [foreground]; palette layers keep [palette] when it is
+  /// set. The SVG draws the gradient; the PDF fills those layers with its
+  /// first colour.
+  final QrLinearGradient? gradient;
 }

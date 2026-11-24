@@ -36,6 +36,41 @@ bool Text(const char* data, int32_t length, std::string& out) {
   return true;
 }
 
+constexpr int32_t kMaxGradient = 16;
+constexpr int32_t kStopEnd = 65536;
+
+/// Reads the gradient of ABI 0.13 (ADR 0028) into `out`.
+bool ToGradient(const qr_export_options& in, quail::exporter::Gradient& out) {
+  const int32_t n = in.gradient_length;
+  if (n < 0 || n == 1 || n > kMaxGradient ||
+      (in.gradient_colors == nullptr && n > 0) ||
+      (in.gradient_roles >> 7U) != 0) {
+    return false;
+  }
+  out = {};
+  if (n == 0) {
+    return true;
+  }
+  const auto count = static_cast<std::size_t>(n);
+  for (const qr_rgba& c : std::span<const qr_rgba>(in.gradient_colors, count)) {
+    out.colors.push_back({.r = c.r, .g = c.g, .b = c.b, .a = c.a});
+  }
+  if (in.gradient_stops != nullptr) {
+    int32_t last = 0;
+    for (const int32_t stop :
+         std::span<const int32_t>(in.gradient_stops, count)) {
+      if (stop < last || stop > kStopEnd) {
+        return false;
+      }
+      out.stops.push_back(stop);
+      last = stop;
+    }
+  }
+  out.roles = in.gradient_roles;
+  out.angle = in.gradient_angle;
+  return true;
+}
+
 bool ToStyle(const qr_export_options& in, quail::exporter::ExportStyle& out) {
   const auto rgba = [](const qr_rgba& c) {
     return quail::exporter::Rgba{.r = c.r, .g = c.g, .b = c.b, .a = c.a};
@@ -58,7 +93,8 @@ bool ToStyle(const qr_export_options& in, quail::exporter::ExportStyle& out) {
   for (const qr_rgba& c : palette) {
     out.palette.push_back(rgba(c));
   }
-  return in.background_radius >= 0 && Flag(in.background_shape);
+  return in.background_radius >= 0 && Flag(in.background_shape) &&
+         ToGradient(in, out.gradient);
 }
 
 }

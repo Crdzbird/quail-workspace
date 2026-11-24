@@ -8,7 +8,7 @@
   "qr_analysis": {"size": 164, "fields": {"struct_size": 0, "score": 4, "verdict": 8, "flags": 12, "wrong_modules": 16, "hidden_modules": 20, "checks": 24}},
   "qr_envelope_input": {"size": 24, "fields": {"struct_size": 0, "logo": 4, "contrast_milli": 8, "module_pixels_milli": 12, "inverted": 16, "unmeasured": 20}},
   "qr_rgba": {"size": 4, "fields": {"r": 0, "g": 1, "b": 2, "a": 3}},
-  "qr_export_options": {"size": 104, "fields": {"struct_size": 0, "fills": 4, "background": 36, "background_radius": 40, "width_px": 44, "module_points": 48, "title": 56, "title_length": 64, "description": 72, "description_length": 80, "background_shape": 84, "palette": 88, "palette_length": 96}},
+  "qr_export_options": {"size": 136, "fields": {"struct_size": 0, "fills": 4, "background": 36, "background_radius": 40, "width_px": 44, "module_points": 48, "title": 56, "title_length": 64, "description": 72, "description_length": 80, "background_shape": 84, "palette": 88, "palette_length": 96, "gradient_roles": 100, "gradient_angle": 104, "gradient_colors": 112, "gradient_stops": 120, "gradient_length": 128}},
   "qr_encode_options": {"size": 32, "fields": {"struct_size": 0, "ecc": 4, "min_version": 8, "max_version": 12, "mask": 16, "boost_ecc": 20, "eci": 24, "binary": 28}},
   "qr_encode_info": {"size": 28, "fields": {"struct_size": 0, "version": 4, "ecc": 8, "mask": 12, "size": 16, "required_bits": 20, "capacity_bits": 24}},
   "qr_frame": {"size": 64, "fields": {"struct_size": 0, "pixels": 8, "length": 16, "width": 24, "height": 28, "row_stride": 32, "format": 36, "rotation": 40, "crop_left": 44, "crop_top": 48, "crop_width": 52, "crop_height": 56}},
