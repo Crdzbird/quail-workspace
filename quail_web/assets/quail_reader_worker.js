@@ -3,8 +3,9 @@
    the quail core and runs calls whose structs the page laid out as a
    wasm32 memory image: the image is copied into the heap, its pointer
    fields are relocated by the heap address, and the result buffer or a
-   range of the image is posted back. No eval, no inline code, no
-   TextEncoder. */
+   range of the image is posted back. It builds no code at run time and
+   encodes no text with the browser's encoder API, so it loads under a
+   strict Content Security Policy. */
 'use strict';
 
 let core = null;
