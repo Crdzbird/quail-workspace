@@ -1,11 +1,16 @@
 import 'package:material_ui/material_ui.dart';
+import 'package:quail_gallery/src/eyes/eyes_page.dart';
+import 'package:quail_gallery/src/lab/pattern_lab.dart';
+import 'package:quail_gallery/src/patterns/pattern_mix_page.dart';
+import 'package:quail_gallery/src/patterns/patterns_page.dart';
 import 'package:quail_gallery/src/random/random_page.dart';
 import 'package:quail_gallery/src/recipes/recipes_page.dart';
 import 'package:quail_gallery/src/scanner/scanner_page.dart';
 import 'package:quail_gallery/src/showcase/showcase.dart';
 import 'package:quail_gallery/src/spike/spike_page.dart';
 
-/// Tabs for recipes, random looks, the shape matrix, fills, outlines,
+/// Tabs for recipes, random looks, patterns and their combinations, the
+/// pattern lab, eye shapes, the shape matrix, fills, outlines, decoration,
 /// logos, motion, the scanner and the M0 spike.
 final class GalleryHome extends StatelessWidget {
   /// Creates the home screen.
@@ -16,7 +21,7 @@ final class GalleryHome extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return DefaultTabController(
-      length: 9,
+      length: 14,
       child: Scaffold(
         appBar: AppBar(
           title: const Text('quail gallery'),
@@ -25,9 +30,14 @@ final class GalleryHome extends StatelessWidget {
             tabs: [
               Tab(text: 'Recipes'),
               Tab(text: 'Random'),
+              Tab(text: 'Patterns'),
+              Tab(text: 'Pattern mix'),
+              Tab(text: 'Pattern lab'),
+              Tab(text: 'Eyes'),
               Tab(text: 'Shapes'),
               Tab(text: 'Fills'),
               Tab(text: 'Outlines'),
+              Tab(text: 'Decoration'),
               Tab(text: 'Logo'),
               Tab(text: 'Motion'),
               Tab(text: 'Scanner'),
@@ -39,9 +49,14 @@ final class GalleryHome extends StatelessWidget {
           children: [
             recipesPage(),
             randomPage(),
+            patternsPage(),
+            patternMixPage(),
+            const PatternLab(),
+            eyesPage(),
             shapesPage(),
             fillsPage(),
             outlinesPage(),
+            decorationPage(),
             logoPage(),
             motionPage(),
             scannerPage(),

@@ -21,6 +21,36 @@
 - The scannable mode re-rolls with `QrRandomizer.retrySeed` instead of
   seed + 1, so neighbouring seeds no longer share a look; a look's `seed`
   still gives it back. Looks that re-rolled differ from earlier builds.
+- Patterns (ADR 0029, C ABI 0.14): `QrStyle.pattern` (`QrPattern`) draws
+  the code as spiral, concentric, wave, rosette, mandala or op art lines,
+  or halftone dots, instead of module shapes: each line is a ribbon whose
+  width follows the module under it. `pitch`, `light`, `dark` and
+  `patternedFinders` tune it; the defaults are inside the safe envelope.
+  Works with every outline, fit and export.
+- Random looks draw a pattern half the time; `QrRandomOptions.patterns`
+  limits them (`[]` turns them off). The pattern comes from its own
+  stream of the seed, so the other parts of a look are unchanged, but a
+  look that now draws a pattern can re-roll differently in the scannable
+  mode.
+- Eye shapes (ADR 0030, C ABI 0.15): `EyeShape.squircle` (frames and
+  balls), `flower` and `petals` (balls only) and `dotted` (frames only),
+  for finder and alignment patterns; `CornerRadii.leaf(radius)` rounds the
+  two corners on the diagonal to the centre. A ball-only frame or a dotted
+  ball throws a `QuailException`. `EyeShape` has four more values, so an
+  exhaustive `switch` over it needs new cases. Squircle frames and balls
+  (|x|^6 + |y|^6) are inside the safe envelope. Flower and petal balls
+  stay outside because they read less often than square balls in the
+  read-back suite; dotted frames and leaf radii above 1.5 modules stay
+  outside because clean codes with thin modules failed to read at 3 pixels
+  per module (`benchmarks/eyes-0030.md`). The envelope check and debug
+  warnings report them. Random looks pick the new shapes too: the
+  scannable mode adds squircle frames and balls, the `anything` mode every
+  new shape, so many seeds give other eyes than before in both modes, and
+  with a logo a seed can also get another logo size and version.
+- Fixed: the reader no longer hangs on an image where the detector finds
+  two finder patterns at the same point (seen on arm64 with a blurred
+  photo of a patterned code). The vendored zxing-cpp carries a two line
+  patch for it.
 - Fixed: ring dashes stay inside the outline (their round ends crossed it
   by up to half a stroke), and the polygon outline test no longer
   overflows on canvases wider than about 45 modules.

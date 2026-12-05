@@ -180,6 +180,46 @@ QuailCode roundBadge(String data, ImageProvider logo) => QuailCode(
 );
 ```
 
+## A spiroglyph
+
+`QrStyle.pattern` (ADR 0029) draws the code as lines instead of squares:
+each line of the pattern is a ribbon, a hairline over light modules and
+wide enough to close over dark ones. `QrPatternStyle.spiral` is one line
+from the centre, like a spiroglyph; concentric circles, wave lines, a
+guilloche rosette, a mandala, op art and halftone dots work the same way.
+The defaults (a quarter module between lines) are inside the safe
+envelope with solid finders; patterns inside dark modules
+(`dark` under 1) look closer to a classic spiroglyph but are outside it.
+
+```dart
+import 'package:material_ui/material_ui.dart';
+import 'package:quail_flutter/quail_flutter.dart';
+
+/// A spiroglyph (ADR 0029): one spiral line from the centre of a round
+/// code, a hairline over light modules and wide enough to close over dark
+/// ones, with rounded eyes kept solid so every scanner finds them.
+QuailCode spiroglyph(String data) => QuailCode(
+  data: data,
+  style: const QrStyle(
+    pattern: QrPattern(style: QrPatternStyle.spiral),
+    finderFrame: EyeStyle(
+      shape: EyeShape.rounded,
+      radii: CornerRadii(
+        topLeft: 1.5,
+        topRight: 1.5,
+        bottomRight: 1.5,
+        bottomLeft: 1.5,
+      ),
+    ),
+    finderBall: EyeStyle(shape: EyeShape.circle),
+    silhouette: QrSilhouette.circle,
+    silhouetteFit: SilhouetteFit.seamless,
+  ),
+  brushes: const QuailBrushes(foreground: SolidBrush(Color(0xFF1B2A49))),
+  background: const QrBackground(brush: SolidBrush(Color(0xFFF7F1E3))),
+);
+```
+
 ## Random looks
 
 `'text'.randomLook(seed: 7)` (package `quail`) or
@@ -188,7 +228,9 @@ module shape, eyes, outline, decoration, colours and, with a logo, its
 shape and size. The same text, seed and options give the same look on
 every platform. By default every look stays inside the safe envelope and
 is re-rolled until the analyzer says ok; `QrRandomSafety.anything` lets it
-pick anything and reports the verdict. Pin a part by giving one choice:
+pick anything and reports the verdict. Half of the looks get a pattern;
+`patterns: []` turns them off and `patterns: [QrPatternStyle.spiral]`
+always draws one. Pin a part by giving one choice:
 
 ```dart
 'https://example.com'.toRandomQuailCode(

@@ -1,3 +1,4 @@
+import 'dart:math';
 import 'dart:ui';
 
 import 'package:flutter/foundation.dart';
@@ -8,6 +9,18 @@ import 'package:quail_flutter/src/scene/layer_path.dart';
 Path _rect(Rect bounds) => Path()..addRect(bounds);
 
 Path _oval(Rect bounds) => Path()..addOval(bounds);
+
+/// A squircle (ADR 0030) as 64 points: x and y follow the cube roots of
+/// cos and sin.
+Path _squircle(Rect b) => Path()
+  ..addPolygon([
+    for (final t in [for (var i = 0; i < 64; i++) i * pi / 32])
+      b.center +
+          Offset(
+            b.width / 2 * cos(t).sign * pow(cos(t).abs(), 1 / 3),
+            b.height / 2 * sin(t).sign * pow(sin(t).abs(), 1 / 3),
+          ),
+  ], true);
 
 Path _fitInto(Path path, Rect bounds) {
   final from = path.getBounds();
@@ -48,7 +61,6 @@ final class WindowShape {
   /// bounds, so a scanner can match the codes an app draws.
   factory fromEye(EyeStyle eye) => WindowShape(
     (b) => switch (eye.shape) {
-      EyeShape.circle => _oval(b),
       EyeShape.diamond =>
         Path()..addPolygon([
           b.topCenter,
@@ -57,7 +69,9 @@ final class WindowShape {
           b.centerLeft,
         ], true),
       EyeShape.rounded => Path()..addRRect(_radii(b, eye.radii)),
-      EyeShape.square || EyeShape.asData => _rect(b),
+      EyeShape.circle || EyeShape.flower || EyeShape.petals => _oval(b),
+      EyeShape.squircle => _squircle(b),
+      EyeShape.square || EyeShape.asData || EyeShape.dotted => _rect(b),
     },
   );
 

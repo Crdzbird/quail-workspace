@@ -6,7 +6,12 @@ String _shape(QrStyle s) =>
     '${s.silhouette.kind.index},${s.silhouette.param},'
     '${Object.hashAll(s.silhouette.points)},${s.silhouetteFit.index},'
     '${s.silhouette.placement.index},${s.outerPadding},'
-    '${s.decoration.index},${s.ringBand},${s.paletteSize},${s.paletteSeed}';
+    '${s.decoration.index},${s.ringBand},${s.paletteSize},${s.paletteSeed},'
+    '${_pattern(s.pattern)}';
+
+String _pattern(QrPattern? p) => p == null
+    ? '-'
+    : '${p.style.index},${p.pitch},${p.light},${p.dark},${p.patternedFinders}';
 
 String _eye(EyeStyle e) =>
     '${e.shape.index},${e.radii.values.join('/')},${e.mirror}';

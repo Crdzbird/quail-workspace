@@ -24,6 +24,17 @@ void AddCircle(Path& path, int32_t cx, int32_t cy, int32_t r, uint16_t group);
 void AddDiamond(Path& path, int32_t cx, int32_t cy, int32_t half,
                 uint16_t group);
 
+/// Adds a squircle |x|^6 + |y|^6 <= half^6 centred at (cx, cy) as a
+/// polygon of 128 points walked with the fixed-point sine table, so every
+/// platform gets the same integers (ADR 0030).
+void AddSquircle(Path& path, int32_t cx, int32_t cy, int32_t half,
+                 uint16_t group);
+
+/// Adds a closed polar curve centred at (cx, cy) whose radius is
+/// `half` (base + depth cos(lobes t)) / 1000, as a polygon of 256 points.
+void AddLobes(Path& path, int32_t cx, int32_t cy, int32_t half, int32_t lobes,
+              int32_t base, int32_t depth, uint16_t group);
+
 /// Mirrors top-left radii for a finder in corner `group` (0 top left, 1 top
 /// right, 2 bottom left) so that shapes point the same way to the centre.
 Radii MirrorRadii(const Radii& radii, int group);

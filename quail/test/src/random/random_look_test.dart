@@ -22,7 +22,7 @@ Future<void> main() async {
     final look = _url.randomLook(seed: 42, logo: true);
     final code = QrEncoder(options: look.encodeOptions).encode(_url);
     final ir = QrRenderer(style: look.style).geometry(code).ir;
-    expect(fnv1a64(ir), '07fd2f18b4ac3467');
+    expect(fnv1a64(ir), '6e5a1b3ae1567966');
     final unpadded = _url.randomLook(
       seed: 42,
       logo: true,
@@ -31,7 +31,7 @@ Future<void> main() async {
     expect(unpadded.style.outerPadding, 0);
     expect(
       fnv1a64(QrRenderer(style: unpadded.style).geometry(code).ir),
-      'c91e4ad9d5938ec7',
+      '08a7205e065bf8f1',
     );
     expect(
       [
@@ -43,8 +43,8 @@ Future<void> main() async {
     );
     expect(look.colors.mode, QrFillMode.palette);
     expect(look.style.paletteSize, 3);
-    expect(look.logo?.share, 0.2);
-    expect(look.encodeOptions.minVersion, 5);
+    expect(look.logo?.share, 0.24);
+    expect(look.encodeOptions.minVersion, 6);
   });
 
   test('scannable looks are inside the envelope with an ok verdict', () {

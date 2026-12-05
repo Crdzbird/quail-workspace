@@ -2,6 +2,7 @@ import 'package:quail/src/api/decoration_pattern.dart';
 import 'package:quail/src/api/eye_shape.dart';
 import 'package:quail/src/api/logo_shape.dart';
 import 'package:quail/src/api/module_shape.dart';
+import 'package:quail/src/api/qr_pattern_style.dart';
 import 'package:quail/src/api/qr_silhouette.dart';
 import 'package:quail/src/api/silhouette_fit.dart';
 import 'package:quail/src/random/qr_random_colors.dart';
@@ -24,6 +25,7 @@ final class QrRandomOptions {
     List<LogoShape>? logoShapes,
     ({double min, double max})? logoShare,
     int? outerPadding,
+    List<QrPatternStyle>? patterns,
   }) = QrRandomOptions._;
 
   const new _({
@@ -39,6 +41,7 @@ final class QrRandomOptions {
     this.logoShapes,
     this.logoShare,
     this.outerPadding,
+    this.patterns,
   });
 
   /// Scannable (default) or anything.
@@ -79,4 +82,8 @@ final class QrRandomOptions {
   /// whose quiet zone is already inside its canvas (ADR 0028). Looks
   /// throw an [ArgumentError] when it is outside 0 to 16.
   final int? outerPadding;
+
+  /// Pattern styles over the modules (ADR 0029): null gives half the looks
+  /// one of every style, an empty list none, a list always one of it.
+  final List<QrPatternStyle>? patterns;
 }

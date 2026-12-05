@@ -2,7 +2,9 @@ import 'package:quail/src/api/corner_radii.dart';
 import 'package:quail/src/api/eye_shape.dart';
 import 'package:quail/src/api/eye_style.dart';
 import 'package:quail/src/api/module_style.dart';
+import 'package:quail/src/api/qr_pattern.dart';
 import 'package:quail/src/api/qr_style.dart';
+import 'package:quail/src/random/eye_choices.dart';
 import 'package:quail/src/random/mix32.dart';
 import 'package:quail/src/random/qr_random_options.dart';
 import 'package:quail/src/random/random_choices.dart';
@@ -35,7 +37,12 @@ List<EyeShape> _drawn(List<EyeShape> shapes) {
 
 /// A random style from [o] (ADR 0027): one value is drawn from [rng] per
 /// part, in a fixed order, so a seed always gives the same style.
-QrStyle rollStyle(Mix32 rng, QrRandomOptions o, int paletteSize) {
+QrStyle rollStyle(
+  Mix32 rng,
+  QrRandomOptions o,
+  int paletteSize, {
+  QrPattern? pattern,
+}) {
   final shape = rng.pick(moduleChoices(o));
   final range = scaleRange(shape, o);
   final scale = rng.step(
@@ -74,5 +81,6 @@ QrStyle rollStyle(Mix32 rng, QrRandomOptions o, int paletteSize) {
     paletteSize: paletteSize,
     paletteSeed: rng.next(),
     outerPadding: paddingOf(outline, o),
+    pattern: pattern,
   );
 }

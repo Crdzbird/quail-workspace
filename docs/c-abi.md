@@ -1,7 +1,7 @@
 # quail C ABI
 
 The C ABI in `quail/src/c_api/quail.h` is what the Dart package, the WASM
-build and any future wrapper (React, Vue, Svelte, Go) call. ABI version 0.13.
+build and any future wrapper (React, Vue, Svelte, Go) call. ABI version 0.15.
 
 ## Rules
 
@@ -248,3 +248,34 @@ exports of 0.12.
 Also in 0.13: ring dashes (0.11) now end where their round ends would
 cross the outline, not where their centre line does, and the polygon
 outline test no longer overflows on canvases wider than about 45 modules.
+
+## Patterns (0.14, ADR 0029)
+
+Five fields are appended to `qr_geometry_options`. `pattern_style` 1 to 7
+(spiral, concentric circles, wave lines, rosette, mandala, op art,
+halftone dots; 0 off) replaces the module shapes of the data, timing and
+decoration masks with ribbons, one per line of the style, or one circle
+per dot. `pattern_pitch` is the distance between lines or dots in units
+(256 to 1024, a quarter module to one module; ignored with style 0).
+`pattern_light` and `pattern_dark` (0 to 1200) are the ribbon width over
+light and dark modules in thousandths of the pitch; 1000 or more closes
+the ribbons over dark modules. `pattern_finders` 1 runs the pattern
+through the light rings of finder patterns, 0 keeps them solid. Any other
+value is `QR_ERR_INVALID_ARGUMENT`. Pattern layers fill with the non-zero
+rule. Hidden modules get no ribbon. `qr_envelope_check` reports a pattern
+outside the safe envelope as a data shape violation. Zero-initialised
+callers get the geometry of 0.13.
+
+## Eye shapes (0.15, ADR 0030)
+
+`qr_eye_style.shape` accepts four more values: 5 squircle (|x|^6 + |y|^6
+inside the square, frames and balls), 6 flower (eight shallow lobes, balls
+only), 7 petals (four lobes, balls only) and 8 dotted (one round dot of
+half a module radius per ring module, frames only). A ball-only shape as a
+frame or a dotted ball is `QR_ERR_INVALID_ARGUMENT`, as a diamond frame
+always was. Each outline is a polygon walked with the fixed-point sine
+table (128 points for a squircle, 256 for flower and petals), so the path
+IR is the same on every platform. A leaf, rounded on the two corners on
+the diagonal to the code's centre, needs no new value: shape 1 with the
+top-left and bottom-right radii set and `mirror` 1. Zero-initialised
+callers get the geometry of 0.14.

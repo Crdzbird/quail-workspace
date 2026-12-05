@@ -48,6 +48,15 @@ StructRef writeStyle(CoreArena arena, QrStyle style) {
     ..setI32('ring_band', style.ringBand)
     ..setI32('palette_size', style.paletteSize)
     ..setI32('palette_seed', style.paletteSeed & 0xFFFFFFFF);
+  final pattern = style.pattern;
+  if (pattern != null) {
+    o
+      ..setI32('pattern_style', pattern.style.index + 1)
+      ..setI32('pattern_pitch', (pattern.pitch * unitsPerModule).round())
+      ..setI32('pattern_light', (pattern.light * 1000).round())
+      ..setI32('pattern_dark', (pattern.dark * 1000).round())
+      ..setI32('pattern_finders', pattern.patternedFinders ? 1 : 0);
+  }
   _module(o.at('data'), style.data);
   _module(o.at('timing'), style.timing);
   _eye(o.at('finder_frame'), style.finderFrame);

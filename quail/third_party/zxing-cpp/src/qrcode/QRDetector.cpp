@@ -352,6 +352,9 @@ static DimensionEstimate EstimateDimension(const BitMatrix& image, ConcentricPat
 
 static RegressionLine TraceLine(const BitMatrix& image, PointF p, PointF d, int edge)
 {
+	if (!(maxAbsComponent(d - p) > 0))
+		return {};
+
 	BitMatrixCursorF cur(image, p, d - p);
 	RegressionLine line;
 	line.setDirectionInward(cur.back());
@@ -461,6 +464,9 @@ static const Version* ReadVersion(const BitMatrix& image, int dimension, const P
 
 DetectorResults SampleQR(const BitMatrix& image, const FinderPatternSet& fp)
 {
+	if (!(distance(fp.tl, fp.tr) > 0 && distance(fp.tl, fp.bl) > 0 && distance(fp.tr, fp.bl) > 0))
+		co_return;
+
 	auto top  = EstimateDimension(image, fp.tl, fp.tr);
 	auto left = EstimateDimension(image, fp.tl, fp.bl);
 

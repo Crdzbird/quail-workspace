@@ -5,7 +5,32 @@
 #include <cstddef>
 #include <cstdint>
 
+#include "geometry/fixed_trig.h"
+
 namespace quail::geometry {
+namespace {
+
+constexpr int32_t kSquirclePoints = 128;
+constexpr int32_t kLobePoints = 256;
+
+/// sign(c) |c|^(1/3) for a Q30 value c, in Q30: the largest r whose cube,
+/// truncated to Q30 after each product, is at most |c|.
+int64_t SignedCubeRootQ30(int64_t c) {
+  const int64_t v = c < 0 ? -c : c;
+  int64_t lo = 0;
+  int64_t hi = kOneQ30;
+  while (lo < hi) {
+    const int64_t mid = (lo + hi + 1) / 2;
+    if ((((mid * mid) / kOneQ30) * mid) / kOneQ30 <= v) {
+      lo = mid;
+      continue;
+    }
+    hi = mid - 1;
+  }
+  return c < 0 ? -lo : lo;
+}
+
+}
 
 void AddRoundedRect(Path& path, int32_t x0, int32_t y0, int32_t x1, int32_t y1,
                     const Radii& radii, uint16_t group) {
@@ -53,6 +78,42 @@ void AddDiamond(Path& path, int32_t cx, int32_t cy, int32_t half,
   path.LineTo(cx + half, cy);
   path.LineTo(cx, cy + half);
   path.LineTo(cx - half, cy);
+  path.Close();
+}
+
+void AddSquircle(Path& path, int32_t cx, int32_t cy, int32_t half,
+                 uint16_t group) {
+  for (int32_t i = 0; i < kSquirclePoints; ++i) {
+    const int32_t angle = i * (kTurn / kSquirclePoints);
+    const auto x = static_cast<int32_t>(
+        cx + RoundQ30(int64_t{half} * SignedCubeRootQ30(CosQ30(angle))));
+    const auto y = static_cast<int32_t>(
+        cy + RoundQ30(int64_t{half} * SignedCubeRootQ30(SinQ30(angle))));
+    if (i == 0) {
+      path.MoveTo(x, y, group);
+      continue;
+    }
+    path.LineTo(x, y);
+  }
+  path.Close();
+}
+
+void AddLobes(Path& path, int32_t cx, int32_t cy, int32_t half, int32_t lobes,
+              int32_t base, int32_t depth, uint16_t group) {
+  for (int32_t i = 0; i < kLobePoints; ++i) {
+    const int32_t angle = i * (kTurn / kLobePoints);
+    const int64_t r =
+        RoundQ30((int64_t{half} * ((int64_t{base} * kOneQ30) +
+                                   (int64_t{depth} * CosQ30(angle * lobes)))) /
+                 1000);
+    const auto x = static_cast<int32_t>(cx + RoundQ30(r * CosQ30(angle)));
+    const auto y = static_cast<int32_t>(cy + RoundQ30(r * SinQ30(angle)));
+    if (i == 0) {
+      path.MoveTo(x, y, group);
+      continue;
+    }
+    path.LineTo(x, y);
+  }
   path.Close();
 }
 

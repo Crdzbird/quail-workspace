@@ -200,6 +200,40 @@ TEST(Golden, GeometrySvgPdfAndRasterHashes) {
   palette.palette_size = 4;
   palette.palette_seed = 3;
   styles.push_back({"palette-dots", palette});
+  constexpr std::array<const char*, 7> kPatterns = {
+      "spiral",  "concentric", "wave-lines", "rosette",
+      "mandala", "op-art",     "halftone",
+  };
+  for (int32_t s = 1; s <= 7; ++s) {
+    geometry::GeometryOptions o;
+    o.pattern = {.style = static_cast<geometry::PatternStyle>(s),
+                 .pitch = s == 7 ? geometry::kUnit / 2 : geometry::kUnit / 4,
+                 .light = 125,
+                 .dark = 1000,
+                 .patterned_finders = s == 1};
+    styles.push_back({std::string("pattern-") +
+                          kPatterns.at(static_cast<std::size_t>(s - 1)),
+                      o});
+  }
+  using geometry::EyeShape;
+  const auto eyes = [&styles](const char* name, EyeShape frame, EyeShape ball) {
+    geometry::GeometryOptions o;
+    o.finder_frame.shape = frame;
+    o.finder_ball.shape = ball;
+    o.alignment_frame.shape = frame;
+    o.alignment_ball.shape = ball;
+    styles.push_back({name, o});
+  };
+  eyes("eyes-squircle", EyeShape::kSquircle, EyeShape::kSquircle);
+  eyes("eyes-flower", EyeShape::kSquare, EyeShape::kFlower);
+  eyes("eyes-petals", EyeShape::kSquare, EyeShape::kPetals);
+  eyes("eyes-dotted", EyeShape::kDotted, EyeShape::kCircle);
+  geometry::GeometryOptions leaf;
+  leaf.finder_frame = {
+      .shape = EyeShape::kRounded, .radii = {2560, 0, 2560, 0}, .mirror = true};
+  leaf.finder_ball = {
+      .shape = EyeShape::kRounded, .radii = {1024, 0, 1024, 0}, .mirror = true};
+  styles.push_back({"eyes-leaf", leaf});
   for (const auto& style : styles) {
     const geometry::Geometry g = Sample(style.options);
     const auto ir = geometry::SerializeIr(g);

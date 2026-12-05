@@ -33,12 +33,26 @@ bool ModuleInside(const geometry::ModuleStyle& style) {
   return false;
 }
 
+bool PatternInside(const geometry::PatternSpec& p) {
+  if (p.light > kEnvelopeMaxPatternLight) {
+    return false;
+  }
+  if (p.style == geometry::PatternStyle::kHalftone) {
+    const int32_t max =
+        p.patterned_finders ? kEnvelopeMaxDotPitch : kEnvelopeMaxDotPitchSolid;
+    return p.dark >= kEnvelopeMinDotDark && p.pitch <= max;
+  }
+  return !p.patterned_finders && p.pitch <= kEnvelopeMaxLinePitch &&
+         p.dark >= kEnvelopeMinLineDark;
+}
+
 bool FinderInside(const geometry::EyeStyle& frame,
                   const geometry::EyeStyle& ball) {
-  const bool ball_inside = ball.shape == EyeShape::kSquare ||
-                           ball.shape == EyeShape::kRounded ||
-                           ball.shape == EyeShape::kCircle;
+  const bool ball_inside =
+      ball.shape == EyeShape::kSquare || ball.shape == EyeShape::kRounded ||
+      ball.shape == EyeShape::kCircle || ball.shape == EyeShape::kSquircle;
   const bool frame_inside = frame.shape == EyeShape::kSquare ||
+                            frame.shape == EyeShape::kSquircle ||
                             (frame.shape == EyeShape::kRounded &&
                              std::ranges::all_of(frame.radii, [](int32_t r) {
                                return r <= kEnvelopeMaxFrameRadius;
@@ -46,9 +60,15 @@ bool FinderInside(const geometry::EyeStyle& frame,
   return frame_inside && ball_inside;
 }
 
+/// Alignment patterns: any drawn shape of ADR 0022 and the squircle; the
+/// other ADR 0030 shapes stay outside (`benchmarks/eyes-0030.md`).
 bool AlignmentInside(const geometry::EyeStyle& frame,
                      const geometry::EyeStyle& ball) {
-  return frame.shape != EyeShape::kAsData && ball.shape != EyeShape::kAsData;
+  const bool drawn =
+      frame.shape != EyeShape::kAsData && ball.shape != EyeShape::kAsData;
+  const bool added =
+      frame.shape >= EyeShape::kFlower || ball.shape >= EyeShape::kFlower;
+  return drawn && !added;
 }
 
 uint32_t Bit(bool violated, uint32_t v) { return violated ? v : 0U; }
@@ -58,7 +78,10 @@ uint32_t Bit(bool violated, uint32_t v) { return violated ? v : 0U; }
 uint32_t CheckEnvelope(const geometry::GeometryOptions& options,
                        const EnvelopeInput& input) {
   uint32_t out = 0;
-  out |= Bit(!ModuleInside(options.data), kViolationDataShape);
+  const bool patterned = options.pattern.style != geometry::PatternStyle::kNone;
+  out |= Bit(
+      patterned ? !PatternInside(options.pattern) : !ModuleInside(options.data),
+      kViolationDataShape);
   out |= Bit(!options.timing_as_data && !ModuleInside(options.timing),
              kViolationTimingShape);
   out |= Bit(!FinderInside(options.finder_frame, options.finder_ball),

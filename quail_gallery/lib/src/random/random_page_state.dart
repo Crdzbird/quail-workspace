@@ -5,9 +5,6 @@ import 'package:quail_gallery/src/random/random_controls.dart';
 import 'package:quail_gallery/src/random/random_page.dart';
 import 'package:quail_gallery/src/random/random_pins.dart';
 
-const _data = 'https://example.com/random';
-const _image = AssetImage('assets/logo.png');
-
 /// State of [RandomPage]: the seed, the logo switch and the pins.
 final class RandomPageState extends State<RandomPage> {
   int _seed = 0;
@@ -18,6 +15,7 @@ final class RandomPageState extends State<RandomPage> {
   DecorationPattern? _decoration;
   String? _outline;
   QrFillMode? _mode;
+  QrPatternStyle? _pattern;
 
   RandomPins get _pins => (
     safety: _safety,
@@ -26,16 +24,17 @@ final class RandomPageState extends State<RandomPage> {
     outline: _outline,
     decoration: _decoration,
     mode: _mode,
+    pattern: _pattern,
   );
 
   @override
   Widget build(BuildContext context) {
-    final look = _data.randomLook(
+    final look = randomData.randomLook(
       seed: _seed,
       options: optionsOf(_pins),
       logo: _logo,
     );
-    final code = look.toQuailCode(_data, logo: _logo ? _image : null);
+    final code = look.toQuailCode(randomData, logo: _logo ? randomLogo : null);
     return SingleChildScrollView(
       padding: const EdgeInsets.all(16),
       child: Wrap(
@@ -47,7 +46,7 @@ final class RandomPageState extends State<RandomPage> {
             onReroll: () => setState(() => _seed = look.seed + 1),
             logo: _logo,
             onLogo: (v) => setState(() => _logo = v),
-            snippet: snippetOf(_data, look.seed, _pins, logo: _logo),
+            snippet: snippetOf(randomData, look.seed, _pins, logo: _logo),
             pins: [
               pinMenu(
                 'safety',
@@ -83,6 +82,12 @@ final class RandomPageState extends State<RandomPage> {
                 QrFillMode.values,
                 _mode,
                 (v) => setState(() => _mode = v),
+              ),
+              pinMenu(
+                'pattern',
+                QrPatternStyle.values,
+                _pattern,
+                (v) => setState(() => _pattern = v),
               ),
             ],
           ),

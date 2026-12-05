@@ -11,6 +11,7 @@
 #include "geometry/eyes.h"
 #include "geometry/linked_modules.h"
 #include "geometry/palette.h"
+#include "geometry/patterns.h"
 #include "geometry/rings.h"
 #include "geometry/shapes.h"
 #include "geometry/silhouette.h"
@@ -36,6 +37,9 @@ struct Canvas {
   std::vector<uint8_t> decoration;
   std::vector<uint8_t> edge;
   std::vector<uint8_t> guard;
+  /// Where a pattern may draw (ADR 0029): 2 for decoration cells inside
+  /// the outline; filled only when a pattern is asked for.
+  std::vector<uint8_t> area;
 };
 
 void Mark(int32_t cells, std::vector<uint8_t>& mask, int32_t x, int32_t y) {
@@ -82,12 +86,27 @@ uint32_t Finalize(uint32_t h) {
   return h;
 }
 
+/// Whether the cell at (sx, sy) of the outline's square is inside the
+/// outline: its centre with `by_centre` (seamless), else all four corners.
+bool CellInside(const SilhouetteSpec& spec, int64_t sx, int64_t sy,
+                int32_t span, bool by_centre) {
+  if (by_centre) {
+    return ShapeContains(spec, (2 * sx) + 1, (2 * sy) + 1, int64_t{2} * span);
+  }
+  return ShapeContains(spec, sx, sy, span) &&
+         ShapeContains(spec, sx + 1, sy, span) &&
+         ShapeContains(spec, sx, sy + 1, span) &&
+         ShapeContains(spec, sx + 1, sy + 1, span);
+}
+
 /// Fills decoration cells of a seeded half of the canvas outside the
 /// protected square. Cells wholly inside the outline go to the decoration
 /// mask; with `by_centre` (seamless) every cell whose centre is inside goes
-/// to the edge mask instead, which renderers clip to the outline.
+/// to the edge mask instead, which renderers clip to the outline. With
+/// `area` every cell that could hold decoration is marked 2 in `c.area`.
 void FillDecoration(Canvas& c, const SilhouetteSpec& spec, int32_t side,
-                    int32_t span, int32_t pad, uint32_t seed, bool by_centre) {
+                    int32_t span, int32_t pad, uint32_t seed, bool by_centre,
+                    bool area) {
   for (int32_t y = 0; y < c.cells; ++y) {
     for (int32_t x = 0; x < c.cells; ++x) {
       const bool inner = x >= c.origin.x && y >= c.origin.y &&
@@ -95,27 +114,19 @@ void FillDecoration(Canvas& c, const SilhouetteSpec& spec, int32_t side,
       const uint32_t h =
           Finalize(seed ^ (static_cast<uint32_t>(x) * 0x9E3779B1U) ^
                    (static_cast<uint32_t>(y) * 0x85EBCA77U));
-      const int64_t sx = x - pad;
-      const int64_t sy = y - pad;
       const auto i =
           (static_cast<std::size_t>(y) * static_cast<std::size_t>(c.cells)) +
           static_cast<std::size_t>(x);
-      if (inner || c.guard[i] != 0 || (h >> 31U) == 0) {
+      const bool chosen = (h >> 31U) != 0;
+      if (inner || c.guard[i] != 0 || (!chosen && !area)) {
         continue;
       }
-      if (by_centre) {
-        c.edge[i] =
-            ShapeContains(spec, (2 * sx) + 1, (2 * sy) + 1, int64_t{2} * span)
-                ? 1
-                : 0;
-        continue;
+      const bool inside = CellInside(spec, x - pad, y - pad, span, by_centre);
+      if (area && inside) {
+        c.area[i] = 2;
       }
-      const bool whole = ShapeContains(spec, sx, sy, span) &&
-                         ShapeContains(spec, sx + 1, sy, span) &&
-                         ShapeContains(spec, sx, sy + 1, span) &&
-                         ShapeContains(spec, sx + 1, sy + 1, span);
-      if (whole) {
-        Mark(c.cells, c.decoration, x, y);
+      if (chosen && inside) {
+        Mark(c.cells, by_centre ? c.edge : c.decoration, x, y);
       }
     }
   }
@@ -267,10 +278,68 @@ void AddColoured(Geometry& g, LayerRole role, Path&& path,
   if (palette) {
     TagPalette(path, options.palette_size, options.palette_seed);
   }
-  AddLayer(g, role, std::move(path), Chained(options.data));
+  AddLayer(
+      g, role, std::move(path),
+      Chained(options.data) || options.pattern.style != PatternStyle::kNone);
   if (palette && !g.layers.empty() && g.layers.back().role == role) {
     g.layers.back().palette = true;
   }
+}
+
+/// Whether the pattern may draw over a symbol module of `role` (ADR 0029):
+/// not over logo modules or a timing pattern drawn apart, and over finder
+/// and alignment patterns only when asked or when they are drawn as data.
+bool Patterned(Role role, bool hidden, const GeometryOptions& o) {
+  const bool eyes = o.pattern.patterned_finders;
+  switch (role) {
+    case Role::kFinderFrame:
+    case Role::kFinderBall:
+    case Role::kAlignmentFrame:
+    case Role::kAlignmentBall:
+      return eyes || AsData(role, o);
+    case Role::kSeparator:
+      return eyes;
+    case Role::kTiming:
+      return o.timing_as_data;
+    case Role::kData:
+      return !hidden;
+    case Role::kFormat:
+    case Role::kVersion:
+    case Role::kDarkModule:
+      return true;
+  }
+  return false;
+}
+
+/// The cells and darkness a pattern draws over: the symbol at `origin`
+/// (area 1) and the decoration cells of `c` (area 2).
+PatternCanvas PatternOver(const Canvas& c, const encoder::QrCode& code,
+                          const std::vector<roles::ModuleInfo>& info,
+                          const GeometryOptions& o, Cell origin) {
+  PatternCanvas p{
+      .cells = c.cells,
+      .area = c.area,
+      .ink = std::vector<uint8_t>(c.area.size(), 0),
+      .cx = ((2 * int64_t{origin.x}) + code.size) * kUnit / 2,
+      .cy = ((2 * int64_t{origin.y}) + code.size) * kUnit / 2,
+  };
+  for (std::size_t i = 0; i < c.area.size(); ++i) {
+    p.ink[i] = (c.decoration[i] != 0 || c.edge[i] != 0) ? 1 : 0;
+  }
+  for (int32_t y = 0; y < code.size; ++y) {
+    for (int32_t x = 0; x < code.size; ++x) {
+      const std::size_t m =
+          (static_cast<std::size_t>(y) * static_cast<std::size_t>(code.size)) +
+          static_cast<std::size_t>(x);
+      const std::size_t i = (static_cast<std::size_t>(origin.y + y) *
+                             static_cast<std::size_t>(c.cells)) +
+                            static_cast<std::size_t>(origin.x + x);
+      const bool hidden = !o.hidden.empty() && o.hidden[m] != 0;
+      p.area[i] = Patterned(info[m].role, hidden, o) ? 1 : 0;
+      p.ink[i] = code.modules[m] != 0 ? 1 : 0;
+    }
+  }
+  return p;
 }
 
 void AddEyes(Geometry& g, const encoder::QrCode& code,
@@ -373,6 +442,8 @@ bool BuildGeometry(const encoder::QrCode& code, const GeometryOptions& options,
   c.decoration.assign(area, 0);
   c.edge.assign(area, 0);
   c.guard.assign(area, 0);
+  const bool pattern = options.pattern.style != PatternStyle::kNone;
+  c.area.assign(area, 0);
   const std::vector<roles::ModuleInfo> info = roles::Classify(code.version);
   const Cell origin{.x = c.origin.x + quiet, .y = c.origin.y + quiet};
   if (seamless && shape.finder_guard && !rings) {
@@ -381,7 +452,8 @@ bool BuildGeometry(const encoder::QrCode& code, const GeometryOptions& options,
   MarkModules(c, code, info, options, origin);
   if (shape.kind != SilhouetteKind::kSquare && !rings) {
     FillDecoration(c, shape, side, span, pad,
-                   ContentSeed(code, options.decoration_seed), seamless);
+                   ContentSeed(code, options.decoration_seed), seamless,
+                   pattern);
   }
   out = Geometry{
       .width = c.cells * kUnit,
@@ -392,10 +464,18 @@ bool BuildGeometry(const encoder::QrCode& code, const GeometryOptions& options,
       .symbol_y = widest ? origin.y : -1,
   };
   Path decoration;
-  AddModules(decoration, c.decoration, c.cells, options.data);
-  AddColoured(out, LayerRole::kDecoration, std::move(decoration), options);
   Path edge;
-  AddModules(edge, c.edge, c.cells, options.data);
+  Path data;
+  if (pattern) {
+    AddPattern(options.pattern, PatternOver(c, code, info, options, origin),
+               data, edge);
+  }
+  if (!pattern) {
+    AddModules(decoration, c.decoration, c.cells, options.data);
+    AddModules(edge, c.edge, c.cells, options.data);
+    AddModules(data, c.data, c.cells, options.data);
+  }
+  AddColoured(out, LayerRole::kDecoration, std::move(decoration), options);
   if (rings) {
     AddRings(edge, shape,
              {
@@ -410,8 +490,6 @@ bool BuildGeometry(const encoder::QrCode& code, const GeometryOptions& options,
              });
   }
   AddColoured(out, LayerRole::kDecorationEdge, std::move(edge), options);
-  Path data;
-  AddModules(data, c.data, c.cells, options.data);
   AddColoured(out, LayerRole::kData, std::move(data), options);
   Path timing;
   AddModules(timing, c.timing, c.cells, options.timing);

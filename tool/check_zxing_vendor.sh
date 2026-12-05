@@ -1,7 +1,8 @@
 #!/usr/bin/env bash
 # SPDX-License-Identifier: Apache-2.0
-# Verifies the vendored zxing-cpp against upstream: commit hash, unmodified
-# sources and an up-to-date per-format source manifest.
+# Verifies the vendored zxing-cpp against upstream: commit hash, sources
+# equal to upstream plus the patches in patches/, and an up-to-date
+# per-format source manifest.
 set -euo pipefail
 root="$(cd "$(dirname "$0")/.." && pwd)"
 vendor="$root/quail/third_party/zxing-cpp"
@@ -13,6 +14,9 @@ git clone -q --depth 1 --branch "$tag" https://github.com/zxing-cpp/zxing-cpp.gi
 actual="$(git -C "$work/src" rev-parse HEAD)"
 [ "$actual" = "$commit" ] || { echo "tag $tag is $actual, expected $commit"; exit 1; }
 
+for patch in "$vendor"/patches/*.patch; do
+  git -C "$work/src" apply --directory=core/src "$patch"
+done
 diff -r -x libzint "$work/src/core/src" "$vendor/src"
 cmp "$work/src/LICENSE" "$vendor/LICENSE"
 

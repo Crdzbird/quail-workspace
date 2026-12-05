@@ -1,5 +1,4 @@
 import 'package:quail/src/api/decoration_pattern.dart';
-import 'package:quail/src/api/eye_shape.dart';
 import 'package:quail/src/api/logo_shape.dart';
 import 'package:quail/src/api/module_shape.dart';
 import 'package:quail/src/api/qr_silhouette.dart';
@@ -26,27 +25,6 @@ List<ModuleShape> moduleChoices(QrRandomOptions o) =>
             ModuleShape.connected || ModuleShape.liquid => (min: 1.0, max: 1.0),
             _ => (min: 0.8, max: 1.0),
           });
-
-/// Finder frame shapes: square or rounded inside the envelope; never a
-/// diamond, which a frame cannot be.
-List<EyeShape> frameChoices(QrRandomOptions o) => [
-  for (final s
-      in o.eyeFrames ??
-          (_safe(o)
-              ? const [EyeShape.square, EyeShape.rounded]
-              : EyeShape.values))
-    if (s != EyeShape.diamond) s,
-];
-
-/// Finder ball shapes: square, rounded or circle inside the envelope.
-List<EyeShape> ballChoices(QrRandomOptions o) =>
-    o.eyeBalls ??
-    (_safe(o)
-        ? const [EyeShape.square, EyeShape.rounded, EyeShape.circle]
-        : EyeShape.values);
-
-/// Largest eye corner radius in modules: 1.5 inside the envelope.
-double maxEyeRadius(QrRandomOptions o) => _safe(o) ? 1.5 : 3;
 
 final List<QrSilhouette> _outlines = [
   QrSilhouette.square,

@@ -42,6 +42,40 @@ struct ModuleStyle {
 
 /// Shape of a finder or alignment frame or ball. kDiamond is for balls only.
 /// kAsData draws the pattern's modules in the data layer with the data style.
+/// A line or dot pattern drawn over the modules (ADR 0029).
+enum class PatternStyle : uint8_t {
+  kNone = 0,
+  /// One Archimedean spiral from the centre of the symbol.
+  kSpiral = 1,
+  /// Circles around the centre.
+  kConcentric = 2,
+  /// Horizontal lines bent by a sine wave.
+  kWaveLines = 3,
+  /// Circles bent by two sine terms, like a guilloche rosette.
+  kRosette = 4,
+  /// Circles with eight petals.
+  kMandala = 5,
+  /// Vertical lines warped in both directions.
+  kOpArt = 6,
+  /// Dots on a 45 degree grid.
+  kHalftone = 7,
+};
+
+/// A pattern over the modules (ADR 0029): each line of the style is a
+/// ribbon whose width follows the module under it.
+struct PatternSpec {
+  PatternStyle style = PatternStyle::kNone;
+  /// Distance between lines (or dots), in units, 256 to 1024.
+  int32_t pitch = kUnit / 4;
+  /// Ribbon width over light and dark modules, in thousandths of the
+  /// local line spacing, 0 to 1200; 1000 or more closes the gaps.
+  int32_t light = 120;
+  int32_t dark = 1050;
+  /// Whether the pattern also runs over finder and alignment patterns,
+  /// which keep their eye shapes on top.
+  bool patterned_finders = false;
+};
+
 /// What fills an outline around the symbol (ADR 0026).
 enum class DecorationPattern : uint8_t {
   /// Seeded modules in the data's style (ADR 0021, 0024).
@@ -56,6 +90,14 @@ enum class EyeShape : uint8_t {
   kCircle = 2,
   kDiamond = 3,
   kAsData = 4,
+  /// |x|^4 + |y|^4 inside the square (ADR 0030); frames and balls.
+  kSquircle = 5,
+  /// Eight shallow lobes, radius 0.86 to 1 of the half side; balls only.
+  kFlower = 6,
+  /// Four lobes, radius 0.8 to 1 of the half side; balls only.
+  kPetals = 7,
+  /// One round dot of half a module radius per ring module; frames only.
+  kDotted = 8,
 };
 
 /// Style of a finder or alignment frame or ball. `radii` (units, top left,
@@ -92,6 +134,8 @@ struct GeometryOptions {
   int32_t palette_size = 0;
   /// Seed mixed into the choice of each subpath's slot.
   uint32_t palette_seed = 0;
+  /// A line or dot pattern over the modules (ADR 0029).
+  PatternSpec pattern;
   /// Data modules to leave out (logo excavation, ADR 0015): empty, or one
   /// byte per module of the symbol, non-zero to hide. Only data modules are
   /// hidden; function patterns are always drawn.

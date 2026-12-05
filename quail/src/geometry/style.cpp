@@ -8,6 +8,12 @@
 namespace quail::geometry {
 namespace {
 
+bool ValidPattern(const PatternSpec& p) {
+  return static_cast<int>(p.style) <= 7 && p.pitch >= kUnit / 4 &&
+         p.pitch <= kUnit && p.light >= 0 && p.light <= 1200 && p.dark >= 0 &&
+         p.dark <= 1200;
+}
+
 bool ValidModule(const ModuleStyle& style) {
   const bool per_module = style.shape == ModuleShape::kSquare ||
                           style.shape == ModuleShape::kRounded ||
@@ -24,10 +30,13 @@ bool ValidModule(const ModuleStyle& style) {
 }
 
 bool ValidEye(const EyeStyle& style, bool frame) {
-  if (static_cast<int>(style.shape) > static_cast<int>(EyeShape::kAsData)) {
+  if (static_cast<int>(style.shape) > static_cast<int>(EyeShape::kDotted)) {
     return false;
   }
-  if (frame && style.shape == EyeShape::kDiamond) {
+  const bool ball_only = style.shape == EyeShape::kDiamond ||
+                         style.shape == EyeShape::kFlower ||
+                         style.shape == EyeShape::kPetals;
+  if (frame ? ball_only : style.shape == EyeShape::kDotted) {
     return false;
   }
   return std::ranges::all_of(
@@ -47,7 +56,8 @@ bool ValidOptions(const GeometryOptions& options) {
          options.outer_padding <= 16 &&
          static_cast<int>(options.decoration_pattern) <= 1 &&
          options.ring_band >= 0 && options.ring_band <= 32 &&
-         options.palette_size >= 0 && options.palette_size <= kMaxPalette;
+         options.palette_size >= 0 && options.palette_size <= kMaxPalette &&
+         ValidPattern(options.pattern);
 }
 
 }

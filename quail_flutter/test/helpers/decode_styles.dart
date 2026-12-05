@@ -60,6 +60,27 @@ final Map<String, QrStyle> decodeStyles = {
     silhouetteFit: SilhouetteFit.seamless,
     decoration: DecorationPattern.rings,
   ),
+  'spiral pattern': const QrStyle(
+    pattern: QrPattern(style: QrPatternStyle.spiral),
+  ),
+  'halftone pattern in a seamless circle': const QrStyle(
+    pattern: QrPattern(style: QrPatternStyle.halftone, pitch: 0.5),
+    silhouette: QrSilhouette.circle,
+    silhouetteFit: SilhouetteFit.seamless,
+  ),
+  'halftone pattern with patterned finders': const QrStyle(
+    pattern: QrPattern(
+      style: QrPatternStyle.halftone,
+      pitch: 1 / 3,
+      dark: 0.9,
+      patternedFinders: true,
+    ),
+  ),
+  'rosette pattern in a seamless heart': QrStyle(
+    pattern: const QrPattern(style: QrPatternStyle.rosette),
+    silhouette: QrSilhouette.heart,
+    silhouetteFit: SilhouetteFit.seamless,
+  ),
   'full chain in a seamless circle': const QrStyle(
     data: ModuleStyle(shape: ModuleShape.chainFull, scale: 0.7),
     silhouette: QrSilhouette.circle,

@@ -1,3 +1,4 @@
+export 'decoration_page.dart' show decorationPage;
 export 'fills_page.dart' show fillsPage;
 export 'logo_page.dart' show logoPage;
 export 'motion_page.dart' show motionPage;

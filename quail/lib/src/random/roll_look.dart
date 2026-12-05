@@ -11,6 +11,7 @@ import 'package:quail/src/random/qr_random_look.dart';
 import 'package:quail/src/random/qr_random_options.dart';
 import 'package:quail/src/random/random_choices.dart';
 import 'package:quail/src/random/roll_colors.dart';
+import 'package:quail/src/random/roll_pattern.dart';
 import 'package:quail/src/random/roll_style.dart';
 import 'package:quail/src/reference/ecc_level.dart';
 import 'package:quail/src/reference/encode_options.dart';
@@ -57,7 +58,12 @@ QrRandomLook rollLook(
   final rng = Mix32(seed);
   final colors = rollColors(rng, o);
   final palette = colors.mode == QrFillMode.palette ? colors.fills.length : 0;
-  final style = rollStyle(rng, o, palette);
+  final style = rollStyle(
+    rng,
+    o,
+    palette,
+    pattern: rollPattern(Mix32(seed ^ 0x2D9A6F1B), o),
+  );
   final spec = logo ? _logo(rng, o) : null;
   final encodeOptions = _encoding(data, spec);
   final code = QrEncoder(options: encodeOptions).encode(data);

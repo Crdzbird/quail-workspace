@@ -1,13 +1,8 @@
-import 'package:quail/src/api/decoration_pattern.dart';
-import 'package:quail/src/api/eye_style.dart';
-import 'package:quail/src/api/module_style.dart';
-import 'package:quail/src/api/qr_silhouette.dart';
-import 'package:quail/src/api/silhouette_fit.dart';
+import 'package:quail/src/api/style_types.dart';
 
 /// Everything that shapes the geometry of a code (R3).
 final class QrStyle {
-  /// Creates a style. [quietZone] is in modules, 0 to 64; values under 4
-  /// are outside ISO/IEC 18004 and may not scan everywhere.
+  /// Creates a style.
   const factory({
     int quietZone,
     ModuleStyle data,
@@ -25,6 +20,7 @@ final class QrStyle {
     int ringBand,
     int paletteSize,
     int paletteSeed,
+    QrPattern? pattern,
   }) = QrStyle._;
 
   const new _({
@@ -44,9 +40,10 @@ final class QrStyle {
     this.ringBand = 4,
     this.paletteSize = 0,
     this.paletteSeed = 0,
+    this.pattern,
   });
 
-  /// Quiet zone in modules.
+  /// Quiet zone in modules, 0 to 64; under 4 may not scan everywhere.
   final int quietZone;
 
   /// Style of data, format, version and decoration modules.
@@ -73,8 +70,7 @@ final class QrStyle {
   /// Outer outline (ADR 0021).
   final QrSilhouette silhouette;
 
-  /// What the outline must contain; [SilhouetteFit.symbol] keeps it close
-  /// to the code.
+  /// What the outline must contain; `symbol` keeps it close to the code.
   final SilhouetteFit silhouetteFit;
 
   /// Empty modules between the outline and the edge, 0 to 16.
@@ -86,14 +82,15 @@ final class QrStyle {
   /// What fills the outline around the code (ADR 0026).
   final DecorationPattern decoration;
 
-  /// With [DecorationPattern.rings], full rings around the code, 0 to 32;
-  /// the outline grows to hold them.
+  /// Full rings around the code with rings decoration, 0 to 32.
   final int ringBand;
 
-  /// Palette slots for data and decoration modules, 0 (off) to 16
-  /// (ADR 0025); paint them with a palette brush or export palette.
+  /// Palette slots for data and decoration modules, 0 (off) to 16.
   final int paletteSize;
 
   /// Seed of each module's slot.
   final int paletteSeed;
+
+  /// Lines or dots drawn over the modules instead of shapes (ADR 0029).
+  final QrPattern? pattern;
 }

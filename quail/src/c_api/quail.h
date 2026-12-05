@@ -16,7 +16,7 @@ extern "C" {
 
 /// Major and minor version of the C ABI. qr_abi_version() packs them as
 /// (major << 16) | minor. The Dart side refuses a different major version.
-enum qr_abi_version_parts { QR_ABI_MAJOR = 0, QR_ABI_MINOR = 13 };
+enum qr_abi_version_parts { QR_ABI_MAJOR = 0, QR_ABI_MINOR = 15 };
 
 /// Status codes returned by every fallible function.
 enum qr_status_code {
@@ -65,7 +65,9 @@ typedef struct qr_module_style {
 
 /// Style of a finder or alignment frame or ball.
 typedef struct qr_eye_style {
-  /// 0 square, 1 rounded, 2 circle, 3 diamond (balls only), 4 as data.
+  /// 0 square, 1 rounded, 2 circle, 3 diamond (balls only), 4 as data,
+  /// 5 squircle, 6 flower (balls only), 7 petals (balls only), 8 dotted
+  /// (frames only); 5 to 8 since ABI 0.15 (ADR 0030).
   int32_t shape;
   /// Corner radii in units for shape 1: top left, top right, bottom right,
   /// bottom left, each 0 to 3584, given for the top-left finder.
@@ -140,6 +142,20 @@ typedef struct qr_geometry_options {
   int32_t palette_size;
   /// Seed of the slot choice.
   uint32_t palette_seed;
+  /// Pattern over the modules (ABI 0.14, ADR 0029): 0 none, 1 spiral,
+  /// 2 concentric, 3 wave lines, 4 rosette, 5 mandala, 6 op art,
+  /// 7 halftone dots. Each line becomes a ribbon whose width follows the
+  /// module under it; data and decoration layers then fill non-zero.
+  int32_t pattern_style;
+  /// Distance between lines or dots in units, 256 to 1024 (ignored for 0).
+  int32_t pattern_pitch;
+  /// Ribbon width over light and over dark modules, in thousandths of
+  /// the line spacing, 0 to 1200; 1000 or more fills dark modules.
+  int32_t pattern_light;
+  int32_t pattern_dark;
+  /// 1: the pattern also runs over finder and alignment patterns, whose
+  /// eye shapes stay on top; 0: it skips them.
+  int32_t pattern_finders;
 } qr_geometry_options;
 
 /// Builds the path IR (ADR 0006) of a symbol given as `version` (1 to 40)

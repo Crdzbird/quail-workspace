@@ -4,6 +4,7 @@ import 'package:flutter/rendering.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:quail/spike.dart';
+import 'package:quail_gallery/src/patterns/pattern_mix_page.dart';
 import 'package:quail_gallery/src/recipes/recipes_page.dart';
 
 Future<String?> _decode(WidgetTester tester) async {
@@ -22,7 +23,8 @@ Future<String?> _decode(WidgetTester tester) async {
 }
 
 void main() {
-  for (final (index, (name, code)) in recipes().indexed) {
+  final codes = [...recipes(), ('everything at once', allTogether())];
+  for (final (index, (name, code)) in codes.indexed) {
     testWidgets('the $name recipe paints a code that decodes', (tester) async {
       await tester.pumpWidget(
         Directionality(
@@ -40,7 +42,7 @@ void main() {
       );
       await tester.pump();
       final text = await tester.runAsync(() => _decode(tester));
-      expect(text, recipes()[index].$2.data);
+      expect(text, codes[index].$2.data);
     });
   }
 }

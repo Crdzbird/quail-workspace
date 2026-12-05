@@ -1,4 +1,11 @@
+import 'package:material_ui/material_ui.dart';
 import 'package:quail_flutter/quail_flutter.dart';
+
+/// The text the Random tab encodes.
+const randomData = 'https://example.com/random';
+
+/// The logo the Random tab draws when its logo switch is on.
+const randomLogo = AssetImage('assets/logo.png');
 
 /// Outlines the page can pin, by name.
 final Map<String, QrSilhouette> pinOutlines = {
@@ -18,6 +25,7 @@ typedef RandomPins = ({
   String? outline,
   DecorationPattern? decoration,
   QrFillMode? mode,
+  QrPatternStyle? pattern,
 });
 
 /// The options for [pins].
@@ -28,6 +36,7 @@ QrRandomOptions optionsOf(RandomPins pins) => QrRandomOptions(
   outlines: pins.outline == null ? null : [pinOutlines[pins.outline]!],
   decorations: pins.decoration == null ? null : [pins.decoration!],
   colors: QrRandomColors(modes: pins.mode == null ? null : [pins.mode!]),
+  patterns: pins.pattern == null ? null : [pins.pattern!],
 );
 
 /// The Dart call that makes the code the page shows.
@@ -42,6 +51,8 @@ String snippetOf(String data, int seed, RandomPins pins, {required bool logo}) {
       'decorations: [DecorationPattern.${pins.decoration!.name}]',
     if (pins.mode != null)
       'colors: QrRandomColors(modes: [QrFillMode.${pins.mode!.name}])',
+    if (pins.pattern != null)
+      'patterns: [QrPatternStyle.${pins.pattern!.name}]',
   ];
   final options = parts.isEmpty
       ? ''

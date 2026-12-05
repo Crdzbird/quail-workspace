@@ -4,6 +4,7 @@ import 'package:quail_gallery/src/recipes/bars_on_gradient.dart';
 import 'package:quail_gallery/src/recipes/gold_dots.dart';
 import 'package:quail_gallery/src/recipes/purple_chain.dart';
 import 'package:quail_gallery/src/recipes/round_badge.dart';
+import 'package:quail_gallery/src/recipes/spiroglyph.dart';
 import 'package:quail_gallery/src/showcase/code_check.dart';
 
 /// The recipes of `docs/recipes.md`, with the data each one encodes.
@@ -24,6 +25,7 @@ List<(String, QuailCode)> recipes() => [
       const AssetImage('assets/logo.png'),
     ),
   ),
+  ('Spiroglyph', spiroglyph('https://example.com/spiral')),
 ];
 
 /// Ready-made looks, each built from one function in `lib/src/recipes`.

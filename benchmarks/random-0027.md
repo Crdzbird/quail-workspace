@@ -33,3 +33,16 @@ got 2 modules of outer padding and re-rolls moved to
 
 Re-rolls in the scannable mode: 0 for 683 looks, 1 for 210, 2 for 71, 3
 for 24, 4 for 7, 5 for 3 and 6 for 2.
+
+## Re-run for ADR 0029 (2026-12-04)
+
+Same machine and command (about 1 minute 46 seconds) after random looks
+started drawing a pattern half the time; details in `patterns-0029.md`:
+
+| Mode | Inside the envelope with an ok verdict | Read back | Wrong payloads | Mean time per look |
+|---|---|---|---|---|
+| scannable | 1000 / 1000 | 1000 | 0 | 41.4 ms |
+| anything | 34 / 1000 | 789 | 0 | 31.8 ms |
+
+Re-rolls in the scannable mode: 0 for 737 looks, 1 for 193, 2 for 52, 3
+for 10, 4 for 7 and 5 for 1.

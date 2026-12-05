@@ -6,11 +6,12 @@ const _radii = CornerRadii(topLeft: 2, bottomRight: 2);
 
 EyeStyle _frame(EyeShape shape) => switch (shape) {
   EyeShape.rounded => const EyeStyle(shape: EyeShape.rounded, radii: _radii),
-  EyeShape.diamond => const EyeStyle(),
+  EyeShape.diamond || EyeShape.flower || EyeShape.petals => const EyeStyle(),
   _ => EyeStyle(shape: shape),
 };
 
 EyeStyle _ball(EyeShape shape) => switch (shape) {
+  EyeShape.dotted => const EyeStyle(shape: EyeShape.circle),
   EyeShape.rounded => const EyeStyle(
     shape: EyeShape.rounded,
     radii: CornerRadii(topLeft: 1, bottomRight: 1),

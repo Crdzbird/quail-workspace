@@ -71,6 +71,18 @@ constexpr int32_t kEnvelopeMinBarScale = geometry::kUnit / 2;
 constexpr int32_t kEnvelopeMinChainScale = (geometry::kUnit * 6) / 10;
 constexpr int32_t kEnvelopeMaxChainScale = (geometry::kUnit * 8) / 10;
 
+/// Pattern styles (ADR 0029): line styles at most a quarter module apart
+/// with dark modules filled (1050 thousandths or more) and solid finders;
+/// halftone dots with dark coverage of 900 or more, at most a third of a
+/// module apart, or half a module with solid finders. Light coverage at
+/// most 120 thousandths. Measured in benchmarks/patterns-0029.md.
+constexpr int32_t kEnvelopeMaxLinePitch = geometry::kUnit / 4;
+constexpr int32_t kEnvelopeMinLineDark = 1050;
+constexpr int32_t kEnvelopeMaxDotPitch = geometry::kUnit / 3;
+constexpr int32_t kEnvelopeMaxDotPitchSolid = geometry::kUnit / 2;
+constexpr int32_t kEnvelopeMinDotDark = 900;
+constexpr int32_t kEnvelopeMaxPatternLight = 120;
+
 /// Largest finder frame corner radius inside the envelope, in units.
 constexpr int32_t kEnvelopeMaxFrameRadius = (geometry::kUnit * 3) / 2;
 

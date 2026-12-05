@@ -10,9 +10,10 @@ debug builds print a warning once per style.
 | Part | Inside the envelope |
 |---|---|
 | Data and timing modules | connected or liquid at any radius; square, rounded, circle or diamond at a scale of 0.8 or more; horizontal or vertical bars at a scale of 0.5 or more; chains at a scale from 0.6 to 0.8 |
-| Finder frames | square, or rounded with every corner radius up to 1.5 modules |
-| Finder balls | square, rounded or circle |
-| Alignment patterns | any frame and ball except drawn as data |
+| Patterns | line styles (spiral, concentric, wave lines, rosette, mandala, op art) at a pitch of 0.25 module, dark coverage 1.05 or more, light coverage 0.12 or less and solid finders; halftone dots with dark coverage 0.9 or more, light coverage 0.12 or less and a pitch up to 0.5 module with solid finders or 1/3 with patterned finders. A pattern replaces the module shape, so the data module bound does not apply |
+| Finder frames | square, squircle, or rounded with every corner radius up to 1.5 modules (a leaf of `CornerRadii.leaf` up to 1.5); dotted frames stay outside (ADR 0030) |
+| Finder balls | square, rounded, circle or squircle; flower and petal balls stay outside (ADR 0030) |
+| Alignment patterns | any frame and ball except drawn as data and the ADR 0030 shapes other than the squircle |
 | Quiet zone | 2 modules or more (ISO/IEC 18004 asks for 4); not checked for `SilhouetteFit.seamless`, whose finder guard keeps every measured code readable (ADR 0024) |
 | Silhouettes | any, including custom outlines and figures placed at their widest spot, with any fit and outer padding, decorated with modules or rings at any band |
 | Logo | accepted by `solveLogo` with a budget of one half or less |
@@ -21,8 +22,10 @@ debug builds print a warning once per style.
 | Colours | dark modules on a light background; no shader brush |
 
 Measurements behind each bound: `benchmarks/analyzer-m9.md`, for bars,
-chains and figures `benchmarks/figures-0025.md`, and for rings
-`benchmarks/rings-0026.md`.
+chains and figures `benchmarks/figures-0025.md`, for rings
+`benchmarks/rings-0026.md`, for patterns
+`benchmarks/patterns-0029.md`, and for the eye shapes of ADR 0030
+`benchmarks/eyes-0030.md`.
 
 ## Checking a style
 

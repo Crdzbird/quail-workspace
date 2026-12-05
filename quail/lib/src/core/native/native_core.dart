@@ -10,7 +10,7 @@ Future<QuailBackend> initializePlatform({
   Uri? scriptUrl,
   Uri? wasmUrl,
   Uri? workerUrl,
-}) => Future.value(QuailBackend.native);
+}) => Future.syncValue(QuailBackend.native);
 
 /// Always [QuailBackend.native].
 QuailBackend? platformBackend() => QuailBackend.native;

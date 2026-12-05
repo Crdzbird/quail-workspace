@@ -28,7 +28,7 @@ bool ToModule(const qr_module_style& in, quail::geometry::ModuleStyle& out) {
 }
 
 bool ToEye(const qr_eye_style& in, quail::geometry::EyeStyle& out) {
-  if (in.shape < 0 || in.shape > 4 || !Flag(in.mirror)) {
+  if (in.shape < 0 || in.shape > 8 || !Flag(in.mirror)) {
     return false;
   }
   out = {
@@ -47,7 +47,8 @@ bool ToGeometry(const qr_geometry_options& in,
       !Flag(in.timing_as_data) || in.silhouette < 0 || in.silhouette > 4 ||
       in.silhouette_fit < 0 || in.silhouette_fit > 2 ||
       !Flag(in.silhouette_placement) || !Flag(in.decoration_pattern) ||
-      in.silhouette_point_count < 0 ||
+      !Flag(in.pattern_finders) || in.pattern_style < 0 ||
+      in.pattern_style > 7 || in.silhouette_point_count < 0 ||
       in.silhouette_point_count > quail::geometry::kMaxOutlinePoints ||
       (in.silhouette_points == nullptr && in.silhouette_point_count > 0)) {
     return false;
@@ -74,6 +75,14 @@ bool ToGeometry(const qr_geometry_options& in,
   out.ring_band = in.ring_band;
   out.palette_size = in.palette_size;
   out.palette_seed = in.palette_seed;
+  out.pattern = {
+      .style = static_cast<quail::geometry::PatternStyle>(in.pattern_style),
+      .pitch =
+          in.pattern_style == 0 ? quail::geometry::kUnit / 4 : in.pattern_pitch,
+      .light = in.pattern_light,
+      .dark = in.pattern_dark,
+      .patterned_finders = in.pattern_finders == 1,
+  };
   if (in.hidden_length < 0 || (in.hidden == nullptr && in.hidden_length > 0)) {
     return false;
   }

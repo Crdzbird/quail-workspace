@@ -1,0 +1,30 @@
+Reject degenerate finder pattern sets in the QR detector.
+
+When two of the three finder centres coincide, TraceLine walks from a point
+to itself. The direction is 0/0, the cursor direction becomes zero on arm64
+and the loop that backs up to an edge never ends, so ReadBarcode hangs.
+Found by the ADR 0029 pattern sweep (a blurred mandala code, 1650 by 1650
+pixels): top left and top right came back as the same point.
+
+--- a/qrcode/QRDetector.cpp
++++ b/qrcode/QRDetector.cpp
+@@ -352,6 +352,9 @@
+ 
+ static RegressionLine TraceLine(const BitMatrix& image, PointF p, PointF d, int edge)
+ {
++	if (!(maxAbsComponent(d - p) > 0))
++		return {};
++
+ 	BitMatrixCursorF cur(image, p, d - p);
+ 	RegressionLine line;
+ 	line.setDirectionInward(cur.back());
+@@ -461,6 +464,9 @@
+ 
+ DetectorResults SampleQR(const BitMatrix& image, const FinderPatternSet& fp)
+ {
++	if (!(distance(fp.tl, fp.tr) > 0 && distance(fp.tl, fp.bl) > 0 && distance(fp.tr, fp.bl) > 0))
++		co_return;
++
+ 	auto top  = EstimateDimension(image, fp.tl, fp.tr);
+ 	auto left = EstimateDimension(image, fp.tl, fp.bl);
+ 

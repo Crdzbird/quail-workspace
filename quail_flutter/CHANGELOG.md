@@ -5,6 +5,12 @@
 - `'text'.toRandomQuailCode(seed:, options:, logo:)` (`QuailRandomText`)
   draws a random look; `QrRandomLookPaint` maps a `QrRandomLook` to
   brushes, a background and a `QuailCode`.
+- Pattern styles (ADR 0029) paint like any other layer; a `QuailCode`
+  with a `QrStyle.pattern` needs nothing new.
+- `WindowShape.fromEye` follows the ADR 0030 eye shapes: a squircle
+  window for squircle frames, a circle for flower and petal balls.
+- The scanner no longer stops on a camera frame where the detector finds
+  two finder patterns at the same point; the fix is in quail's reader.
 - The module shader returns once per function and samples its texture
   outside any branch, so `flutter build` no longer warns that it may not
   compile on Windows (flutter/flutter#190809); what it draws is unchanged.

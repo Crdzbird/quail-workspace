@@ -38,6 +38,8 @@ export 'src/api/qr_linear_gradient.dart' show QrLinearGradient;
 export 'src/api/qr_logo.dart' show QrLogo;
 export 'src/api/qr_logo_solution.dart' show QrLogoSolution;
 export 'src/api/qr_path_layer.dart' show QrPathLayer;
+export 'src/api/qr_pattern.dart' show QrPattern;
+export 'src/api/qr_pattern_style.dart' show QrPatternStyle;
 export 'src/api/qr_raster.dart' show QrRaster;
 export 'src/api/qr_renderer.dart' show QrRenderer;
 export 'src/api/qr_roles.dart' show QrRoles, moduleRoles;
