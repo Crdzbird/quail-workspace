@@ -11,7 +11,7 @@
 #include "geometry/eyes.h"
 #include "geometry/linked_modules.h"
 #include "geometry/palette.h"
-#include "geometry/patterns.h"
+#include "geometry/pattern_styles.h"
 #include "geometry/rings.h"
 #include "geometry/shapes.h"
 #include "geometry/silhouette.h"

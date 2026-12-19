@@ -65,8 +65,10 @@ bool ReadEntry(std::span<const uint8_t> b, std::size_t at, Entry& e) {
 }
 
 bool ReadLayer(std::span<const uint8_t> b, const Entry& e, Layer& layer) {
-  std::vector<uint8_t> verbs(b.begin() + e.verbs_at,
-                             b.begin() + e.verbs_at + e.verbs);
+  std::vector<uint8_t> verbs(e.verbs);
+  for (std::size_t i = 0; i < verbs.size(); ++i) {
+    verbs[i] = b[e.verbs_at + i];
+  }
   uint64_t points = 0;
   uint64_t moves = 0;
   for (const uint8_t v : verbs) {

@@ -1,5 +1,5 @@
 /* SPDX-License-Identifier: Apache-2.0 */
-#include "geometry/patterns.h"
+#include "geometry/pattern_styles.h"
 
 #include <algorithm>
 #include <cstddef>

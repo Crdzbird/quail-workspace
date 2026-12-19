@@ -51,14 +51,14 @@ final class QuailNativeBuild {
     final builder = CBuilder.library(
       name: 'quail',
       assetName: 'src/native/quail_native.dart',
-      sources: [
+      sources: uniqueNames([
         ...coreSources(input.packageRoot),
         if (options.reader) ...sourcesIn(input.packageRoot, 'reader'),
         ...zxingSources.where(
           (s) => !s.endsWith('.c') && s != ZxingUtfLibrary.source,
         ),
         if (options.reader) ZxingUtfLibrary.replacement,
-      ],
+      ]),
       forcedIncludes: [if (options.reader) '${_zxing}quail/compat.h'],
       includes: [
         'src/c_api',

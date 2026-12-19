@@ -1,6 +1,6 @@
 /* SPDX-License-Identifier: Apache-2.0 */
-#ifndef QUAIL_GEOMETRY_PATTERNS_H_
-#define QUAIL_GEOMETRY_PATTERNS_H_
+#ifndef QUAIL_GEOMETRY_PATTERN_STYLES_H_
+#define QUAIL_GEOMETRY_PATTERN_STYLES_H_
 
 #include <cstdint>
 #include <vector>
