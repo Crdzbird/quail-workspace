@@ -54,6 +54,9 @@ std::string Hex(const Rgba& c) {
   return out;
 }
 
+/// A letter and six numbers of at most 11 characters, each after a space.
+constexpr std::size_t kLongestCommand = 80;
+
 class PathData {
  public:
   void Append(const geometry::Path& path) {
@@ -120,8 +123,7 @@ class PathData {
   }
 
   void Command(char c, std::initializer_list<int64_t> values) {
-    /// A letter and up to six numbers of at most 11 characters and a space.
-    std::array<char, 80> text{};
+    std::array<char, kLongestCommand> text{};
     char* at = text.data();
     char* const end = at + text.size();
     *at++ = c;

@@ -1,21 +1,12 @@
 import 'dart:io';
 import 'dart:typed_data';
 
+import 'package:dart_readers/corpus_payloads.dart';
 import 'package:qr_code_vision/qr_code_vision.dart' as vision;
 import 'package:quail/quail.dart';
 import 'package:zxing2/qrcode.dart' as zxing;
 
 import '../../../quail/tool/src/pgm_frame.dart';
-
-const String _medium =
-    'Quail reader corpus: medium payload with Unicode '
-    '\u00E9\u6F22\u5B57 and punctuation, 1234567890.';
-
-final List<String> _payloads = [
-  'https://example.com/quail/m7?id=42',
-  _medium,
-  'LONG PAYLOAD FOR VERSION SPREAD 0123456789 abcdef ${'q' * 380}',
-];
 
 String? _vision(FrameView frame) {
   final rgba = Uint8List(frame.width * frame.height * 4);
@@ -76,7 +67,9 @@ void main(List<String> args) {
     final cols = line.split('\t');
     frames.add((
       readPgm('$dir/${cols[0]}'),
-      cols[3] == '1' ? _payloads[int.parse(cols[1].split('/p').last)] : null,
+      cols[3] == '1'
+          ? corpusPayloads[int.parse(cols[1].split('/p').last)]
+          : null,
     ));
   }
   final codes = frames.where((f) => f.$2 != null).length;
