@@ -2,129 +2,160 @@
 #include "reader/gray_image.h"
 
 #include <algorithm>
-#include <cmath>
+#include <array>
 #include <cstddef>
 #include <cstdint>
 #include <vector>
 
 #include "ImageView.h"
+#include "reader/luma.h"
 
 namespace quail::reader {
 namespace {
 
-std::size_t Index(int w, int x, int y) {
-  return (static_cast<std::size_t>(y) * static_cast<std::size_t>(w)) +
-         static_cast<std::size_t>(x);
-}
-
-uint8_t Luma(const ZXing::ImageView& v, int x, int y) {
-  const uint8_t* p = v.data(x, y);
-  const auto f = static_cast<uint32_t>(v.format());
-  const int channels = static_cast<int>((f >> 24U) & 0xFFU);
-  if (channels < 3) {
-    return p[0];
-  }
-  const uint8_t r = p[(f >> 16U) & 0xFFU];
-  const uint8_t g = p[(f >> 8U) & 0xFFU];
-  const uint8_t b = p[f & 0xFFU];
-  return static_cast<uint8_t>(((r * 306U) + (g * 601U) + (b * 117U)) >> 10U);
-}
-
-}
-
-uint8_t PixelAt(const GrayImage& g, int x, int y) {
-  return g.pixels[Index(g.width, std::clamp(x, 0, g.width - 1),
-                        std::clamp(y, 0, g.height - 1))];
-}
-
-double SampleBilinear(const GrayImage& g, double x, double y) {
-  const int x0 = static_cast<int>(std::floor(x - 0.5));
-  const int y0 = static_cast<int>(std::floor(y - 0.5));
-  if (x0 < -1 || y0 < -1 || x0 >= g.width || y0 >= g.height) {
-    return -1;
-  }
-  const double fx = x - 0.5 - x0;
-  const double fy = y - 0.5 - y0;
-  return (PixelAt(g, x0, y0) * (1 - fx) * (1 - fy)) +
-         (PixelAt(g, x0 + 1, y0) * fx * (1 - fy)) +
-         (PixelAt(g, x0, y0 + 1) * (1 - fx) * fy) +
-         (PixelAt(g, x0 + 1, y0 + 1) * fx * fy);
-}
-
-double LocalMean(const GrayImage& g, int x, int y, int radius) {
-  const int x0 = std::clamp(x - radius, 0, g.width - 1);
-  const int y0 = std::clamp(y - radius, 0, g.height - 1);
-  const int x1 = std::clamp(x + radius, 0, g.width - 1) + 1;
-  const int y1 = std::clamp(y + radius, 0, g.height - 1) + 1;
-  const auto w = static_cast<std::size_t>(g.width) + 1;
-  const auto at = [&](int ix, int iy) {
-    return g.integral[(static_cast<std::size_t>(iy) * w) +
-                      static_cast<std::size_t>(ix)];
-  };
-  const int64_t sum = at(x1, y1) - at(x0, y1) - at(x1, y0) + at(x0, y0);
-  return static_cast<double>(sum) / static_cast<double>((x1 - x0) * (y1 - y0));
-}
-
-GrayImage ToGray(const ZXing::ImageView& view, int factor, bool invert) {
-  GrayImage g;
-  g.width = view.width() / factor;
-  g.height = view.height() / factor;
-  g.pixels.resize(static_cast<std::size_t>(g.width) *
-                  static_cast<std::size_t>(g.height));
+/// The mean of each `factor` by `factor` block of `luma`.
+void ScaleDown(const Luma& luma, int factor, GrayImage& g) {
+  const int area = factor * factor;
+  const int used = g.width * factor;
+  std::vector<uint8_t> line(static_cast<std::size_t>(used));
+  std::vector<int32_t> sums(static_cast<std::size_t>(g.width));
+  auto out = g.pixels.begin();
   for (int y = 0; y < g.height; ++y) {
-    for (int x = 0; x < g.width; ++x) {
-      int sum = 0;
-      for (int dy = 0; dy < factor; ++dy) {
+    std::ranges::fill(sums, 0);
+    for (int dy = 0; dy < factor; ++dy) {
+      luma.Row((y * factor) + dy, used, line.data());
+      const uint8_t* p = line.data();
+      for (int32_t& sum : sums) {
         for (int dx = 0; dx < factor; ++dx) {
-          sum += Luma(view, (x * factor) + dx, (y * factor) + dy);
+          sum += *p++;
         }
       }
-      const int v = sum / (factor * factor);
-      g.pixels[Index(g.width, x, y)] =
-          static_cast<uint8_t>(invert ? 255 - v : v);
+    }
+    for (const int32_t sum : sums) {
+      *out++ = static_cast<uint8_t>(sum / area);
     }
   }
-  const auto w = static_cast<std::size_t>(g.width) + 1;
-  g.integral.assign(w * (static_cast<std::size_t>(g.height) + 1), 0);
-  for (int y = 0; y < g.height; ++y) {
-    int64_t row = 0;
-    for (int x = 0; x < g.width; ++x) {
-      row += g.pixels[Index(g.width, x, y)];
-      g.integral[((static_cast<std::size_t>(y) + 1) * w) +
-                 static_cast<std::size_t>(x) + 1] =
-          g.integral[(static_cast<std::size_t>(y) * w) +
-                     static_cast<std::size_t>(x) + 1] +
-          row;
+}
+
+/// Slides a window of rows down an image: `sums` holds, per column, the sum
+/// of the rows inside.
+class RowWindow {
+ public:
+  RowWindow(const GrayImage& g, int radius)
+      : image_(&g),
+        radius_(radius),
+        sums_(static_cast<std::size_t>(g.width), 0) {
+    for (int y = 0; y < std::min(radius, g.height); ++y) {
+      Add(y, 1);
     }
+  }
+
+  /// Centres the window on row `y`, the one after the last call's. Returns
+  /// how many rows it holds.
+  int MoveTo(int y) {
+    if (y + radius_ < image_->height) {
+      Add(y + radius_, 1);
+    }
+    if (y - radius_ > 0) {
+      Add(y - radius_ - 1, -1);
+    }
+    return std::min(y + radius_, image_->height - 1) -
+           std::max(y - radius_, 0) + 1;
+  }
+
+  [[nodiscard]] const std::vector<int32_t>& sums() const { return sums_; }
+
+ private:
+  void Add(int y, int32_t sign) {
+    const uint8_t* row =
+        image_->pixels.data() +
+        (static_cast<std::size_t>(y) * static_cast<std::size_t>(image_->width));
+    for (std::size_t x = 0; x < sums_.size(); ++x) {
+      sums_[x] += sign * row[x];
+    }
+  }
+
+  const GrayImage* image_;
+  int radius_;
+  std::vector<int32_t> sums_;
+};
+
+}
+
+GrayImage ToGray(const ZXing::ImageView& view, int factor) {
+  GrayImage g{
+      .width = view.width() / factor,
+      .height = view.height() / factor,
+      .pixels = {},
+  };
+  const auto width = static_cast<std::size_t>(g.width);
+  g.pixels.resize(width * static_cast<std::size_t>(g.height));
+  const Luma luma(view);
+  if (factor > 1) {
+    ScaleDown(luma, factor, g);
+    return g;
+  }
+  for (int y = 0; y < g.height; ++y) {
+    luma.Row(y, g.width,
+             g.pixels.data() + (static_cast<std::size_t>(y) * width));
   }
   return g;
 }
 
-std::vector<uint8_t> Binarize(const GrayImage& g, int radius, int grow) {
-  std::vector<uint8_t> bin(g.pixels.size(), 0);
+std::array<std::vector<uint8_t>, 2> Binarize(const GrayImage& g, int radius) {
+  std::vector<uint8_t> dark(g.pixels.size());
+  std::vector<uint8_t> light(g.pixels.size());
+  const auto width = static_cast<std::size_t>(g.width);
+  const auto reach = static_cast<std::size_t>(radius);
+  std::vector<int32_t> before(width + 1, 0);
+  std::vector<int32_t> sums(width);
+  std::vector<int32_t> counts(width);
+  RowWindow window(g, radius);
   for (int y = 0; y < g.height; ++y) {
-    for (int x = 0; x < g.width; ++x) {
-      bin[Index(g.width, x, y)] =
-          PixelAt(g, x, y) < 0.92 * LocalMean(g, x, y, radius) ? 1 : 0;
+    const int rows = window.MoveTo(y);
+    for (std::size_t x = 0; x < width; ++x) {
+      before[x + 1] = before[x] + window.sums()[x];
+    }
+    for (std::size_t x = 0; x < width; ++x) {
+      const std::size_t from = x > reach ? x - reach : 0;
+      const std::size_t to = std::min(x + reach + 1, width);
+      sums[x] = before[to] - before[from];
+      counts[x] = static_cast<int32_t>(to - from) * rows;
+    }
+    const std::size_t row = static_cast<std::size_t>(y) * width;
+    const uint8_t* p = g.pixels.data() + row;
+    uint8_t* d = dark.data() + row;
+    uint8_t* l = light.data() + row;
+    for (std::size_t x = 0; x < width; ++x) {
+      const int32_t pixel = 25 * p[x] * counts[x];
+      const int32_t mean = 23 * sums[x];
+      d[x] = pixel < mean ? 1 : 0;
+      l[x] = pixel > mean + (2 * 255 * counts[x]) ? 1 : 0;
     }
   }
-  if (grow <= 0) {
-    return bin;
-  }
-  std::vector<uint8_t> out(bin.size(), 0);
-  for (int y = 0; y < g.height; ++y) {
-    for (int x = 0; x < g.width; ++x) {
-      bool any = false;
-      for (int dy = -grow; dy <= grow && !any; ++dy) {
-        for (int dx = -grow; dx <= grow && !any; ++dx) {
-          const int sx = x + dx;
-          const int sy = y + dy;
-          any = sx >= 0 && sy >= 0 && sx < g.width && sy < g.height &&
-                bin[Index(g.width, sx, sy)] != 0;
-        }
-      }
-      out[Index(g.width, x, y)] = any ? 1 : 0;
+  return {std::move(dark), std::move(light)};
+}
+
+std::vector<uint8_t> Grow(const std::vector<uint8_t>& binary, int width) {
+  const auto w = static_cast<std::size_t>(width);
+  const std::size_t height = binary.size() / w;
+  std::vector<uint8_t> wide(binary);
+  for (std::size_t y = 0; y < height; ++y) {
+    const uint8_t* from = binary.data() + (y * w);
+    uint8_t* to = wide.data() + (y * w);
+    for (std::size_t x = 0; x + 1 < w; ++x) {
+      to[x] |= from[x + 1];
     }
+    for (std::size_t x = 1; x < w; ++x) {
+      to[x] |= from[x - 1];
+    }
+  }
+  std::vector<uint8_t> out(wide);
+  for (std::size_t i = w; i < out.size(); ++i) {
+    out[i] |= wide[i - w];
+  }
+  for (std::size_t i = 0; i + w < out.size(); ++i) {
+    out[i] |= wide[i + w];
   }
   return out;
 }

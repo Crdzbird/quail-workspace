@@ -2,6 +2,7 @@
 #ifndef QUAIL_READER_GRAY_IMAGE_H_
 #define QUAIL_READER_GRAY_IMAGE_H_
 
+#include <array>
 #include <cstdint>
 #include <vector>
 
@@ -9,31 +10,25 @@
 
 namespace quail::reader {
 
-/// An 8-bit gray image with its integral image for local means.
+/// An 8-bit gray image.
 struct GrayImage {
   int width = 0;
   int height = 0;
   std::vector<uint8_t> pixels;
-  std::vector<int64_t> integral;
 };
 
-/// The pixel of `g` at (x, y), clamped to the image.
-[[nodiscard]] uint8_t PixelAt(const GrayImage& g, int x, int y);
-
-/// Bilinear sample of `g` at (x, y), or -1 outside the image.
-[[nodiscard]] double SampleBilinear(const GrayImage& g, double x, double y);
-
-/// Mean of `g` over the square of `radius` around (x, y), clipped to the
-/// image.
-[[nodiscard]] double LocalMean(const GrayImage& g, int x, int y, int radius);
-
 /// Luminance of `view` (any zxing-cpp format), downscaled by `factor`
-/// (1 or more) with box averaging, optionally inverted, with its integral.
-GrayImage ToGray(const ZXing::ImageView& view, int factor, bool invert);
+/// (1 or more) with box averaging.
+GrayImage ToGray(const ZXing::ImageView& view, int factor);
 
-/// One byte per pixel, 1 where the pixel is darker than 92% of its local
-/// mean over `radius`, then dilated by `grow` pixels.
-std::vector<uint8_t> Binarize(const GrayImage& g, int radius, int grow);
+/// Two binary images of `g`, one byte per pixel. In the first a pixel is 1
+/// when it is darker than 92% of the mean over the square of `radius` around
+/// it, clipped to the image; the second is the same for the inverted image.
+std::array<std::vector<uint8_t>, 2> Binarize(const GrayImage& g, int radius);
+
+/// `binary`, `width` pixels wide, with every set pixel grown by one pixel in
+/// all eight directions.
+std::vector<uint8_t> Grow(const std::vector<uint8_t>& binary, int width);
 
 }
 
