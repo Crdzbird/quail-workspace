@@ -168,9 +168,9 @@ scanner UI (M8), EIP-55 and Base58Check address checksums.
   called failing were read by zxing-cpp.
 - A safe envelope (`QrSafeEnvelope`, [docs/safe-envelope.md](docs/safe-envelope.md)):
   every one of 2000 envelope codes reads clean, 1997 after a simulated
-  capture; `tool/export_samples.dart` with `tool/independent_decode.py`
-  decodes 240 envelope images with zxing-cpp and the quail reader. Debug
-  builds warn once per style outside it.
+  capture; the native test `Envelope.EveryStyleInsideDecodes` reads 240
+  envelope images with zxing-cpp and the quail reader. Debug builds warn
+  once per style outside it.
 - A round-trip verifier on the core rasterizer (`QrVerifier`) and on what
   Flutter paints (`verifyScene`); the gallery shows a badge and a Verify
   action on every code.
