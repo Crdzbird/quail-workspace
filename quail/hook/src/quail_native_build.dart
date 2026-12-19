@@ -67,6 +67,9 @@ final class QuailNativeBuild {
       frameworks: const [],
       std: 'c++20',
       language: Language.cpp,
+      optimizationLevel: options.reader
+          ? OptimizationLevel.o3
+          : OptimizationLevel.oS,
       cppLinkStdLib: os == OS.android ? 'c++_static' : null,
     );
     await builder.run(input: input, output: output);

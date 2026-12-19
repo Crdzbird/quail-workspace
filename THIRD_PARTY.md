@@ -56,7 +56,7 @@ Evaluated and not used: `native_toolchain_cmake` 0.3.2, `native_prebuilt`
 | Emscripten | 7.0.5 | 2026-12-11; the build refuses another major |
 | LLVM clang-format / clang-tidy | 23.1.6 | Homebrew |
 | Android NDK | r28c (28.2.13676358) | Flutter's default and the size reference; the hook uses the newest installed |
-| Android Gradle plugin | 9.4.1 | 9.4 is the newest Flutter 3.50 supports |
+| Android Gradle plugin | 9.3.3 | 9.4 needs Gradle 9.6, which Flutter 3.50 does not support yet |
 | Gradle / Kotlin | 9.5.0 / 2.4.20 | the newest Flutter 3.50 supports |
 | Xcode | 27.2 | iOS 15.0 and macOS 12.0 floors, as Flutter's template |
 | GoogleTest | v1.18.0 | fetched by CMake |

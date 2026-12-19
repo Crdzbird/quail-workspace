@@ -12,7 +12,9 @@
 #   web        WASM build, size budget, quail in Chrome (js and wasm), web apps
 #   android    release APK with and without the reader: alignment, exports, size
 #   apple      iOS device, iOS simulator and macOS builds
-#   all        everything above
+#   device     the gallery's integration tests on QUAIL_DEVICE, the id of a
+#              simulator, emulator or phone as `flutter devices` lists it
+#   all        everything above but device
 #
 # Set LLVM_BIN, ANDROID_HOME or QUAIL_BUILD to override the defaults.
 set -euo pipefail
@@ -58,7 +60,9 @@ lint() {
     quail/native_test/*/*.{h,cpp}
   local tidy_flags=(-std=c++20 -x c++ -DZXING_INTERNAL -Iquail/src
     -Iquail/src/c_api -I$zxing/quail -I$zxing/src)
-  [ "$(uname)" = Darwin ] && tidy_flags+=(-isysroot "$(xcrun --show-sdk-path)")
+  if [ "$(uname)" = Darwin ]; then
+    tidy_flags+=(-isysroot "$(xcrun --show-sdk-path)")
+  fi
   for reader in 0 1; do
     printf '%s\n' quail/src/*/*.cpp |
       xargs -P "$(getconf _NPROCESSORS_ONLN)" -I{} "$llvm/clang-tidy" --quiet {} -- \
@@ -98,7 +102,9 @@ sanitize() {
 
 dart_tests() {
   step "Dart tests on the VM"
-  for p in "${dart_packages[@]}"; do inside "$p" dart test; done
+  for p in "${dart_packages[@]}"; do
+    if [ -d "$p/test" ]; then inside "$p" dart test; fi
+  done
 }
 
 flutter_tests() {
@@ -121,7 +127,10 @@ web() {
   size="$(wc -c < quail_web/assets/quail.wasm)"
   gz="$(gzip -9 -c quail_web/assets/quail.wasm | wc -c)"
   echo "quail.wasm: $((size)) bytes, $((gz)) with gzip -9"
-  [ "$size" -le 522660 ] && [ "$gz" -le 278724 ]
+  if [ "$size" -gt 522660 ] || [ "$gz" -gt 278724 ]; then
+    echo "quail.wasm is over the ADR 0011 budget"
+    return 1
+  fi
   em++ -std=c++20 -Iquail/src quail/native_test/tools/layout_dump.cpp \
     -o "$work/layout.js"
   node "$work/layout.js" |
@@ -130,8 +139,8 @@ web() {
   inside quail dart test -p chrome
   inside quail dart test -p chrome -c dart2wasm
   step "web apps"
-  inside quail_gallery flutter build web --release --no-pub
-  inside quail_gallery flutter build web --release --wasm --no-pub
+  inside quail_gallery flutter build web --release
+  inside quail_gallery flutter build web --release --wasm
   quail_extension/tool/build_extension.sh
 }
 
@@ -146,23 +155,33 @@ check_apk() {
 android() {
   [ -f quail_web/assets/quail.wasm ] || tool/build_wasm.sh
   step "Android release with the reader"
-  inside quail_gallery flutter build apk --release --no-pub
+  inside quail_gallery flutter build apk --release
   check_apk reader
   step "Android release without the reader"
   cp quail_gallery/pubspec.yaml "$work/pubspec.keep"
-  trap 'cp "$work/pubspec.keep" quail_gallery/pubspec.yaml' RETURN
+  trap 'cp "$work/pubspec.keep" quail_gallery/pubspec.yaml' EXIT
   printf '\nhooks:\n  user_defines:\n    quail:\n      reader: false\n' \
     >> quail_gallery/pubspec.yaml
   inside quail_gallery flutter build apk --release
+  cp "$work/pubspec.keep" quail_gallery/pubspec.yaml
+  trap - EXIT
   check_apk generator
 }
 
 apple() {
   [ -f quail_web/assets/quail.wasm ] || tool/build_wasm.sh
   step "iOS and macOS"
-  inside quail_gallery flutter build ios --release --no-codesign --no-pub
-  inside quail_gallery flutter build ios --simulator --debug --no-pub
-  inside quail_gallery flutter build macos --release --no-pub
+  inside quail_gallery flutter build ios --release --no-codesign
+  inside quail_gallery flutter build ios --simulator --debug
+  inside quail_gallery flutter build macos --release
+}
+
+device() {
+  step "integration tests on ${QUAIL_DEVICE:?set QUAIL_DEVICE to a device id}"
+  for t in reader_bench motion_render motion_perf; do
+    inside quail_gallery flutter test "integration_test/${t}_test.dart" \
+      -d "$QUAIL_DEVICE"
+  done
 }
 
 mkdir -p "$work"
@@ -171,7 +190,7 @@ mkdir -p "$work"
 setup
 for stage in "$@"; do
   case "$stage" in
-    lint | native | sanitize | web | android | apple) "$stage" ;;
+    lint | native | sanitize | web | android | apple | device) "$stage" ;;
     dart) dart_tests ;;
     flutter) flutter_tests ;;
     *) echo "unknown stage $stage"; exit 2 ;;

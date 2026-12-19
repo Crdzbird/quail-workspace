@@ -28,7 +28,7 @@ for f in d["common"] + d["formats"]["qrcode"]:
 PY
 )
 
-common=(-Os -fvisibility=hidden -ffunction-sections -fdata-sections -fwasm-exceptions
+common=(-Os -flto -fvisibility=hidden -ffunction-sections -fdata-sections -fwasm-exceptions
   -DZXING_INTERNAL -DQUAIL_WITH_READER=1 -DNDEBUG
   -I"$pkg/src/c_api" -I"$zx/quail" -I"$zx/src")
 

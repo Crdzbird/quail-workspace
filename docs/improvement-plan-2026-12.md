@@ -59,7 +59,7 @@ pull request, merged only when `tool/verify.sh` passes.
 | Flutter, Dart | 3.50.0, 3.14.0 | 3.50.3, 3.14.3 |
 | zxing-cpp | 3.1.1 | 3.2.2 (fixes two reported vulnerabilities) |
 | Emscripten | 6.0.13 | 7.0.5 |
-| Android Gradle plugin | 9.3.1 | 9.4.1 |
+| Android Gradle plugin | 9.3.1 | 9.3.3: 9.4 needs a Gradle that Flutter 3.50 does not support |
 | Gradle, Kotlin | 9.5.0, 2.4.20 | same: the newest Flutter 3.50 supports |
 | native_toolchain_c | 0.19.6 | 0.19.7 |
 | test, very_good_analysis, material_ui | 1.33.0, 11.0.0, 1.11.1 | 1.34.0, 11.1.0, 1.14.0 |
