@@ -2,6 +2,7 @@
 #include "geometry/pattern_styles.h"
 
 #include <algorithm>
+#include <cmath>
 #include <cstddef>
 #include <cstdint>
 #include <cstdlib>
@@ -53,19 +54,24 @@ struct Edge {
   int64_t half;
 };
 
+/// The whole part of the square root of `v`. The floating point root of a
+/// 53 bit integer is off by less than one, so checking both neighbours makes
+/// it exact on every platform.
 int64_t ISqrt(int64_t v) {
   if (v <= 0) {
     return 0;
   }
-  int64_t x = v;
-  int64_t y = (x + 1) / 2;
-  while (y < x) {
-    x = y;
-    y = (x + (v / x)) / 2;
+  auto root = static_cast<int64_t>(std::sqrt(static_cast<double>(v)));
+  while (root * root > v) {
+    --root;
   }
-  return x;
+  while ((root + 1) * (root + 1) <= v) {
+    ++root;
+  }
+  return root;
 }
 
+/// The cell that holds coordinate `v`, rounded down.
 int64_t FloorCell(int64_t v) {
   return v >= 0 ? v / kUnit : -((-v + kUnit - 1) / kUnit);
 }
@@ -173,9 +179,12 @@ class LineSink {
     int64_t current = 0;
     run_.clear();
     for (std::size_t i = 0; i < line.size(); ++i) {
+      const int64_t cell = AreaAt(*canvas_, line[i].x, line[i].y);
+      if (cell == 0 && current == 0) {
+        continue;
+      }
       const Edge e = EdgeAt(line, i);
-      const int64_t area =
-          e.half > 0 ? AreaAt(*canvas_, line[i].x, line[i].y) : 0;
+      const int64_t area = e.half > 0 ? cell : 0;
       if (area != current) {
         if (area != 0 && current != 0) {
           run_.push_back(e);
@@ -250,23 +259,23 @@ class LineSink {
 
   void Flush(int64_t area) {
     if (run_.size() >= 2) {
-      std::vector<Edge> kept = {run_.front()};
+      kept_.assign(1, run_.front());
       std::size_t from = 0;
       for (std::size_t to = 2; to < run_.size(); ++to) {
         if (!Straight(from, to)) {
           from = to - 1;
-          kept.push_back(run_[from]);
+          kept_.push_back(run_[from]);
         }
       }
-      kept.push_back(run_.back());
+      kept_.push_back(run_.back());
       Path& path = area == 1 ? *symbol_ : *decoration_;
-      path.MoveTo(static_cast<int32_t>(kept.front().lx),
-                  static_cast<int32_t>(kept.front().ly), 0);
-      for (const Edge& e : kept) {
+      path.MoveTo(static_cast<int32_t>(kept_.front().lx),
+                  static_cast<int32_t>(kept_.front().ly), 0);
+      for (const Edge& e : kept_) {
         path.LineTo(static_cast<int32_t>(e.lx), static_cast<int32_t>(e.ly));
       }
-      for (std::size_t i = kept.size(); i > 0; --i) {
-        const Edge& e = kept[i - 1];
+      for (std::size_t i = kept_.size(); i > 0; --i) {
+        const Edge& e = kept_[i - 1];
         path.LineTo(static_cast<int32_t>(e.rx), static_cast<int32_t>(e.ry));
       }
       path.Close();
@@ -279,6 +288,8 @@ class LineSink {
   Path* symbol_;
   Path* decoration_;
   std::vector<Edge> run_;
+  /// The samples of a run that stay corners of its ribbon.
+  std::vector<Edge> kept_;
 };
 
 int32_t AngleStep(int64_t r) {
@@ -389,8 +400,12 @@ void Rosette(const PatternSpec& spec, const PatternCanvas& c, LineSink& sink) {
         const int64_t base = (k * p) - RoundQ30(amp_a * SinQ30(9 * a));
         int64_t r = base;
         for (int i = 0; i < 4; ++i) {
+          const int64_t last = r;
           r = base - RoundQ30(amp_b * SinQ30(static_cast<int32_t>(
                                           (13 * int64_t{a}) + wobble(r))));
+          if (r == last) {
+            break;
+          }
         }
         const int64_t slope =
             (amp_b *
@@ -444,7 +459,11 @@ void OpArt(const PatternSpec& spec, const PatternCanvas& c, LineSink& sink) {
       for (int i = 0; i < 5; ++i) {
         const auto ax =
             static_cast<int32_t>((x * kTurn) / (int64_t{9} * kUnit));
+        const int64_t last = x;
         x = (k * p) - RoundQ30(wave * CosQ30(ax));
+        if (x == last) {
+          break;
+        }
       }
       const auto ax = static_cast<int32_t>((x * kTurn) / (int64_t{9} * kUnit));
       const int64_t slope =

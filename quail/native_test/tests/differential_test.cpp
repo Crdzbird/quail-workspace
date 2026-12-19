@@ -34,7 +34,11 @@ const QrSegment::Mode& NayukiMode(Mode mode) {
 std::vector<QrSegment> ToNayuki(const std::vector<Segment>& segments) {
   std::vector<QrSegment> out;
   for (const Segment& s : segments) {
-    out.emplace_back(NayukiMode(s.mode), s.num_chars, s.bits);
+    std::vector<bool> bits;
+    for (std::size_t i = 0; i < s.bits.size(); ++i) {
+      bits.push_back(s.bits[i]);
+    }
+    out.emplace_back(NayukiMode(s.mode), s.num_chars, bits);
   }
   return out;
 }

@@ -25,20 +25,20 @@ class Grid {
       return;
     }
     const std::size_t i = Index(x, y);
-    cells_.at(i) = {
+    cells_[i] = {
         .role = role,
         .group = static_cast<uint8_t>(group),
         .bit = 0,
         .codeword = -1,
     };
-    set_.at(i) = 1;
+    set_[i] = 1;
   }
 
   [[nodiscard]] bool IsSet(int x, int y) const {
-    return !Inside(x, y) || set_.at(Index(x, y)) != 0;
+    return !Inside(x, y) || set_[Index(x, y)] != 0;
   }
 
-  ModuleInfo& At(int x, int y) { return cells_.at(Index(x, y)); }
+  ModuleInfo& At(int x, int y) { return cells_[Index(x, y)]; }
 
   std::vector<ModuleInfo> Release() { return std::move(cells_); }
 

@@ -2,6 +2,7 @@
 #include "symbol_matrix.h"
 
 #include <algorithm>
+#include <array>
 #include <cstddef>
 #include <cstdint>
 #include <cstdlib>
@@ -132,22 +133,8 @@ void Matrix::DrawAlignment(int cx, int cy) {
 }
 
 void Matrix::DrawFormat(EccLevel ecc, int mask) {
-  const uint32_t word = FormatWord(ecc, mask);
-  for (int i = 0; i <= 5; ++i) {
-    SetFunction(8, i, Bit(word, i));
-  }
-  SetFunction(8, 7, Bit(word, 6));
-  SetFunction(8, 8, Bit(word, 7));
-  SetFunction(7, 8, Bit(word, 8));
-  for (int i = 9; i < 15; ++i) {
-    SetFunction(14 - i, 8, Bit(word, i));
-  }
-  for (int i = 0; i < 8; ++i) {
-    SetFunction(size_ - 1 - i, 8, Bit(word, i));
-  }
-  for (int i = 8; i < 15; ++i) {
-    SetFunction(8, size_ - 15 + i, Bit(word, i));
-  }
+  VisitFormat(size_, ecc, mask,
+              [this](int x, int y, bool dark) { SetFunction(x, y, dark); });
   SetFunction(8, size_ - 8, true);
 }
 
@@ -189,32 +176,16 @@ void Matrix::PlaceCodewords(std::span<const uint8_t> codewords) {
 }
 
 void Matrix::ApplyMask(int mask) {
-  const auto apply = [this](auto inverts) {
-    for (int y = 0; y < size_; ++y) {
-      for (int x = 0; x < size_; ++x) {
-        const std::size_t i = Index(x, y);
-        if (function_[i] == 0 && inverts(x, y)) {
-          dark_[i] ^= 1U;
-        }
-      }
+  std::array<uint8_t, 12> inverts{};
+  for (int y = 0; y < size_; ++y) {
+    for (int i = 0; i < 12; ++i) {
+      inverts.at(static_cast<std::size_t>(i)) = MaskInverts(mask, i, y) ? 1 : 0;
     }
-  };
-  switch (mask) {
-    case 0:
-      apply([](int x, int y) { return (x + y) % 2 == 0; });
-      return;
-    case 1:
-      apply([](int, int y) { return y % 2 == 0; });
-      return;
-    case 2:
-      apply([](int x, int) { return x % 3 == 0; });
-      return;
-    case 3:
-      apply([](int x, int y) { return (x + y) % 3 == 0; });
-      return;
-    default:
-      apply([mask](int x, int y) { return MaskInverts(mask, x, y); });
-      return;
+    const std::size_t row = Index(0, y);
+    const auto width = static_cast<std::size_t>(size_);
+    for (std::size_t x = 0; x < width; ++x) {
+      dark_[row + x] ^= inverts[x % 12] & (function_[row + x] ^ 1U);
+    }
   }
 }
 

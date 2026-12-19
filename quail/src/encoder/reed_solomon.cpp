@@ -1,20 +1,42 @@
 /* SPDX-License-Identifier: Apache-2.0 */
 #include "reed_solomon.h"
 
+#include <array>
 #include <cstddef>
 #include <cstdint>
 #include <vector>
 
 namespace quail::encoder {
+namespace {
+
+/// Powers and logarithms of the generator 2 of GF(256) modulo 0x11D. The
+/// powers run twice, so the sum of two logarithms needs no reduction.
+struct FieldTables {
+  std::array<uint8_t, 510> power{};
+  std::array<uint8_t, 256> log{};
+};
+
+constexpr FieldTables MakeTables() {
+  FieldTables t;
+  unsigned x = 1;
+  for (std::size_t i = 0; i < 255; ++i) {
+    t.power.at(i) = static_cast<uint8_t>(x);
+    t.power.at(i + 255) = static_cast<uint8_t>(x);
+    t.log.at(x) = static_cast<uint8_t>(i);
+    x = (x << 1U) ^ ((x >> 7U) * 0x11DU);
+  }
+  return t;
+}
+
+constexpr FieldTables kField = MakeTables();
+
+}
 
 uint8_t GfMultiply(uint8_t a, uint8_t b) {
-  unsigned result = 0;
-  for (int bit = 7; bit >= 0; --bit) {
-    result = (result << 1U) ^ ((result >> 7U) * 0x11DU);
-    result ^= ((static_cast<unsigned>(b) >> static_cast<unsigned>(bit)) & 1U) *
-              static_cast<unsigned>(a);
+  if (a == 0 || b == 0) {
+    return 0;
   }
-  return static_cast<uint8_t>(result);
+  return kField.power[static_cast<std::size_t>(kField.log[a]) + kField.log[b]];
 }
 
 std::vector<uint8_t> GeneratorPolynomial(int degree) {
@@ -34,18 +56,36 @@ std::vector<uint8_t> GeneratorPolynomial(int degree) {
   return result;
 }
 
-std::vector<uint8_t> Remainder(std::span<const uint8_t> data,
-                               std::span<const uint8_t> generator) {
-  std::vector<uint8_t> result(generator.size(), 0);
-  for (const uint8_t value : data) {
-    const auto factor = static_cast<uint8_t>(value ^ result.front());
-    result.erase(result.begin());
-    result.push_back(0);
-    for (std::size_t i = 0; i < result.size(); ++i) {
-      result[i] ^= GfMultiply(generator[i], factor);
+BlockDivider::BlockDivider(std::span<const uint8_t> generator)
+    : degree_(generator.size()) {
+  for (std::size_t v = 1; v < 16; ++v) {
+    for (std::size_t i = 0; i < degree_; ++i) {
+      const auto value = static_cast<uint8_t>(v);
+      low_.at(v).at(i) = GfMultiply(generator[i], value);
+      high_.at(v).at(i) =
+          GfMultiply(generator[i], static_cast<uint8_t>(v << 4U));
     }
   }
-  return result;
+}
+
+std::vector<uint8_t> BlockDivider::Remainder(
+    std::span<const uint8_t> data) const {
+  std::array<uint8_t, kMaxDegree + 1> state{};
+  for (const uint8_t value : data) {
+    const unsigned factor = static_cast<unsigned>(value) ^ state[0];
+    const auto& low = low_[factor & 0xFU];
+    const auto& high = high_[factor >> 4U];
+    for (std::size_t i = 0; i < kMaxDegree; ++i) {
+      state[i] =
+          static_cast<uint8_t>(unsigned{state[i + 1]} ^ low[i] ^ high[i]);
+    }
+  }
+  return {state.begin(), state.begin() + static_cast<long>(degree_)};
+}
+
+std::vector<uint8_t> Remainder(std::span<const uint8_t> data,
+                               std::span<const uint8_t> generator) {
+  return BlockDivider(generator).Remainder(data);
 }
 
 }

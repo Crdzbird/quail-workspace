@@ -6,6 +6,8 @@
 #include <utility>
 #include <vector>
 
+#include "bit_buffer.h"
+
 namespace quail::encoder {
 
 enum class EccLevel : uint8_t {
@@ -51,7 +53,7 @@ struct EncodeOptions {
 struct Segment {
   Mode mode = Mode::kByte;
   int num_chars = 0;
-  std::vector<bool> bits;
+  BitBuffer bits;
 };
 
 struct QrCode {

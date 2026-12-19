@@ -2,122 +2,147 @@
 #include "geometry/contours.h"
 
 #include <array>
+#include <bit>
 #include <cstddef>
 #include <cstdint>
 
 namespace quail::geometry {
 namespace {
 
+/// Directions: 0 right, 1 down, 2 left, 3 up.
 constexpr std::array<int, 4> kDx = {1, 0, -1, 0};
 constexpr std::array<int, 4> kDy = {0, 1, 0, -1};
 
+/// The direction to go on in from a corner reached along `dir`, given the
+/// set of edges that leave it: a right turn first, then straight on, then a
+/// left turn; -1 for none.
+constexpr int Turn(int dir, unsigned leaving) {
+  for (const int turn : {1, 0, 3}) {
+    const int next = (dir + turn) % 4;
+    if (((leaving >> static_cast<unsigned>(next)) & 1U) != 0) {
+      return next;
+    }
+  }
+  return -1;
+}
+
+constexpr std::array<std::array<int, 16>, 4> kTurns = [] {
+  std::array<std::array<int, 16>, 4> turns{};
+  for (std::size_t dir = 0; dir < 4; ++dir) {
+    for (std::size_t leaving = 0; leaving < 16; ++leaving) {
+      turns.at(dir).at(leaving) =
+          Turn(static_cast<int>(dir), static_cast<unsigned>(leaving));
+    }
+  }
+  return turns;
+}();
+
+/// The borders between dark and light cells as directed edges, one bit per
+/// direction for each corner of the grid.
 class EdgeGrid {
  public:
-  EdgeGrid(int width, int height)
-      : stride_(width + 1),
-        out_(static_cast<std::size_t>((width + 1) * (height + 1)), 0) {}
+  EdgeGrid(const std::vector<uint8_t>& mask, int width, int height)
+      : stride_(static_cast<std::size_t>(width) + 1),
+        leaving_(stride_ * (static_cast<std::size_t>(height) + 1), 0) {
+    const std::size_t inner = stride_ - 1;
+    const auto rows = static_cast<std::size_t>(height);
+    /// Two rows of cells with a light cell on each side.
+    std::vector<uint8_t> above(stride_ + 1, 0);
+    std::vector<uint8_t> below(stride_ + 1, 0);
+    for (std::size_t y = 0; y <= rows; ++y) {
+      above.swap(below);
+      for (std::size_t x = 0; x < inner; ++x) {
+        const bool dark = y < rows && mask[(y * inner) + x] != 0;
+        below[x + 1] = dark ? 1 : 0;
+      }
+      uint8_t* out = leaving_.data() + (y * stride_);
+      for (std::size_t x = 0; x < stride_; ++x) {
+        out[x] = Leaving(above[x], above[x + 1], below[x], below[x + 1]);
+      }
+    }
+  }
 
-  void Add(int x, int y, int dir) { out_[Index(x, y)] |= Bit(dir); }
-  [[nodiscard]] bool Has(int x, int y, int dir) const {
-    return (out_[Index(x, y)] & Bit(dir)) != 0;
+  /// Follows every loop once, in reading order of its first corner, and
+  /// passes its corners to `visit`.
+  template <typename Visit>
+  void ForEachLoop(Visit visit) {
+    std::vector<GridPoint> corners;
+    for (std::size_t at = 0; at < leaving_.size(); ++at) {
+      while (leaving_[at] != 0) {
+        const auto first = std::countr_zero(unsigned{leaving_[at]});
+        Follow(at, first, corners);
+        visit(corners);
+      }
+    }
   }
-  void Remove(int x, int y, int dir) {
-    out_[Index(x, y)] &= static_cast<uint8_t>(~Bit(dir));
-  }
-  [[nodiscard]] int stride() const { return stride_; }
-  [[nodiscard]] std::size_t cells() const { return out_.size(); }
 
  private:
-  static uint8_t Bit(int dir) {
-    return static_cast<uint8_t>(1U << static_cast<unsigned>(dir));
-  }
-  [[nodiscard]] std::size_t Index(int x, int y) const {
-    return (static_cast<std::size_t>(y) * static_cast<std::size_t>(stride_)) +
-           static_cast<std::size_t>(x);
+  /// The edges that leave a corner, given the cells around it (0 or 1).
+  static uint8_t Leaving(unsigned above_left, unsigned above_right,
+                         unsigned below_left, unsigned below_right) {
+    const unsigned right = below_right & ~above_right;
+    const unsigned down = below_left & ~below_right;
+    const unsigned left = above_left & ~below_left;
+    const unsigned up = above_right & ~above_left;
+    return static_cast<uint8_t>(right | (down << 1U) | (left << 2U) |
+                                (up << 3U));
   }
 
-  int stride_;
-  std::vector<uint8_t> out_;
+  void Follow(std::size_t start, int first, std::vector<GridPoint>& corners) {
+    corners.clear();
+    GridPoint p{
+        .x = static_cast<int32_t>(start % stride_),
+        .y = static_cast<int32_t>(start / stride_),
+    };
+    std::size_t at = start;
+    int dir = first;
+    while (true) {
+      const auto d = static_cast<std::size_t>(dir);
+      leaving_[at] &= static_cast<uint8_t>(~(1U << d));
+      p.x += kDx[d];
+      p.y += kDy[d];
+      at = (static_cast<std::size_t>(p.y) * stride_) +
+           static_cast<std::size_t>(p.x);
+      const unsigned closing =
+          at == start ? 1U << static_cast<unsigned>(first) : 0U;
+      const int next = kTurns[d][leaving_[at] | closing];
+      if (next < 0) {
+        return;
+      }
+      if (next != dir) {
+        corners.push_back(p);
+      }
+      if (at == start && next == first) {
+        return;
+      }
+      dir = next;
+    }
+  }
+
+  std::size_t stride_;
+  std::vector<uint8_t> leaving_;
 };
 
-bool Dark(const std::vector<uint8_t>& mask, int width, int height, int x,
-          int y) {
-  return x >= 0 && y >= 0 && x < width && y < height &&
-         mask[(static_cast<std::size_t>(y) * static_cast<std::size_t>(width)) +
-              static_cast<std::size_t>(x)] != 0;
-}
-
-EdgeGrid BuildEdges(const std::vector<uint8_t>& mask, int width, int height) {
-  EdgeGrid edges(width, height);
-  for (int y = 0; y < height; ++y) {
-    for (int x = 0; x < width; ++x) {
-      if (!Dark(mask, width, height, x, y)) {
-        continue;
-      }
-      if (!Dark(mask, width, height, x, y - 1)) {
-        edges.Add(x, y, 0);
-      }
-      if (!Dark(mask, width, height, x + 1, y)) {
-        edges.Add(x + 1, y, 1);
-      }
-      if (!Dark(mask, width, height, x, y + 1)) {
-        edges.Add(x + 1, y + 1, 2);
-      }
-      if (!Dark(mask, width, height, x - 1, y)) {
-        edges.Add(x, y + 1, 3);
-      }
-    }
-  }
-  return edges;
-}
-
-std::vector<GridPoint> FollowLoop(EdgeGrid& edges, int sx, int sy, int sdir) {
-  std::vector<GridPoint> corners;
-  int x = sx;
-  int y = sy;
-  int dir = sdir;
-  while (true) {
-    edges.Remove(x, y, dir);
-    x += kDx.at(static_cast<std::size_t>(dir));
-    y += kDy.at(static_cast<std::size_t>(dir));
-    int next = -1;
-    for (const int turn : {1, 0, 3}) {
-      const int candidate = (dir + turn) % 4;
-      if (edges.Has(x, y, candidate) ||
-          (x == sx && y == sy && candidate == sdir)) {
-        next = candidate;
-        break;
-      }
-    }
-    if (next < 0) {
-      return corners;
-    }
-    if (next != dir) {
-      corners.push_back({.x = x, .y = y});
-    }
-    if (x == sx && y == sy && next == sdir) {
-      return corners;
-    }
-    dir = next;
-  }
+int32_t Sign(int32_t v) {
+  return static_cast<int32_t>(v > 0) - static_cast<int32_t>(v < 0);
 }
 
 }
 
 std::vector<std::vector<GridPoint>> TraceLoops(const std::vector<uint8_t>& mask,
                                                int width, int height) {
-  EdgeGrid edges = BuildEdges(mask, width, height);
   std::vector<std::vector<GridPoint>> loops;
-  for (int y = 0; y <= height; ++y) {
-    for (int x = 0; x <= width; ++x) {
-      for (int dir = 0; dir < 4; ++dir) {
-        if (edges.Has(x, y, dir)) {
-          loops.push_back(FollowLoop(edges, x, y, dir));
-        }
-      }
-    }
-  }
+  EdgeGrid(mask, width, height).ForEachLoop([&](const auto& loop) {
+    loops.push_back(loop);
+  });
   return loops;
+}
+
+void AddContours(Path& path, const std::vector<uint8_t>& mask, int32_t cells,
+                 int32_t convex, int32_t concave) {
+  EdgeGrid(mask, cells, cells).ForEachLoop([&](const auto& loop) {
+    AddRoundedLoop(path, loop, 0, 0, convex, concave, 0);
+  });
 }
 
 void AddRoundedLoop(Path& path, const std::vector<GridPoint>& loop, int32_t ox,
@@ -127,23 +152,20 @@ void AddRoundedLoop(Path& path, const std::vector<GridPoint>& loop, int32_t ox,
   if (n < 3) {
     return;
   }
-  const auto sign = [](int32_t v) { return (v > 0) - (v < 0); };
-  const auto at = [&](std::size_t i) { return loop[i % n]; };
+  /// A corner in units with the directions of its two sides.
   struct Corner {
     int32_t x, y, inx, iny, outx, outy, r;
   };
-  std::vector<Corner> corners;
-  corners.reserve(n);
-  for (std::size_t i = 0; i < n; ++i) {
-    const GridPoint prev = at(i + n - 1);
-    const GridPoint cur = at(i);
-    const GridPoint next = at(i + 1);
-    const int32_t inx = sign(cur.x - prev.x);
-    const int32_t iny = sign(cur.y - prev.y);
-    const int32_t outx = sign(next.x - cur.x);
-    const int32_t outy = sign(next.y - cur.y);
+  const auto corner = [&](std::size_t i) {
+    const GridPoint& prev = loop[i == 0 ? n - 1 : i - 1];
+    const GridPoint& cur = loop[i];
+    const GridPoint& next = loop[i + 1 == n ? 0 : i + 1];
+    const int32_t inx = Sign(cur.x - prev.x);
+    const int32_t iny = Sign(cur.y - prev.y);
+    const int32_t outx = Sign(next.x - cur.x);
+    const int32_t outy = Sign(next.y - cur.y);
     const bool is_convex = (inx * outy) - (iny * outx) > 0;
-    corners.push_back({
+    return Corner{
         .x = ox + (cur.x * kUnit),
         .y = oy + (cur.y * kUnit),
         .inx = inx,
@@ -151,13 +173,13 @@ void AddRoundedLoop(Path& path, const std::vector<GridPoint>& loop, int32_t ox,
         .outx = outx,
         .outy = outy,
         .r = is_convex ? convex : concave,
-    });
-  }
-  const Corner& first = corners.front();
+    };
+  };
+  const Corner first = corner(0);
   path.MoveTo(first.x + (first.r * first.outx),
               first.y + (first.r * first.outy), group);
   for (std::size_t j = 1; j <= n; ++j) {
-    const Corner& c = corners[j % n];
+    const Corner c = corner(j == n ? 0 : j);
     if (c.r == 0) {
       if (j < n) {
         path.LineTo(c.x, c.y);

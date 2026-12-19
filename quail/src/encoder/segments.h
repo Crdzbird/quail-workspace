@@ -5,14 +5,10 @@
 #include <cstdint>
 #include <span>
 #include <string_view>
-#include <vector>
 
 #include "types.h"
 
 namespace quail::encoder {
-
-/// Appends the low `count` bits of `value` to `bits`, most significant first.
-void AppendBits(uint32_t value, int count, std::vector<bool>& bits);
 
 /// True when `c` is an ASCII digit.
 bool IsNumeric(uint32_t c);
