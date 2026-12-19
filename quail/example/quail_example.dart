@@ -19,11 +19,7 @@ void main() {
 
   final pixels = geometry.rasterize(8);
   final scan = decodeFrame(
-    FrameView(
-      pixels: pixels.gray,
-      width: pixels.width,
-      height: pixels.height,
-    ),
+    FrameView(pixels: pixels.gray, width: pixels.width, height: pixels.height),
   );
   stdout.writeln('Read back: ${scan.results.first.text}');
 
