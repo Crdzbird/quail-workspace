@@ -36,14 +36,14 @@ final class QrReadPipeline {
 
   /// A cheap pass, then every zxing-cpp pass (rotation, inversion, more
   /// binarization) when the cheap pass read nothing. No second chance: on
-  /// frames without a code it would cost tens of milliseconds.
+  /// frames without a code it would take several times as long.
   static const QrReadPipeline balanced = QrReadPipeline([
     _quick,
     QrReadOptions(secondChance: false),
   ], measureQuality: true);
 
   /// Like [balanced] with the second chance in the full pass, for live
-  /// scanning of styled codes (custom eyes, dots, logos). Costs about 40 ms
+  /// scanning of styled codes (custom eyes, dots, logos). Costs about 11 ms
   /// more per frame without a code on desktop hardware.
   static const QrReadPipeline styled = QrReadPipeline([
     _quick,

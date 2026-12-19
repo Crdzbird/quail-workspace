@@ -1,10 +1,17 @@
 # Changelog
 
+## 0.0.18-dev.0
+
+- The second chance (ADR 0018) takes about a fifth of the time: a 720p
+  frame without a code costs 16 ms instead of 59 ms on an M3 Max with
+  `QrReadPipeline.styled` settings. It reads the same codes.
+- Frame quality (`measureQuality`) takes 0.33 ms instead of 0.46 ms.
+
 ## 0.0.17-dev.0
 
 - The generator is faster with the same output, byte for byte: encoding 5 to
-  15 times, rasterizing 4 to 22 times, the scannability analyzer 4 to 15
-  times, SVG and PDF of curved modules about 2 times and line patterns 1.4
+  15 times, rasterizing 4 to 22 times, the scannability analyzer about 4 to
+  15 times, SVG and PDF of curved modules about 2 times and line patterns 1.4
   to 3 times. Numbers in `benchmarks/improvement-2026-12.md`.
 
 ## 0.0.16-dev.0

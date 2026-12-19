@@ -91,3 +91,34 @@ What made the difference:
   repeat are copied.
 - Analyzer: block and blur sums per row, module roles worked out once, and
   the quiet zone looked for around the finders only.
+
+## Reader (phase 3)
+
+| Case, 1280 x 720 | Before | After | Times faster |
+|---|---|---|---|
+| read/clean-720p | 545 us | 372 us | 1.5 |
+| read/noisy-720p | 2.0 ms | 2.0 ms | 1.0 |
+| read/no-code-720p | 4.6 ms | 4.6 ms | 1.0 |
+| read/no-code-second-chance-720p | 59.5 ms | 16.1 ms | 3.7 |
+| measure/720p | 458 us | 333 us | 1.4 |
+
+The second chance reads styled codes zxing-cpp misses, and it runs on every
+camera frame where nothing was found, so its cost is the latency and the
+battery use of a scanner that is looking for a code. The empty frame here is
+pure noise, its worst case: hundreds of thousands of specks.
+
+The plan asked for a quarter of the time; this case takes 27 percent of it.
+Without zxing-cpp's own 4.6 ms, which quail does not control, the second
+chance went from 54.8 to 11.4 ms.
+
+`reader_eval` on the 693 images of the generated corpus decodes the same 649
+of 663 codes before and after, with no wrong payload and nothing read in the
+30 images without a code.
+
+What made the difference:
+
+- One sliding window gives the binary image and its inverse, with integer
+  comparisons instead of an integral image and doubles.
+- Dark regions are labelled by runs, found 64 pixels at a time, instead of
+  pixel by pixel.
+- Alignment patterns are searched for only once finder patterns line up.
