@@ -1,12 +1,11 @@
 import 'package:code_assets/code_assets.dart';
 import 'package:hooks/hooks.dart';
 import 'package:native_toolchain_c/native_toolchain_c.dart';
-
-import 'build_options.dart';
-import 'platform_flags.dart';
-import 'quail_sources.dart';
-import 'zxing_c_library.dart';
-import 'zxing_manifest.dart';
+import 'package:quail/src/build_hook/build_options.dart';
+import 'package:quail/src/build_hook/platform_flags.dart';
+import 'package:quail/src/build_hook/quail_sources.dart';
+import 'package:quail/src/build_hook/zxing_c_library.dart';
+import 'package:quail/src/build_hook/zxing_manifest.dart';
 
 /// Builds the quail native library from the package sources.
 final class QuailNativeBuild {

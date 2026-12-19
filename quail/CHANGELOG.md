@@ -7,6 +7,8 @@
 - A logo: a QR finder eye with a quail's plume and beak. The README banner
   is a working code in the shape of a quail, drawn by quail itself.
 - The packages depend on each other by version and share one version number.
+- The build hook keeps only `hook/build.dart`, as pub.dev asks; its helpers
+  moved to `lib/src/build_hook`.
 
 ## 0.1.0-dev.0
 
