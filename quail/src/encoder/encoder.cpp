@@ -35,23 +35,12 @@ EncodeError Failure(ErrorCode code) {
   return EncodeError{.code = code, .required_bits = 0, .capacity_bits = 0};
 }
 
-int ChooseMask(Matrix& matrix, EccLevel ecc, int forced) {
+int ChooseMask(const Matrix& matrix, EccLevel ecc, int forced) {
   if (forced != kAutoMask) {
     return forced;
   }
-  int best = 0;
-  int best_score = 0;
-  for (int mask = 0; mask < 8; ++mask) {
-    matrix.ApplyMask(mask);
-    matrix.DrawFormat(ecc, mask);
-    const int score = Penalty(matrix);
-    if (mask == 0 || score < best_score) {
-      best = mask;
-      best_score = score;
-    }
-    matrix.ApplyMask(mask);
-  }
-  return best;
+  const std::array<int, 8> scores = MaskPenalties(matrix, ecc);
+  return static_cast<int>(std::ranges::min_element(scores) - scores.begin());
 }
 
 QrCode Build(std::span<const Segment> segments, int version, EccLevel ecc,
@@ -71,33 +60,76 @@ QrCode Build(std::span<const Segment> segments, int version, EccLevel ecc,
   };
 }
 
+/// The strongest level that still holds `bits` at `version`.
+EccLevel Boosted(EccLevel ecc, int bits, int version) {
+  for (int level = 3; level > static_cast<int>(ecc); --level) {
+    const auto stronger = static_cast<EccLevel>(level);
+    if (bits <= NumDataCodewords(stronger, version) * 8) {
+      return stronger;
+    }
+  }
+  return ecc;
+}
+
+bool Empty(std::span<const Segment> segments) {
+  return std::ranges::all_of(segments, [](const Segment& s) {
+    return s.mode == Mode::kEci || s.num_chars == 0;
+  });
+}
+
+/// Encodes the smallest version that fits. `plan` gives the segments of a
+/// version group and is only asked for groups that are tried, in order.
+template <typename Plan>
+Result<QrCode> EncodeSmallest(const EncodeOptions& options, Plan plan) {
+  if (!ValidOptions(options)) {
+    return Result<QrCode>(Failure(ErrorCode::kInvalidArgument));
+  }
+  std::span<const Segment> segments;
+  std::size_t planned = 3;
+  for (int version = options.min_version; version <= options.max_version;
+       ++version) {
+    if (Group(version) != planned) {
+      planned = Group(version);
+      segments = plan(planned);
+      if (Empty(segments)) {
+        return Result<QrCode>(Failure(ErrorCode::kEmptyPayload));
+      }
+    }
+    const int bits = SegmentsBitLength(segments, version);
+    if (bits >= 0 && bits <= NumDataCodewords(options.ecc, version) * 8) {
+      const EccLevel ecc =
+          options.boost_ecc ? Boosted(options.ecc, bits, version) : options.ecc;
+      return Result<QrCode>(Build(segments, version, ecc, options.mask));
+    }
+  }
+  return Result<QrCode>(EncodeError{
+      .code = ErrorCode::kCapacityExceeded,
+      .required_bits = SegmentsBitLength(segments, options.max_version),
+      .capacity_bits = NumDataCodewords(options.ecc, options.max_version) * 8,
+  });
+}
+
 }
 
 std::vector<uint8_t> DataCodewords(std::span<const Segment> segments,
                                    int version, EccLevel ecc) {
-  std::vector<bool> bits;
-  for (const Segment& segment : segments) {
-    AppendBits(static_cast<uint32_t>(segment.mode), 4, bits);
-    AppendBits(static_cast<uint32_t>(segment.num_chars),
-               CharCountBits(segment.mode, version), bits);
-    bits.insert(bits.end(), segment.bits.begin(), segment.bits.end());
-  }
   const auto capacity =
       static_cast<std::size_t>(NumDataCodewords(ecc, version)) * 8;
-  const std::size_t terminator =
-      std::min<std::size_t>(4, capacity - bits.size());
-  AppendBits(0, static_cast<int>(terminator), bits);
-  AppendBits(0, static_cast<int>((8 - (bits.size() % 8)) % 8), bits);
+  BitBuffer bits;
+  bits.Reserve(capacity);
+  for (const Segment& segment : segments) {
+    bits.Append(static_cast<uint32_t>(segment.mode), 4);
+    bits.Append(static_cast<uint32_t>(segment.num_chars),
+                CharCountBits(segment.mode, version));
+    bits.AppendAll(segment.bits);
+  }
+  bits.Append(
+      0, static_cast<int>(std::min<std::size_t>(4, capacity - bits.size())));
+  bits.Append(0, static_cast<int>((8 - (bits.size() % 8)) % 8));
   for (uint32_t pad = 0xEC; bits.size() < capacity; pad ^= 0xECU ^ 0x11U) {
-    AppendBits(pad, 8, bits);
+    bits.Append(pad, 8);
   }
-  std::vector<uint8_t> result(bits.size() / 8, 0);
-  for (std::size_t i = 0; i < bits.size(); ++i) {
-    if (bits[i]) {
-      result[i / 8] |= static_cast<uint8_t>(1U << (7U - (i % 8)));
-    }
-  }
-  return result;
+  return std::move(bits).Release();
 }
 
 std::vector<uint8_t> InterleavedCodewords(std::span<const uint8_t> data,
@@ -108,83 +140,45 @@ std::vector<uint8_t> InterleavedCodewords(std::span<const uint8_t> data,
   const auto raw = static_cast<std::size_t>(NumRawDataModules(version) / 8);
   const std::size_t short_blocks = blocks - (raw % blocks);
   const std::size_t short_data = (raw / blocks) - ecc_len;
-  const std::vector<uint8_t> generator =
-      GeneratorPolynomial(static_cast<int>(ecc_len));
-  std::vector<std::vector<uint8_t>> data_blocks;
-  std::vector<std::vector<uint8_t>> ecc_blocks;
+  const BlockDivider divider(GeneratorPolynomial(static_cast<int>(ecc_len)));
+  const std::size_t total_data = raw - (blocks * ecc_len);
+  std::vector<uint8_t> result(raw);
   std::size_t offset = 0;
-  for (std::size_t i = 0; i < blocks; ++i) {
-    const std::size_t length = short_data + (i < short_blocks ? 0 : 1);
-    data_blocks.emplace_back(data.begin() + static_cast<long>(offset),
-                             data.begin() + static_cast<long>(offset + length));
-    ecc_blocks.push_back(Remainder(data_blocks.back(), generator));
+  for (std::size_t b = 0; b < blocks; ++b) {
+    const std::size_t length = short_data + (b < short_blocks ? 0 : 1);
+    const std::span<const uint8_t> block = data.subspan(offset, length);
+    for (std::size_t i = 0; i < short_data; ++i) {
+      result[(i * blocks) + b] = block[i];
+    }
+    if (length > short_data) {
+      result[(short_data * blocks) + b - short_blocks] = block[short_data];
+    }
+    const std::vector<uint8_t> ecc_block = divider.Remainder(block);
+    for (std::size_t i = 0; i < ecc_len; ++i) {
+      result[total_data + (i * blocks) + b] = ecc_block[i];
+    }
     offset += length;
-  }
-  std::vector<uint8_t> result;
-  result.reserve(raw);
-  for (std::size_t column = 0; column <= short_data; ++column) {
-    for (const std::vector<uint8_t>& block : data_blocks) {
-      if (column < block.size()) {
-        result.push_back(block[column]);
-      }
-    }
-  }
-  for (std::size_t column = 0; column < ecc_len; ++column) {
-    for (const std::vector<uint8_t>& block : ecc_blocks) {
-      result.push_back(block[column]);
-    }
   }
   return result;
 }
 
 Result<QrCode> EncodePlans(const std::array<std::vector<Segment>, 3>& plans,
                            const EncodeOptions& options) {
-  if (!ValidOptions(options)) {
-    return Result<QrCode>(Failure(ErrorCode::kInvalidArgument));
-  }
-  const bool empty = std::all_of(
-      plans.front().begin(), plans.front().end(), [](const Segment& s) {
-        return s.mode == Mode::kEci || s.num_chars == 0;
-      });
-  if (empty) {
-    return Result<QrCode>(Failure(ErrorCode::kEmptyPayload));
-  }
-  for (int version = options.min_version; version <= options.max_version;
-       ++version) {
-    const std::vector<Segment>& plan = plans.at(Group(version));
-    const int bits = SegmentsBitLength(plan, version);
-    if (bits < 0 || bits > NumDataCodewords(options.ecc, version) * 8) {
-      continue;
-    }
-    EccLevel ecc = options.ecc;
-    for (int level = static_cast<int>(ecc) + 1; options.boost_ecc && level <= 3;
-         ++level) {
-      const auto stronger = static_cast<EccLevel>(level);
-      if (bits <= NumDataCodewords(stronger, version) * 8) {
-        ecc = stronger;
-      }
-    }
-    return Result<QrCode>(Build(plan, version, ecc, options.mask));
-  }
-  const int last = options.max_version;
-  const int required = SegmentsBitLength(plans.at(Group(last)), last);
-  return Result<QrCode>(EncodeError{
-      .code = ErrorCode::kCapacityExceeded,
-      .required_bits = required,
-      .capacity_bits = NumDataCodewords(options.ecc, last) * 8,
-  });
+  return EncodeSmallest(options,
+                        [&](std::size_t group) -> std::span<const Segment> {
+                          return plans.at(group);
+                        });
 }
 
 Result<QrCode> EncodeSegments(std::span<const Segment> segments,
                               const EncodeOptions& options) {
-  const std::vector<Segment> plan(segments.begin(), segments.end());
-  return EncodePlans({plan, plan, plan}, options);
+  return EncodeSmallest(options, [&](std::size_t) { return segments; });
 }
 
 Result<QrCode> EncodeBinary(std::span<const uint8_t> data,
                             const EncodeOptions& options) {
-  const std::vector<Segment> plan = {MakeBytes(data)};
-  return EncodePlans({plan, plan, plan}, options);
+  const std::array<Segment, 1> plan = {MakeBytes(data)};
+  return EncodeSegments(plan, options);
 }
 
 Result<QrCode> EncodeText(std::span<const uint8_t> utf8,
@@ -197,17 +191,15 @@ Result<QrCode> EncodeText(std::span<const uint8_t> utf8,
       points, [](const CodePoint& p) { return p.value > 0x7F; });
   const bool eci = options.eci == EciPolicy::kAlways ||
                    (options.eci == EciPolicy::kAuto && non_ascii);
-  std::array<std::vector<Segment>, 3> plans;
-  for (std::size_t group = 0; group < plans.size(); ++group) {
-    if (eci) {
-      plans.at(group).push_back(MakeEci(kUtf8Eci));
-    }
-    std::vector<Segment> segments =
-        SegmentOptimally(utf8, points, kGroupVersion.at(group));
-    plans.at(group).insert(plans.at(group).end(), segments.begin(),
-                           segments.end());
-  }
-  return EncodePlans(plans, options);
+  std::vector<Segment> plan;
+  return EncodeSmallest(
+      options, [&](std::size_t group) -> std::span<const Segment> {
+        plan = SegmentOptimally(utf8, points, kGroupVersion.at(group));
+        if (eci) {
+          plan.insert(plan.begin(), MakeEci(kUtf8Eci));
+        }
+        return plan;
+      });
 }
 
 }

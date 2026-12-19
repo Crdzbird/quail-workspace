@@ -18,7 +18,7 @@ constexpr uint32_t kIrLayerEntrySize = 32;
 constexpr int32_t kIrMaxExtent = 16384 * kUnit;
 
 /// Serializes `geometry` into the path IR of ADR 0006.
-std::vector<uint8_t> SerializeIr(const Geometry& input);
+std::vector<uint8_t> SerializeIr(const Geometry& geometry);
 
 /// Parses and fully validates a path IR buffer. Returns false on any
 /// malformed input without reading out of bounds.

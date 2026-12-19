@@ -201,9 +201,7 @@ void AddModules(Path& path, const std::vector<uint8_t>& mask, int32_t cells,
   const bool full_square =
       style.shape == ModuleShape::kSquare && style.scale == kUnit;
   if (full_square) {
-    for (const auto& loop : TraceLoops(mask, cells, cells)) {
-      AddRoundedLoop(path, loop, 0, 0, 0, 0, 0);
-    }
+    AddContours(path, mask, cells, 0, 0);
     return;
   }
   if (style.shape == ModuleShape::kBarsHorizontal ||
@@ -221,11 +219,13 @@ void AddModules(Path& path, const std::vector<uint8_t>& mask, int32_t cells,
       style.shape == ModuleShape::kLiquid) {
     const int32_t concave =
         style.shape == ModuleShape::kLiquid ? style.radius : 0;
-    for (const auto& loop : TraceLoops(mask, cells, cells)) {
-      AddRoundedLoop(path, loop, 0, 0, style.radius, concave, 0);
-    }
+    AddContours(path, mask, cells, style.radius, concave);
     return;
   }
+  const bool curved = style.shape == ModuleShape::kCircle ||
+                      style.shape == ModuleShape::kRounded;
+  path.Reserve(static_cast<std::size_t>(std::ranges::count(mask, 1)),
+               curved ? 10 : 5, curved ? 17 : 4);
   const int32_t inset = (kUnit - style.scale) / 2;
   const int32_t half = style.scale / 2;
   for (int32_t y = 0; y < cells; ++y) {

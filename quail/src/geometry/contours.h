@@ -22,6 +22,11 @@ struct GridPoint {
 std::vector<std::vector<GridPoint>> TraceLoops(const std::vector<uint8_t>& mask,
                                                int width, int height);
 
+/// Adds every outline of `mask` to `path` in the order of TraceLoops, with
+/// rounded corners as AddRoundedLoop.
+void AddContours(Path& path, const std::vector<uint8_t>& mask, int32_t cells,
+                 int32_t convex, int32_t concave);
+
 /// Adds `loop` to `path`, scaled to units and shifted by (ox, oy). Convex
 /// corners are rounded with `convex` and concave corners with `concave`
 /// (both 0 to kUnit / 2).

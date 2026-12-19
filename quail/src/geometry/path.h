@@ -2,6 +2,7 @@
 #ifndef QUAIL_GEOMETRY_PATH_H_
 #define QUAIL_GEOMETRY_PATH_H_
 
+#include <cstddef>
 #include <cstdint>
 #include <vector>
 
@@ -49,6 +50,9 @@ constexpr int kLayerRoleCount = 7;
 /// A sequence of subpaths in fixed-point units, filled even-odd.
 class Path {
  public:
+  /// Makes room for `subpaths` more subpaths of `verbs` verbs and `points`
+  /// points each.
+  void Reserve(std::size_t subpaths, std::size_t verbs, std::size_t points);
   /// Starts a subpath with group id `group`.
   void MoveTo(int32_t x, int32_t y, uint16_t group);
   /// Adds a line; a line to the current point is skipped.

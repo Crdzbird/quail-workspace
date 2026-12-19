@@ -8,6 +8,7 @@
 #include <span>
 #include <vector>
 
+#include "analyzer/filters.h"
 #include "analyzer/patterns.h"
 #include "raster/rasterizer.h"
 #include "roles/roles.h"
@@ -20,8 +21,13 @@ using roles::Role;
 
 constexpr int32_t kPpm = kAnalysisPixels;
 constexpr int32_t kIsoQuietZone = 4;
-constexpr int32_t kBlurRadius = kPpm / 4;
-constexpr int32_t kBlock = 2 * kPpm;
+
+/// The symbol being measured.
+struct Subject {
+  const encoder::QrCode* code = nullptr;
+  std::span<const uint8_t> hidden;
+  std::vector<roles::ModuleInfo> info;
+};
 
 /// Where the symbol sits on a rasterized canvas.
 struct Frame {
@@ -38,87 +44,6 @@ std::size_t Index(int32_t x, int32_t y, int32_t width) {
 }
 
 std::size_t Slot(Check check) { return static_cast<std::size_t>(check); }
-
-/// Sum of the `2 * radius + 1` pixels around `i` on one line; pixels
-/// outside read light.
-int32_t BoxSum(const raster::Raster& in, int32_t line, int32_t i,
-               int32_t radius, bool across) {
-  const int32_t length = across ? in.width : in.height;
-  int32_t sum = 0;
-  for (int32_t k = i - radius; k <= i + radius; ++k) {
-    const bool inside = k >= 0 && k < length;
-    sum += inside ? in.gray[across ? Index(k, line, in.width)
-                                   : Index(line, k, in.width)]
-                  : 255;
-  }
-  return sum;
-}
-
-/// Box blur of radius `radius` along one axis.
-raster::Raster BlurAxis(const raster::Raster& in, int32_t radius, bool across) {
-  raster::Raster out = in;
-  const int32_t lines = across ? in.height : in.width;
-  const int32_t length = across ? in.width : in.height;
-  const int32_t taps = (2 * radius) + 1;
-  for (int32_t line = 0; line < lines; ++line) {
-    for (int32_t i = 0; i < length; ++i) {
-      const int32_t sum = BoxSum(in, line, i, radius, across);
-      out.gray[across ? Index(i, line, in.width) : Index(line, i, in.width)] =
-          static_cast<uint8_t>((sum + (taps / 2)) / taps);
-    }
-  }
-  return out;
-}
-
-/// The mean of each block of kBlock pixels averaged over the 5 x 5 blocks
-/// around it.
-std::vector<int32_t> BlockThresholds(const raster::Raster& in, int32_t bw,
-                                     int32_t bh) {
-  std::vector<int64_t> sums(Index(0, bh, bw));
-  std::vector<int64_t> counts(sums.size());
-  for (int32_t y = 0; y < in.height; ++y) {
-    for (int32_t x = 0; x < in.width; ++x) {
-      const std::size_t b = Index(x / kBlock, y / kBlock, bw);
-      sums[b] += in.gray[Index(x, y, in.width)];
-      ++counts[b];
-    }
-  }
-  std::vector<int32_t> threshold(sums.size());
-  for (int32_t by = 0; by < bh; ++by) {
-    for (int32_t bx = 0; bx < bw; ++bx) {
-      int64_t sum = 0;
-      int64_t count = 0;
-      for (int32_t y = std::max(0, by - 2); y <= std::min(bh - 1, by + 2);
-           ++y) {
-        for (int32_t x = std::max(0, bx - 2); x <= std::min(bw - 1, bx + 2);
-             ++x) {
-          sum += sums[Index(x, y, bw)];
-          count += counts[Index(x, y, bw)];
-        }
-      }
-      threshold[Index(bx, by, bw)] = static_cast<int32_t>(sum / count);
-    }
-  }
-  return threshold;
-}
-
-/// Binarizes `in` against the local mean, as zxing-cpp's HybridBinarizer
-/// does.
-raster::Raster Binarize(const raster::Raster& in) {
-  const int32_t bw = (in.width + kBlock - 1) / kBlock;
-  const int32_t bh = (in.height + kBlock - 1) / kBlock;
-  const std::vector<int32_t> threshold = BlockThresholds(in, bw, bh);
-  raster::Raster out = in;
-  for (int32_t y = 0; y < in.height; ++y) {
-    for (int32_t x = 0; x < in.width; ++x) {
-      const std::size_t i = Index(x, y, in.width);
-      const int32_t gray = in.gray[i];
-      out.gray[i] =
-          gray < threshold[Index(x / kBlock, y / kBlock, bw)] ? 0 : 255;
-    }
-  }
-  return out;
-}
 
 int32_t Coverage(const raster::Raster& image, int32_t x0, int32_t y0,
                  int32_t side) {
@@ -182,18 +107,16 @@ void Count(const roles::ModuleInfo& m, bool wrong, bool gone, Tally& t) {
   }
 }
 
-void MeasureModules(const encoder::QrCode& code,
-                    std::span<const uint8_t> hidden, const Frame& f,
-                    Measurements& out) {
-  const auto info = roles::Classify(code.version);
+void MeasureModules(const Subject& subject, const Frame& f, Measurements& out) {
+  const encoder::QrCode& code = *subject.code;
   const auto blocks = solver::CodewordBlocks(code.version, code.ecc);
   Tally t;
   t.bad.assign(blocks.size(), 0);
   for (int32_t y = 0; y < code.size; ++y) {
     for (int32_t x = 0; x < code.size; ++x) {
       const std::size_t i = Index(x, y, code.size);
-      const bool gone = !hidden.empty() && hidden[i] != 0;
-      Count(info[i], Wrong(code, f, x, y), gone, t);
+      const bool gone = !subject.hidden.empty() && subject.hidden[i] != 0;
+      Count(subject.info[i], Wrong(code, f, x, y), gone, t);
     }
   }
   out.hidden_modules = t.hidden;
@@ -204,16 +127,15 @@ void MeasureModules(const encoder::QrCode& code,
                std::min(t.copies[1][0], t.copies[1][1]));
 }
 
-int32_t MeasureInk(const encoder::QrCode& code, std::span<const uint8_t> hidden,
-                   const Frame& f) {
-  const auto info = roles::Classify(code.version);
+int32_t MeasureInk(const Subject& subject, const Frame& f) {
+  const encoder::QrCode& code = *subject.code;
   int64_t ink = 0;
   int64_t inked = 0;
   for (int32_t y = 0; y < code.size; ++y) {
     for (int32_t x = 0; x < code.size; ++x) {
       const std::size_t i = Index(x, y, code.size);
-      if (info[i].role != Role::kData || code.modules[i] == 0 ||
-          (!hidden.empty() && hidden[i] != 0)) {
+      if (subject.info[i].role != Role::kData || code.modules[i] == 0 ||
+          (!subject.hidden.empty() && subject.hidden[i] != 0)) {
         continue;
       }
       ink += Coverage(*f.image, (f.offset_x + x) * kPpm,
@@ -258,12 +180,11 @@ int32_t MeasureTiming(const Frame& f) {
                       length, kPpm, dark));
 }
 
-int32_t MeasureAlignment(const encoder::QrCode& code, const Frame& f) {
-  const auto info = roles::Classify(code.version);
+int32_t MeasureAlignment(const Subject& subject, const Frame& f) {
   int32_t worst = 0;
-  for (int32_t y = 0; y < code.size; ++y) {
-    for (int32_t x = 0; x < code.size; ++x) {
-      if (info[Index(x, y, code.size)].role != Role::kAlignmentBall) {
+  for (int32_t y = 0; y < f.size; ++y) {
+    for (int32_t x = 0; x < f.size; ++x) {
+      if (subject.info[Index(x, y, f.size)].role != Role::kAlignmentBall) {
         continue;
       }
       const int32_t cx = CenterX(f, x);
@@ -287,32 +208,28 @@ bool Bad(const Frame& f, int32_t x, int32_t y) {
          (!f.mask->gray.empty() && f.mask->gray[i] >= kDarkBelow);
 }
 
-/// The symbol's pixel box: [x0, x1) by [y0, y1).
-struct Box {
-  int32_t x0 = 0;
-  int32_t x1 = 0;
-  int32_t y0 = 0;
-  int32_t y1 = 0;
-};
-
-/// Chebyshev distance in pixels from (x, y) to the nearest finder pattern
-/// of the symbol in box `b`.
-int32_t FinderDistance(int32_t x, int32_t y, const Box& b) {
-  const int32_t eye = 7 * kPpm;
-  const std::array<std::array<int32_t, 2>, 3> corners = {
-      {{b.x0, b.y0}, {b.x1 - eye, b.y0}, {b.x0, b.y1 - eye}},
-  };
-  int32_t best = b.x1 - b.x0;
-  for (const auto& c : corners) {
-    best = std::min(best, std::max({
-                              c[0] - x,
-                              x - (c[0] + eye - 1),
-                              c[1] - y,
-                              y - (c[1] + eye - 1),
-                              0,
-                          }));
+/// The light margin around the finder pattern at module (mx, my), in
+/// pixels, as far as it lies outside the symbol and at most `limit`.
+int32_t FinderMargin(const Frame& f, int32_t mx, int32_t my, int32_t limit) {
+  const int32_t symbol_x = f.offset_x * kPpm;
+  const int32_t symbol_y = f.offset_y * kPpm;
+  const int32_t symbol = f.size * kPpm;
+  const int32_t x0 = symbol_x + (mx * kPpm);
+  const int32_t y0 = symbol_y + (my * kPpm);
+  const int32_t last = (7 * kPpm) - 1;
+  int32_t margin = limit;
+  for (int32_t y = y0 - limit; y <= y0 + last + limit; ++y) {
+    for (int32_t x = x0 - limit; x <= x0 + last + limit; ++x) {
+      const bool inside = x >= symbol_x && x < symbol_x + symbol &&
+                          y >= symbol_y && y < symbol_y + symbol;
+      const int32_t distance =
+          std::max({x0 - x, x - x0 - last, y0 - y, y - y0 - last});
+      if (!inside && distance <= margin && Bad(f, x, y)) {
+        margin = distance - 1;
+      }
+    }
   }
-  return best;
+  return margin;
 }
 
 /// The light margin outside the symbol around its three finder patterns,
@@ -320,24 +237,11 @@ int32_t FinderDistance(int32_t x, int32_t y, const Box& b) {
 /// its finders, so this is the margin that counts; for codes whose quiet
 /// zone is free of decoration it equals the margin around the symbol.
 int32_t MeasureQuietZone(const Frame& f) {
-  const int32_t limit = kIsoQuietZone * kPpm;
-  const Box b{
-      .x0 = f.offset_x * kPpm,
-      .x1 = (f.offset_x + f.size) * kPpm,
-      .y0 = f.offset_y * kPpm,
-      .y1 = (f.offset_y + f.size) * kPpm,
-  };
-  int32_t margin = limit;
-  for (int32_t y = b.y0 - limit; y < b.y1 + limit; ++y) {
-    for (int32_t x = b.x0 - limit; x < b.x1 + limit; ++x) {
-      const int32_t outside =
-          std::max({b.x0 - x, x - b.x1 + 1, b.y0 - y, y - b.y1 + 1});
-      const int32_t d = FinderDistance(x, y, b);
-      if (outside > 0 && d - 1 < margin && Bad(f, x, y)) {
-        margin = d - 1;
-      }
-    }
-  }
+  const int32_t far = f.size - 7;
+  int32_t margin = kIsoQuietZone * kPpm;
+  margin = FinderMargin(f, 0, 0, margin);
+  margin = FinderMargin(f, far, 0, margin);
+  margin = FinderMargin(f, 0, far, margin);
   return (margin * 1000) / kPpm;
 }
 
@@ -375,13 +279,12 @@ raster::Raster OutlineMask(const geometry::Geometry& geometry) {
   return raster::Rasterize(outline, kPpm);
 }
 
-void MeasurePass(const encoder::QrCode& code, std::span<const uint8_t> hidden,
-                 const Frame& f, Measurements& out) {
+void MeasurePass(const Subject& subject, const Frame& f, Measurements& out) {
   Measurements m;
-  MeasureModules(code, hidden, f, m);
+  MeasureModules(subject, f, m);
   m.values.at(Slot(Check::kFinders)) = MeasureFinders(f);
   m.values.at(Slot(Check::kTiming)) = MeasureTiming(f);
-  m.values.at(Slot(Check::kAlignment)) = MeasureAlignment(code, f);
+  m.values.at(Slot(Check::kAlignment)) = MeasureAlignment(subject, f);
   for (std::size_t i = 0; i < m.values.size(); ++i) {
     out.values.at(i) = std::max(out.values.at(i), m.values.at(i));
   }
@@ -404,29 +307,25 @@ bool Measure(const encoder::QrCode& code, std::span<const uint8_t> hidden,
   const int32_t centred = ((geometry.width / geometry::kUnit) - code.size) / 2;
   const int32_t offset_x = geometry.symbol_x >= 0 ? geometry.symbol_x : centred;
   const int32_t offset_y = geometry.symbol_y >= 0 ? geometry.symbol_y : centred;
-  const raster::Raster sharp = Binarize(image);
-  const raster::Raster soft = Binarize(
-      BlurAxis(BlurAxis(image, kBlurRadius, true), kBlurRadius, false));
-  out = {};
-  for (const raster::Raster* pass : {&sharp, &soft}) {
-    MeasurePass(code, hidden,
-                Frame{
-                    .image = pass,
-                    .mask = &mask,
-                    .offset_x = offset_x,
-                    .offset_y = offset_y,
-                    .size = code.size,
-                },
-                out);
-  }
-  const Frame drawn{
-      .image = &image,
-      .mask = &mask,
-      .offset_x = offset_x,
-      .offset_y = offset_y,
-      .size = code.size,
+  const Subject subject{
+      .code = &code,
+      .hidden = hidden,
+      .info = roles::Classify(code.version),
   };
-  out.values.at(Slot(Check::kInk)) = MeasureInk(code, hidden, drawn);
+  const auto frame_of = [&](const raster::Raster& pixels) {
+    return Frame{
+        .image = &pixels,
+        .mask = &mask,
+        .offset_x = offset_x,
+        .offset_y = offset_y,
+        .size = code.size,
+    };
+  };
+  out = {};
+  MeasurePass(subject, frame_of(Binarize(image)), out);
+  MeasurePass(subject, frame_of(Binarize(Blur(image))), out);
+  const Frame drawn = frame_of(image);
+  out.values.at(Slot(Check::kInk)) = MeasureInk(subject, drawn);
   const int32_t quiet = MeasureQuietZone(drawn);
   out.values.at(Slot(Check::kQuietZone)) = quiet;
   out.flags |= quiet < kIsoQuietZone * 1000 ? kFlagQuietZoneBelowIso : 0U;

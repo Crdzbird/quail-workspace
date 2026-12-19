@@ -1,10 +1,11 @@
 /* SPDX-License-Identifier: Apache-2.0 */
 #include "segments.h"
 
+#include <array>
 #include <cstddef>
 #include <cstdint>
 #include <string_view>
-#include <vector>
+#include <utility>
 
 #include "tables.h"
 
@@ -16,22 +17,24 @@ constexpr long long kMaxTotalBits = 1073741824;
 constexpr std::string_view kAlphanumeric =
     "0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZ $%*+-./:";
 
+constexpr std::array<int8_t, 128> MakeAlphanumericIndex() {
+  std::array<int8_t, 128> index{};
+  index.fill(-1);
+  for (std::size_t i = 0; i < kAlphanumeric.size(); ++i) {
+    index.at(static_cast<std::size_t>(kAlphanumeric[i])) =
+        static_cast<int8_t>(i);
+  }
+  return index;
 }
 
-void AppendBits(uint32_t value, int count, std::vector<bool>& bits) {
-  for (int i = count - 1; i >= 0; --i) {
-    bits.push_back(((value >> static_cast<unsigned>(i)) & 1U) != 0);
-  }
+constexpr std::array<int8_t, 128> kAlphanumericIndex = MakeAlphanumericIndex();
+
 }
 
 bool IsNumeric(uint32_t c) { return c >= '0' && c <= '9'; }
 
 int AlphanumericIndex(uint32_t c) {
-  if (c > 0x7F) {
-    return -1;
-  }
-  const auto pos = kAlphanumeric.find(static_cast<char>(c));
-  return pos == std::string_view::npos ? -1 : static_cast<int>(pos);
+  return c < kAlphanumericIndex.size() ? kAlphanumericIndex.at(c) : -1;
 }
 
 Segment MakeNumeric(std::string_view digits) {
@@ -47,7 +50,7 @@ Segment MakeNumeric(std::string_view digits) {
     for (std::size_t j = 0; j < take; ++j) {
       value = (value * 10U) + static_cast<uint32_t>(digits[i + j] - '0');
     }
-    AppendBits(value, (static_cast<int>(take) * 3) + 1, segment.bits);
+    segment.bits.Append(value, (static_cast<int>(take) * 3) + 1);
     i += take;
   }
   return segment;
@@ -65,12 +68,12 @@ Segment MakeAlphanumeric(std::string_view text) {
         static_cast<uint32_t>(AlphanumericIndex(static_cast<uint8_t>(text[i])));
     const auto second = static_cast<uint32_t>(
         AlphanumericIndex(static_cast<uint8_t>(text[i + 1])));
-    AppendBits((first * 45U) + second, 11, segment.bits);
+    segment.bits.Append((first * 45U) + second, 11);
   }
   if (i < text.size()) {
-    AppendBits(
+    segment.bits.Append(
         static_cast<uint32_t>(AlphanumericIndex(static_cast<uint8_t>(text[i]))),
-        6, segment.bits);
+        6);
   }
   return segment;
 }
@@ -81,10 +84,7 @@ Segment MakeBytes(std::span<const uint8_t> data) {
       .num_chars = static_cast<int>(data.size()),
       .bits = {},
   };
-  segment.bits.reserve(data.size() * 8);
-  for (const uint8_t value : data) {
-    AppendBits(value, 8, segment.bits);
-  }
+  segment.bits.AppendBytes(data);
   return segment;
 }
 
@@ -92,16 +92,16 @@ Segment MakeEci(int assignment) {
   Segment segment{.mode = Mode::kEci, .num_chars = 0, .bits = {}};
   const auto value = static_cast<uint32_t>(assignment);
   if (assignment < 128) {
-    AppendBits(value, 8, segment.bits);
+    segment.bits.Append(value, 8);
     return segment;
   }
   if (assignment < 16384) {
-    AppendBits(2, 2, segment.bits);
-    AppendBits(value, 14, segment.bits);
+    segment.bits.Append(2, 2);
+    segment.bits.Append(value, 14);
     return segment;
   }
-  AppendBits(6, 3, segment.bits);
-  AppendBits(value, 21, segment.bits);
+  segment.bits.Append(6, 3);
+  segment.bits.Append(value, 21);
   return segment;
 }
 
@@ -128,7 +128,7 @@ bool MakeKanji(std::span<const uint8_t> sjis, Segment& out) {
       return false;
     }
     const uint32_t offset = code - base;
-    AppendBits(((offset >> 8U) * 0xC0U) + (offset & 0xFFU), 13, segment.bits);
+    segment.bits.Append(((offset >> 8U) * 0xC0U) + (offset & 0xFFU), 13);
   }
   out = std::move(segment);
   return true;

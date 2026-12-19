@@ -21,6 +21,10 @@ class Matrix {
   [[nodiscard]] bool dark(int x, int y) const;
   [[nodiscard]] bool function(int x, int y) const;
   [[nodiscard]] const std::vector<uint8_t>& modules() const { return dark_; }
+  /// One byte per module, 1 for function modules.
+  [[nodiscard]] const std::vector<uint8_t>& functions() const {
+    return function_;
+  }
 
   /// Places interleaved codewords in the ISO/IEC 18004 zigzag order.
   void PlaceCodewords(std::span<const uint8_t> codewords);
@@ -49,6 +53,31 @@ class Matrix {
 /// The 15-bit format information word for `ecc` and `mask`, masked with
 /// 0x5412 (ISO/IEC 18004:2015 section 7.9).
 uint32_t FormatWord(EccLevel ecc, int mask);
+
+/// Calls `visit(x, y, dark)` for every module of both copies of the format
+/// information of a symbol of `size` modules.
+template <typename Visit>
+void VisitFormat(int size, EccLevel ecc, int mask, Visit visit) {
+  const uint32_t word = FormatWord(ecc, mask);
+  const auto dark = [word](int bit) {
+    return ((word >> static_cast<unsigned>(bit)) & 1U) != 0;
+  };
+  for (int i = 0; i < 6; ++i) {
+    visit(8, i, dark(i));
+  }
+  visit(8, 7, dark(6));
+  visit(8, 8, dark(7));
+  visit(7, 8, dark(8));
+  for (int i = 9; i < 15; ++i) {
+    visit(14 - i, 8, dark(i));
+  }
+  for (int i = 0; i < 8; ++i) {
+    visit(size - 1 - i, 8, dark(i));
+  }
+  for (int i = 8; i < 15; ++i) {
+    visit(8, size - 15 + i, dark(i));
+  }
+}
 
 /// The 18-bit version information word for `version` 7 to 40 (section
 /// 7.10).

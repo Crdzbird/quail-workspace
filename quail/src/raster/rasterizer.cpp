@@ -2,221 +2,295 @@
 #include "raster/rasterizer.h"
 
 #include <algorithm>
+#include <array>
+#include <bit>
 #include <cstddef>
 #include <cstdint>
 #include <utility>
+#include <vector>
+
+#include "raster/edges.h"
 
 namespace quail::raster {
 namespace {
 
 using geometry::kUnit;
-using geometry::Path;
-using geometry::Verb;
 
-constexpr int64_t kSub = 4;
-constexpr int64_t kSteps = 16;
+/// One sub-row of samples, 64 per word, sample i at bit i % 64.
+using Bits = std::vector<uint64_t>;
 
-struct Edge {
-  int64_t x0, y0, x1, y1;
-};
-
-void AddEdge(std::vector<Edge>& edges, int64_t x0, int64_t y0, int64_t x1,
-             int64_t y1) {
-  if (y0 != y1) {
-    edges.push_back({.x0 = x0, .y0 = y0, .x1 = x1, .y1 = y1});
-  }
-}
-
-std::vector<Edge> Flatten(const Path& path, int64_t scale) {
-  std::vector<Edge> edges;
-  const auto& pts = path.points();
-  std::size_t p = 0;
-  int64_t cx = 0;
-  int64_t cy = 0;
-  int64_t sx = 0;
-  int64_t sy = 0;
-  const auto pt = [&](std::size_t i) { return pts[i] * scale; };
-  for (const uint8_t v : path.verbs()) {
-    switch (static_cast<Verb>(v)) {
-      case Verb::kMove:
-        AddEdge(edges, cx, cy, sx, sy);
-        cx = sx = pt(p);
-        cy = sy = pt(p + 1);
-        p += 2;
-        break;
-      case Verb::kLine:
-        AddEdge(edges, cx, cy, pt(p), pt(p + 1));
-        cx = pt(p);
-        cy = pt(p + 1);
-        p += 2;
-        break;
-      case Verb::kQuad:
-      case Verb::kCubic: {
-        const bool cubic = static_cast<Verb>(v) == Verb::kCubic;
-        const int64_t x1 = pt(p);
-        const int64_t y1 = pt(p + 1);
-        const int64_t x2 = cubic ? pt(p + 2) : x1;
-        const int64_t y2 = cubic ? pt(p + 3) : y1;
-        const int64_t x3 = cubic ? pt(p + 4) : pt(p + 2);
-        const int64_t y3 = cubic ? pt(p + 5) : pt(p + 3);
-        int64_t px = cx;
-        int64_t py = cy;
-        for (int64_t i = 1; i <= kSteps; ++i) {
-          const int64_t a = kSteps - i;
-          const int64_t d = kSteps * kSteps * kSteps;
-          const int64_t nx = ((a * a * a * cx) + (3 * a * a * i * x1) +
-                              (3 * a * i * i * x2) + (i * i * i * x3)) /
-                             d;
-          const int64_t ny = ((a * a * a * cy) + (3 * a * a * i * y1) +
-                              (3 * a * i * i * y2) + (i * i * i * y3)) /
-                             d;
-          AddEdge(edges, px, py, nx, ny);
-          px = nx;
-          py = ny;
-        }
-        cx = x3;
-        cy = y3;
-        p += cubic ? 6 : 4;
-        break;
-      }
-      case Verb::kClose:
-        AddEdge(edges, cx, cy, sx, sy);
-        cx = sx;
-        cy = sy;
-        break;
-    }
-  }
-  AddEdge(edges, cx, cy, sx, sy);
-  return edges;
-}
-
-void MarkSpans(std::vector<int64_t>& xs, std::vector<uint8_t>& row,
-               int64_t step) {
-  std::ranges::sort(xs);
-  const auto columns = static_cast<int64_t>(row.size());
-  for (std::size_t i = 0; i + 1 < xs.size(); i += 2) {
-    const int64_t first =
-        std::max<int64_t>(0, (xs[i] - (step / 2) + step - 1) / step);
-    const int64_t last =
-        std::min<int64_t>(columns, (xs[i + 1] - (step / 2) + step - 1) / step);
-    for (int64_t s = first; s < last; ++s) {
-      row[static_cast<std::size_t>(s)] = 1;
-    }
-  }
-}
-
-/// Marks the spans of non-zero winding. Each entry of `xs` is twice the
-/// crossing x plus 1 for an edge going down, 0 for one going up.
-void MarkWinding(std::vector<int64_t>& xs, std::vector<uint8_t>& row,
-                 int64_t step) {
-  std::ranges::sort(xs);
-  int64_t winding = 0;
-  int64_t start = 0;
-  for (const int64_t v : xs) {
-    const int64_t down = ((v % 2) + 2) % 2;
-    const int64_t x = (v - down) / 2;
-    const int64_t before = winding;
-    winding += down != 0 ? 1 : -1;
-    if (before == 0) {
-      start = x;
-    }
-    if (winding == 0) {
-      std::vector<int64_t> span = {start, x};
-      MarkSpans(span, row, step);
-    }
-  }
-}
-
-struct Scan {
-  std::vector<Edge> edges;
-  std::size_t next = 0;
-  std::vector<Edge> active;
-  /// Drawn only inside the outline (the decoration edge, ADR 0024).
-  bool clipped = false;
-  /// Filled with the non-zero winding rule (ADR 0025).
-  bool nonzero = false;
-};
-
-Scan PrepareScan(const Path& path, int64_t scale, bool clipped, bool nonzero) {
-  Scan scan{
-      .edges = Flatten(path, scale),
-      .next = 0,
-      .active = {},
-      .clipped = clipped,
-      .nonzero = nonzero,
-  };
-  std::ranges::sort(scan.edges, [](const Edge& a, const Edge& b) {
-    return std::min(a.y0, a.y1) < std::min(b.y0, b.y1);
-  });
-  return scan;
-}
-
-std::vector<Scan> PrepareLayers(const geometry::Geometry& geometry,
-                                int64_t scale) {
-  std::vector<Scan> layers;
-  layers.reserve(geometry.layers.size());
-  for (const auto& layer : geometry.layers) {
-    layers.push_back(
-        PrepareScan(layer.path, scale,
-                    layer.role == geometry::LayerRole::kDecorationEdge &&
-                        !geometry.outline.empty(),
-                    layer.nonzero));
-  }
-  return layers;
-}
-
-/// Marks the spans of `scan` on sub-row `y` in `row`, keeping what is
-/// already marked.
-void ScanRow(Scan& scan, int64_t y, int64_t step, std::vector<int64_t>& xs,
-             std::vector<uint8_t>& row) {
-  while (scan.next < scan.edges.size() &&
-         std::min(scan.edges[scan.next].y0, scan.edges[scan.next].y1) <= y) {
-    scan.active.push_back(scan.edges[scan.next]);
-    ++scan.next;
-  }
-  std::erase_if(scan.active,
-                [y](const Edge& e) { return std::max(e.y0, e.y1) <= y; });
-  xs.clear();
-  for (const Edge& e : scan.active) {
-    if ((e.y0 <= y && y < e.y1) || (e.y1 <= y && y < e.y0)) {
-      const int64_t x = e.x0 + (((y - e.y0) * (e.x1 - e.x0)) / (e.y1 - e.y0));
-      xs.push_back(scan.nonzero ? (x * 2) + (e.y1 > e.y0 ? 1 : 0) : x);
-    }
-  }
-  if (scan.nonzero) {
-    MarkWinding(xs, row, step);
+/// Sets samples [first, last) of `row`.
+void Fill(Bits& row, int64_t first, int64_t last) {
+  if (first >= last) {
     return;
   }
-  MarkSpans(xs, row, step);
+  const auto begin = static_cast<std::size_t>(first);
+  const auto end = static_cast<std::size_t>(last - 1);
+  const uint64_t head = ~uint64_t{0} << (begin % 64);
+  const uint64_t tail = ~uint64_t{0} >> (63 - (end % 64));
+  if (begin / 64 == end / 64) {
+    row[begin / 64] |= head & tail;
+    return;
+  }
+  row[begin / 64] |= head;
+  for (std::size_t w = (begin / 64) + 1; w < end / 64; ++w) {
+    row[w] = ~uint64_t{0};
+  }
+  row[end / 64] |= tail;
 }
 
-/// Rows of sub-samples reused for every sub-row.
-struct Rows {
-  std::vector<uint8_t> cover;
-  std::vector<uint8_t> clip;
-  std::vector<uint8_t> part;
-  std::vector<int64_t> xs;
-};
-
-void CoverRow(std::vector<Scan>& layers, Scan& outline, int64_t y, int64_t step,
-              Rows& r) {
-  std::ranges::fill(r.cover, 0);
-  std::ranges::fill(r.clip, 0);
-  ScanRow(outline, y, step, r.xs, r.clip);
-  for (Scan& scan : layers) {
-    if (!scan.clipped) {
-      ScanRow(scan, y, step, r.xs, r.cover);
-      continue;
+/// Turns the toggles in `row` into the samples between them: sample i is
+/// covered when an odd number of toggles lie at or before it.
+void FillBetween(Bits& row) {
+  uint64_t carry = 0;
+  for (uint64_t& w : row) {
+    for (const unsigned n : {1U, 2U, 4U, 8U, 16U, 32U}) {
+      w ^= w << n;
     }
-    std::ranges::fill(r.part, 0);
-    ScanRow(scan, y, step, r.xs, r.part);
-    for (std::size_t i = 0; i < r.cover.size(); ++i) {
-      r.cover[i] = (r.cover[i] != 0 || (r.part[i] != 0 && r.clip[i] != 0))
-                       ? uint8_t{1}
-                       : uint8_t{0};
-    }
+    w ^= carry;
+    carry = uint64_t{0} - (w >> 63U);
   }
 }
+
+/// Walks down the sub-rows of one path and keeps the samples its fill
+/// covers on the current one.
+class Scan {
+ public:
+  Scan(const geometry::Path& path, int64_t scale, const Grid& grid,
+       bool nonzero)
+      : outline_(OutlineOf(path, scale, grid)),
+        columns_(grid.columns),
+        bits_((static_cast<std::size_t>(grid.columns) + 63) / 64, 0),
+        turns_(nonzero ? static_cast<std::size_t>(grid.columns) : 0, 0) {}
+
+  [[nodiscard]] const Bits& bits() const { return bits_; }
+
+  /// Moves to sub-row `y`, the one after the last call's. Returns whether
+  /// the covered samples may have changed.
+  bool Advance(int32_t y) {
+    const bool edges_changed = MoveEdges(y);
+    const auto crossings = outline_.crossings[y];
+    const bool changed = edges_changed || moving_ || !crossings.empty();
+    if (!changed && !crossed_) {
+      return false;
+    }
+    crossed_ = !crossings.empty();
+    std::ranges::fill(bits_, 0);
+    for (const Crossing& c : crossings) {
+      Cross(c);
+    }
+    for (const Edge& e : active_) {
+      Cross({.sample = SampleAt(e.x, columns_), .winding = e.winding});
+    }
+    if (turns_.empty()) {
+      FillBetween(bits_);
+      return true;
+    }
+    FillWinding();
+    return true;
+  }
+
+ private:
+  /// Steps the edges that go on, drops the others and takes in new ones.
+  /// Returns whether the set changed.
+  bool MoveEdges(int32_t y) {
+    const auto before = active_.size();
+    std::erase_if(active_, [y](const Edge& e) { return e.end <= y; });
+    const bool left = active_.size() != before;
+    moving_ = false;
+    for (Edge& e : active_) {
+      Step(e);
+      moving_ = moving_ || e.side != 0;
+    }
+    const auto entering = outline_.edges[y];
+    active_.insert(active_.end(), entering.begin(), entering.end());
+    return left || !entering.empty();
+  }
+
+  /// Notes a crossing: a toggle for even-odd fills; for non-zero fills the
+  /// sample is marked and its turns added up.
+  void Cross(const Crossing& c) {
+    if (c.sample >= columns_) {
+      return;
+    }
+    const auto i = static_cast<std::size_t>(c.sample);
+    const uint64_t bit = uint64_t{1} << (i % 64);
+    if (turns_.empty()) {
+      bits_[i / 64] ^= bit;
+      return;
+    }
+    bits_[i / 64] |= bit;
+    turns_[i] += c.winding;
+  }
+
+  /// Covers the samples with a winding number other than zero. The marked
+  /// samples are visited in order, so no crossing needs sorting.
+  void FillWinding() {
+    int32_t winding = 0;
+    int64_t start = 0;
+    for (std::size_t w = 0; w < bits_.size(); ++w) {
+      uint64_t marks = std::exchange(bits_[w], 0);
+      for (; marks != 0; marks &= marks - 1) {
+        const std::size_t i =
+            (w * 64) + static_cast<std::size_t>(std::countr_zero(marks));
+        const int32_t before = winding;
+        winding += std::exchange(turns_[i], 0);
+        if (before == 0) {
+          start = static_cast<int64_t>(i);
+        }
+        if (before != 0 && winding == 0) {
+          spans_.emplace_back(start, i);
+        }
+      }
+    }
+    if (winding != 0) {
+      spans_.emplace_back(start, columns_);
+    }
+    for (const auto& [first, last] : spans_) {
+      Fill(bits_, first, last);
+    }
+    spans_.clear();
+  }
+
+  Outline outline_;
+  int32_t columns_;
+  Bits bits_;
+  /// Turns per sample on the current row; empty for even-odd fills.
+  std::vector<int32_t> turns_;
+  std::vector<Edge> active_;
+  std::vector<std::pair<int64_t, int64_t>> spans_;
+  bool moving_ = false;
+  bool crossed_ = false;
+};
+
+/// A layer, and whether it is drawn only inside the outline (ADR 0024).
+struct LayerScan {
+  Scan scan;
+  bool clipped = false;
+};
+
+/// Counts the covered samples of eight pixels at a time.
+class PixelRow {
+ public:
+  explicit PixelRow(std::size_t words) : even_(words, 0), odd_(words, 0) {}
+
+  void Clear() {
+    std::ranges::fill(even_, 0);
+    std::ranges::fill(odd_, 0);
+  }
+
+  /// Adds the samples of one sub-row: four per pixel, so each half byte of
+  /// a word belongs to one pixel.
+  void Add(const Bits& cover) {
+    constexpr uint64_t kPairs = 0x5555555555555555ULL;
+    constexpr uint64_t kNibbles = 0x3333333333333333ULL;
+    constexpr uint64_t kBytes = 0x0F0F0F0F0F0F0F0FULL;
+    for (std::size_t w = 0; w < cover.size(); ++w) {
+      const uint64_t pairs = cover[w] - ((cover[w] >> 1U) & kPairs);
+      const uint64_t counts = (pairs & kNibbles) + ((pairs >> 2U) & kNibbles);
+      even_[w] += counts & kBytes;
+      odd_[w] += (counts >> 4U) & kBytes;
+    }
+  }
+
+  void Write(uint8_t* out, std::size_t width) const {
+    constexpr std::size_t kSamples = std::size_t{kSub} * kSub;
+    constexpr auto kGray = [] {
+      std::array<uint8_t, kSamples + 1> gray{};
+      for (std::size_t n = 0; n < gray.size(); ++n) {
+        gray.at(n) = static_cast<uint8_t>(255 - ((n * 255) / kSamples));
+      }
+      return gray;
+    }();
+    for (std::size_t x = 0; x < width; ++x) {
+      const uint64_t counts = x % 2 == 0 ? even_[x / 16] : odd_[x / 16];
+      out[x] = kGray[(counts >> (8 * ((x % 16) / 2))) & 0xFFU];
+    }
+  }
+
+ private:
+  std::vector<uint64_t> even_;
+  std::vector<uint64_t> odd_;
+};
+
+/// Draws the union of every layer row by row.
+class Painter {
+ public:
+  Painter(const geometry::Geometry& geometry, int32_t ppm, Raster& out)
+      : out_(&out),
+        words_(
+            ((static_cast<std::size_t>(out.width) * std::size_t{kSub}) + 63) /
+            64),
+        outline_(MakeScan(geometry.outline, ppm, false)),
+        cover_(words_, 0),
+        pixels_(words_) {
+    layers_.reserve(geometry.layers.size());
+    for (const auto& layer : geometry.layers) {
+      layers_.push_back({
+          .scan = MakeScan(layer.path, ppm, layer.nonzero),
+          .clipped = layer.role == geometry::LayerRole::kDecorationEdge &&
+                     !geometry.outline.empty(),
+      });
+    }
+  }
+
+  void Paint() {
+    const auto width = static_cast<std::size_t>(out_->width);
+    bool uniform = false;
+    for (int32_t y = 0; y < out_->height; ++y) {
+      uint8_t* row = out_->gray.data() + (static_cast<std::size_t>(y) * width);
+      const int32_t first = y * kSub;
+      const bool same = !AddRow(first) && uniform;
+      uniform = true;
+      for (int32_t s = 1; s < kSub; ++s) {
+        uniform = !AddRow(first + s) && uniform;
+      }
+      if (same && uniform) {
+        std::copy_n(row - width, width, row);
+        pixels_.Clear();
+        continue;
+      }
+      pixels_.Write(row, width);
+      pixels_.Clear();
+    }
+  }
+
+ private:
+  [[nodiscard]] Scan MakeScan(const geometry::Path& path, int32_t ppm,
+                              bool nonzero) const {
+    return {path,
+            int64_t{2} * kSub * ppm,
+            {.rows = out_->height * kSub, .columns = out_->width * kSub},
+            nonzero};
+  }
+
+  /// Adds sub-row `y` to the pixel counts. Returns whether its samples may
+  /// differ from the last sub-row's.
+  bool AddRow(int32_t y) {
+    bool changed = outline_.Advance(y);
+    for (LayerScan& layer : layers_) {
+      changed = layer.scan.Advance(y) || changed;
+    }
+    if (changed) {
+      std::ranges::fill(cover_, 0);
+      for (const LayerScan& layer : layers_) {
+        const Bits& bits = layer.scan.bits();
+        for (std::size_t w = 0; w < words_; ++w) {
+          cover_[w] |= layer.clipped ? bits[w] & outline_.bits()[w] : bits[w];
+        }
+      }
+    }
+    pixels_.Add(cover_);
+    return changed;
+  }
+
+  Raster* out_;
+  std::size_t words_;
+  Scan outline_;
+  std::vector<LayerScan> layers_;
+  Bits cover_;
+  PixelRow pixels_;
+};
 
 bool ValidInput(const geometry::Geometry& g, int32_t ppm) {
   constexpr int32_t kMaxExtent = 16384 * kUnit;
@@ -237,45 +311,14 @@ Raster Rasterize(const geometry::Geometry& geometry,
   if (!ValidInput(geometry, pixels_per_module)) {
     return {};
   }
-  const int64_t ppm = pixels_per_module;
-  const int64_t step = int64_t{2} * kUnit;
   Raster out{
-      .width = static_cast<int32_t>((geometry.width / kUnit) * ppm),
-      .height = static_cast<int32_t>((geometry.height / kUnit) * ppm),
+      .width = (geometry.width / kUnit) * pixels_per_module,
+      .height = (geometry.height / kUnit) * pixels_per_module,
       .gray = {},
   };
-  out.gray.assign(static_cast<std::size_t>(out.width) *
-                      static_cast<std::size_t>(out.height),
-                  255);
-  std::vector<Scan> layers = PrepareLayers(geometry, 2 * kSub * ppm);
-  Scan outline = PrepareScan(geometry.outline, 2 * kSub * ppm, false, false);
-  const auto sub_columns = static_cast<std::size_t>(out.width) * kSub;
-  Rows r{
-      .cover = std::vector<uint8_t>(sub_columns),
-      .clip = std::vector<uint8_t>(sub_columns),
-      .part = std::vector<uint8_t>(sub_columns),
-      .xs = {},
-  };
-  std::vector<int32_t> counts(static_cast<std::size_t>(out.width));
-  for (int32_t py = 0; py < out.height; ++py) {
-    std::ranges::fill(counts, 0);
-    for (int64_t sy = 0; sy < kSub; ++sy) {
-      CoverRow(layers, outline, ((2 * ((kSub * py) + sy)) + 1) * kUnit, step,
-               r);
-      for (std::size_t s = 0; s < sub_columns; ++s) {
-        counts[s / kSub] += r.cover[s];
-      }
-    }
-    for (int32_t px = 0; px < out.width; ++px) {
-      const auto i =
-          (static_cast<std::size_t>(py) * static_cast<std::size_t>(out.width)) +
-          static_cast<std::size_t>(px);
-      out.gray[i] = static_cast<uint8_t>(
-          255 -
-          ((static_cast<int64_t>(counts[static_cast<std::size_t>(px)]) * 255) /
-           (kSub * kSub)));
-    }
-  }
+  out.gray.resize(static_cast<std::size_t>(out.width) *
+                  static_cast<std::size_t>(out.height));
+  Painter(geometry, pixels_per_module, out).Paint();
   return out;
 }
 

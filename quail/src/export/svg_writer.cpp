@@ -2,6 +2,7 @@
 #include "export/svg_writer.h"
 
 #include <array>
+#include <charconv>
 #include <cstddef>
 #include <cstdint>
 #include <initializer_list>
@@ -57,6 +58,7 @@ class PathData {
  public:
   void Append(const geometry::Path& path) {
     const auto& pts = path.points();
+    out_.reserve(out_.size() + (4 * pts.size()) + path.verbs().size());
     std::size_t p = 0;
     for (const uint8_t v : path.verbs()) {
       switch (static_cast<Verb>(v)) {
@@ -118,15 +120,20 @@ class PathData {
   }
 
   void Command(char c, std::initializer_list<int64_t> values) {
-    out_ += c;
+    /// A letter and up to six numbers of at most 11 characters and a space.
+    std::array<char, 80> text{};
+    char* at = text.data();
+    char* const end = at + text.size();
+    *at++ = c;
     bool first = true;
     for (const int64_t v : values) {
       if (!first && v >= 0) {
-        out_ += ' ';
+        *at++ = ' ';
       }
-      out_ += std::to_string(v);
+      at = std::to_chars(at, end, v).ptr;
       first = false;
     }
+    out_.append(text.data(), at);
   }
 
   static int64_t D(int32_t to, int32_t from) {

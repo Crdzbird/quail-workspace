@@ -9,10 +9,10 @@
 namespace quail::encoder {
 namespace {
 
-std::string BitString(const std::vector<bool>& bits) {
+std::string BitString(const BitBuffer& bits) {
   std::string out;
-  for (const bool bit : bits) {
-    out.push_back(bit ? '1' : '0');
+  for (std::size_t i = 0; i < bits.size(); ++i) {
+    out.push_back(bits[i] ? '1' : '0');
   }
   return out;
 }

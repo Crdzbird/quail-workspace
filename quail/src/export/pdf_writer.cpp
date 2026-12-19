@@ -2,6 +2,7 @@
 #include "export/pdf_writer.h"
 
 #include <array>
+#include <charconv>
 #include <cstddef>
 #include <cstdint>
 #include <span>
@@ -20,44 +21,51 @@ int64_t Third(int32_t from, int32_t control) {
 void AppendPath(std::string& out, const geometry::Path& path) {
   const auto& pts = path.points();
   std::size_t p = 0;
+  const auto number = [&out](int64_t v) {
+    std::array<char, 24> text{};
+    char* end = std::to_chars(text.data(), text.data() + 21, v).ptr;
+    *end++ = ' ';
+    out.append(text.data(), end);
+  };
   const auto pair = [&](std::size_t i) {
-    return std::to_string(pts[i]) + " " + std::to_string(pts[i + 1]) + " ";
+    number(pts[i]);
+    number(pts[i + 1]);
   };
   int32_t cx = 0;
   int32_t cy = 0;
   for (const uint8_t v : path.verbs()) {
+    std::size_t used = 0;
     switch (static_cast<Verb>(v)) {
       case Verb::kMove:
-        out += pair(p) + "m\n";
-        cx = pts[p];
-        cy = pts[p + 1];
-        p += 2;
-        break;
       case Verb::kLine:
-        out += pair(p) + "l\n";
-        cx = pts[p];
-        cy = pts[p + 1];
-        p += 2;
+        used = 2;
+        pair(p);
+        out += static_cast<Verb>(v) == Verb::kMove ? "m\n" : "l\n";
         break;
       case Verb::kQuad:
-        out += std::to_string(Third(cx, pts[p])) + " " +
-               std::to_string(Third(cy, pts[p + 1])) + " " +
-               std::to_string(Third(pts[p + 2], pts[p])) + " " +
-               std::to_string(Third(pts[p + 3], pts[p + 1])) + " " +
-               pair(p + 2) + "c\n";
-        cx = pts[p + 2];
-        cy = pts[p + 3];
-        p += 4;
+        used = 4;
+        number(Third(cx, pts[p]));
+        number(Third(cy, pts[p + 1]));
+        number(Third(pts[p + 2], pts[p]));
+        number(Third(pts[p + 3], pts[p + 1]));
+        pair(p + 2);
+        out += "c\n";
         break;
       case Verb::kCubic:
-        out += pair(p) + pair(p + 2) + pair(p + 4) + "c\n";
-        cx = pts[p + 4];
-        cy = pts[p + 5];
-        p += 6;
+        used = 6;
+        pair(p);
+        pair(p + 2);
+        pair(p + 4);
+        out += "c\n";
         break;
       case Verb::kClose:
         out += "h\n";
         break;
+    }
+    p += used;
+    if (used > 0) {
+      cx = pts[p - 2];
+      cy = pts[p - 1];
     }
   }
 }
