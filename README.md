@@ -202,7 +202,7 @@ add `quail_web` and call `await QuailWeb.ensureInitialized()` in `main`.
 
 `quail_web/assets/quail.js` and `quail.wasm` are build outputs and are not
 committed (the reader's worker script is). Build them with Emscripten
-6.0.13; pass a folder to build the copy the browser tests load:
+7.0.5; pass a folder to build the copy the browser tests load:
 
 ```bash
 tool/build_wasm.sh
@@ -210,6 +210,18 @@ tool/build_wasm.sh
 
 ```bash
 tool/build_wasm.sh quail/test/web_assets
+```
+
+## Verifying a change
+
+There is no hosted CI. `tool/verify.sh` is the pipeline: a change is green
+when it passes on the machine that made it. Without arguments it runs the
+static checks, the native, Dart and Flutter tests and the web build; `all`
+adds the sanitizers, fuzzers and the Android and Apple builds. The pinned
+tool versions are in [tool/versions.env](tool/versions.env).
+
+```bash
+tool/verify.sh
 ```
 
 ## Decisions

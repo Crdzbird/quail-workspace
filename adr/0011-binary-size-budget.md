@@ -81,3 +81,21 @@ times and the photo corpus results are unchanged. Budgets stay as they
 are; the r28c measurements above put the default build roughly 40% under
 them, and the CI run of this change records the reference sizes.
 
+
+## Update (2026-12-19)
+
+zxing-cpp 3.2 formats escapes without streams itself, so the renamed
+`Utf.cpp` and quail's replacement are gone. `tool/verify.sh android` now
+runs the budget checks that CI ran.
+
+zxing-cpp 3.2.2 takes `quail.wasm` from 507,270 to 533,079 bytes (both with
+Emscripten 7.0.5), over the web budget. Building with `-flto` brings it to
+500,452 bytes, 269,848 with `gzip -9`, so the budget stays.
+
+The generator-only library had grown past its budget (arm64-v8a 251,232
+bytes in the last CI run). A build with `reader: false` is now compiled
+with `-Os`, and the Android linker folds identical functions
+(`--icf=safe`). With NDK r28c this takes the library from 244,096 to
+214,160 bytes on arm64-v8a, 239,516 to 190,524 on armeabi-v7a and 263,272
+to 216,328 on x86_64. Release APK sizes with the newest NDK installed here:
+216,032, 195,200 and 217,376 bytes. No budget is raised. The default build keeps `-O3`: the reader decodes twice as slowly with `-Os`.

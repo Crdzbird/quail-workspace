@@ -1,6 +1,6 @@
 {
-  "zxing_cpp": "v3.1.1",
-  "commit": "287c85df6f961c8efbfb5ffd736cd9457b8b890e",
+  "zxing_cpp": "v3.2.2",
+  "commit": "16f1d281f280700abb73ea14b16f6af197a98a09",
   "common": [
     "Barcode.cpp",
     "BarcodeFormat.cpp",

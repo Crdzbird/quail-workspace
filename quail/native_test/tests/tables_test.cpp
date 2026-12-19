@@ -27,7 +27,7 @@ TEST(Tables, MatchZxingVersionTablesForEveryVersionAndLevel) {
       const auto ecc = static_cast<EccLevel>(level);
       const auto& blocks = zx->ecBlocksForLevel(
           kZxingLevels.at(static_cast<std::size_t>(level)));
-      EXPECT_EQ(EccCodewordsPerBlock(ecc, version), blocks.codewordsPerBlock);
+      EXPECT_EQ(EccCodewordsPerBlock(ecc, version), blocks.ecCodewordsPerBlock);
       EXPECT_EQ(NumBlocks(ecc, version), blocks.numBlocks());
     }
   }

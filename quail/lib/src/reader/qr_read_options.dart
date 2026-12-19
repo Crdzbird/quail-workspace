@@ -4,7 +4,7 @@ import 'package:meta/meta.dart';
 import 'package:quail/src/reader/qr_binarizer.dart';
 import 'package:quail/src/reader/qr_format.dart';
 
-/// Settings of one reader pass, mapped onto zxing-cpp v3.1.1 (R15).
+/// Settings of one reader pass, mapped onto zxing-cpp v3.2.2 (R15).
 @immutable
 final class QrReadOptions {
   /// Creates options.

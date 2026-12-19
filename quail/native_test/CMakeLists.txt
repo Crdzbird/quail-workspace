@@ -64,17 +64,13 @@ foreach(group common formats.qrcode)
     list(APPEND ZX_SOURCES ${ZX}/src/${ZX_FILE})
   endforeach()
 endforeach()
-set_source_files_properties(${ZX}/src/Utf.cpp PROPERTIES COMPILE_DEFINITIONS
-  "EscapeNonGraphical=QuailUnusedEscapeNonGraphical")
-list(APPEND ZX_SOURCES ${ZX}/quail/escape_non_graphical.cpp)
 add_library(zxing_reader STATIC ${ZX_SOURCES})
 target_include_directories(zxing_reader SYSTEM PUBLIC ${ZX}/quail ${ZX}/src)
 target_compile_definitions(zxing_reader PUBLIC ZXING_INTERNAL)
 if(MSVC)
-  target_compile_options(zxing_reader PRIVATE /w /FI${ZX}/quail/compat.h)
+  target_compile_options(zxing_reader PRIVATE /w)
 else()
-  target_compile_options(zxing_reader PRIVATE -w
-    "SHELL:-include ${ZX}/quail/compat.h")
+  target_compile_options(zxing_reader PRIVATE -w)
 endif()
 
 file(GLOB QUAIL_READER_SOURCES CONFIGURE_DEPENDS ${QUAIL_ROOT}/src/reader/*.cpp)
@@ -192,6 +188,15 @@ target_include_directories(layout_dump PRIVATE ${QUAIL_ROOT}/src)
 
 add_executable(encode_bench bench/encode_bench.cpp)
 target_link_libraries(encode_bench PRIVATE quail_core)
+
+add_executable(core_bench bench/core_bench.cpp)
+target_include_directories(core_bench PRIVATE ${QUAIL_ROOT}/src)
+target_link_libraries(core_bench PRIVATE quail_c_api)
+
+add_executable(core_digest tools/core_digest.cpp support/style_catalog.cpp
+  support/silhouette_catalog.cpp support/outlines.cpp)
+target_include_directories(core_digest PRIVATE support ${QUAIL_ROOT}/src)
+target_link_libraries(core_digest PRIVATE quail_c_api quail_core)
 
 if(QUAIL_FUZZ)
   file(GLOB QUAIL_FUZZERS CONFIGURE_DEPENDS fuzz/*_fuzzer.cpp)

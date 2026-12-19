@@ -1,5 +1,17 @@
 # Changelog
 
+## 0.0.16-dev.0
+
+- The reader is built on zxing-cpp 3.2.2 (was 3.1.1), which fixes two
+  reported vulnerabilities. The generated corpus decodes exactly as before.
+- The build hook compiles zxing-cpp as it is: the stream-free
+  `EscapeNonGraphical`, its extra static library and the forced
+  compatibility header are gone, because upstream no longer needs them.
+- `native_toolchain_c` 0.19.7.
+- Builds with `reader: false` are compiled for size and are 12 to 20%
+  smaller on Android, measured with the same NDK; the linker folds
+  identical functions there.
+
 ## 0.0.15-dev.0
 
 - Random looks (ADR 0027): `QrRandomizer(options).look(data, seed:)` and

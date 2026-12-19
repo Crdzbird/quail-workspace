@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.0.3-dev.0
+
+- The module is built with Emscripten 7.0.5 and zxing-cpp 3.2.2;
+  `tool/build_wasm.sh` stops when another Emscripten major is installed.
+- Link-time optimisation: `quail.wasm` is 500,452 bytes (508,255 before),
+  although zxing-cpp 3.2 alone would add 25,809.
+
 ## 0.0.2-dev.0
 
 - `QuailWeb.ensureInitialized` loads the quail core in a Flutter web app

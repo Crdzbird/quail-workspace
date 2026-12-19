@@ -1,4 +1,4 @@
-/// How the reader turns pixels into dark and light (zxing-cpp v3.1.1).
+/// How the reader turns pixels into dark and light (zxing-cpp v3.2.2).
 enum QrBinarizer {
   /// Local average threshold; the default and the most robust.
   localAverage,

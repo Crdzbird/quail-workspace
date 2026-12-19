@@ -40,7 +40,8 @@ final class BuildOptions {
     return BuildOptions._(reader: reader, formats: selected, cjkCharsets: cjk);
   }
 
-  /// Whether the zxing-cpp reader is compiled in.
+  /// Whether the zxing-cpp reader is compiled in. Without it the library is
+  /// built for size: an app that leaves the reader out wants it small.
   final bool reader;
 
   /// The zxing-cpp format keys compiled in, sorted.
