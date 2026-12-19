@@ -1,0 +1,15 @@
+name: dart_generators
+description: Compares quail's encoder with the pure Dart ones on pub.dev.
+publish_to: none
+
+environment:
+  sdk: ^3.13.0
+
+dependencies:
+  qr: 4.0.1
+  quail:
+    path: ../../quail
+  zxing2: 0.2.4
+
+dev_dependencies:
+  very_good_analysis: ^11.1.0
