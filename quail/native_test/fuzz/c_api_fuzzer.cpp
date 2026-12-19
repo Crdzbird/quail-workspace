@@ -29,6 +29,15 @@ extern "C" int LLVMFuzzerTestOneInput(const uint8_t* data, std::size_t size) {
   const auto outline = Take<std::array<int32_t, 32>>(data, size);
   geometry.silhouette_points = outline.data();
   geometry.silhouette_point_count = geometry.silhouette_point_count % 17;
+  const auto palette = Take<std::array<qr_rgba, 16>>(data, size);
+  const auto colors = Take<std::array<qr_rgba, 16>>(data, size);
+  const auto stops = Take<std::array<int32_t, 16>>(data, size);
+  exports.palette = palette.data();
+  exports.palette_length %= 18;
+  exports.gradient_colors = colors.data();
+  exports.gradient_length %= 18;
+  exports.gradient_stops =
+      exports.gradient_angle % 2 == 0 ? stops.data() : nullptr;
   const auto pick = Take<uint8_t>(data, size);
   geometry.struct_size =
       (pick & 1U) != 0 ? sizeof(geometry) : geometry.struct_size;

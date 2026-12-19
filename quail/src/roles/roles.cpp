@@ -6,6 +6,7 @@
 #include <cstdint>
 #include <cstdlib>
 
+#include "encoder/cell_index.h"
 #include "encoder/tables.h"
 
 namespace quail::roles {
@@ -48,8 +49,7 @@ class Grid {
   }
 
   [[nodiscard]] std::size_t Index(int x, int y) const {
-    return (static_cast<std::size_t>(y) * static_cast<std::size_t>(size_)) +
-           static_cast<std::size_t>(x);
+    return CellIndex(x, y, size_);
   }
 
   int size_;

@@ -6,6 +6,7 @@
 #include <cstdint>
 #include <vector>
 
+#include "encoder/cell_index.h"
 #include "encoder/tables.h"
 #include "roles/roles.h"
 #include "solver/blocks.h"
@@ -102,9 +103,7 @@ LogoSolution Evaluate(const Context& c, const LogoRequest& request) {
   std::vector<uint8_t> touched(c.blocks.size(), 0);
   for (int y = 0; y < c.size; ++y) {
     for (int x = 0; x < c.size; ++x) {
-      const std::size_t i =
-          (static_cast<std::size_t>(y) * static_cast<std::size_t>(c.size)) +
-          static_cast<std::size_t>(x);
+      const std::size_t i = CellIndex(x, y, c.size);
       if (!Overlaps(e, x, y)) {
         continue;
       }

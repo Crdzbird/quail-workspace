@@ -7,6 +7,7 @@
 #include <cstdint>
 #include <vector>
 
+#include "encoder/cell_index.h"
 #include "geometry/shapes.h"
 
 namespace quail::geometry {
@@ -18,8 +19,7 @@ constexpr int64_t kInvSqrt2Q16 = 46341;
 bool Marked(const std::vector<uint8_t>& mask, int32_t cells, int32_t x,
             int32_t y) {
   return x >= 0 && y >= 0 && x < cells && y < cells &&
-         mask[(static_cast<std::size_t>(y) * static_cast<std::size_t>(cells)) +
-              static_cast<std::size_t>(x)] != 0;
+         mask[CellIndex(x, y, cells)] != 0;
 }
 
 /// A clockwise rectangle of half-width `half` from the centre of cell

@@ -330,7 +330,7 @@ packages:
       path: "../quail"
       relative: true
     source: path
-    version: "0.0.16-dev.0"
+    version: "0.0.18-dev.0"
   quail_camera:
     dependency: "direct main"
     description:

@@ -29,3 +29,14 @@ Files added by quail:
   Regenerate it
   with `python3 -I tool/zxing_manifest.py <zxing-cpp checkout> <work dir>`
   from the workspace root.
+
+Moving to a new release:
+
+1. Check out the new tag and replace `src/` with its `core/src` without
+   `libzint`, and `LICENSE` with its own.
+2. Apply `patches/` to `src/`, or drop a patch the release makes unnecessary:
+   its test in `native_test/tests/zxing_patches_test.cpp` must pass without it.
+3. Regenerate `quail_sources.json` as above, update the version in
+   `quail/Version.h` and run `python3 -I tool/zueci_quail.py`.
+4. Run `tool/check_zxing_vendor.sh` and the native tests, and compare
+   `reader_eval` before and after: it must decode at least the same images.

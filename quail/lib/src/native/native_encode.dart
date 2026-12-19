@@ -1,5 +1,3 @@
-import 'dart:typed_data';
-
 import 'package:quail/src/core/core_arena.dart';
 import 'package:quail/src/core/structs_export.dart';
 import 'package:quail/src/reference/ecc_level.dart';
@@ -55,6 +53,6 @@ QrCode nativeEncode(
     version: info.getI32('version'),
     ecc: EccLevel.values[info.getI32('ecc')],
     mask: info.getI32('mask'),
-    modules: Uint8List.fromList(arena.memory.read(modules, size * size)),
+    modules: arena.memory.read(modules, size * size),
   );
 });

@@ -44,7 +44,7 @@ pull request, merged only when `tool/verify.sh` passes.
 - quail carried three workarounds for zxing-cpp 3.1.1: a replacement for
   `EscapeNonGraphical`, a separate static library to rename the original,
   and a force-included header.
-- The index of a module in a square grid is written out with casts in 15
+- The index of a module in a square grid is written out with casts in 14
   C++ files.
 - Four C++ files are longer than 400 lines and mix several jobs:
   `pattern_styles.cpp`, `builder.cpp`, `analyzer.cpp`, `silhouette.cpp`.

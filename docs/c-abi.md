@@ -1,7 +1,7 @@
 # quail C ABI
 
 The C ABI in `quail/src/c_api/quail.h` is what the Dart package, the WASM
-build and any future wrapper (React, Vue, Svelte, Go) call. ABI version 0.15.
+build and any future wrapper (React, Vue, Svelte, Go) call. ABI version 0.16.
 
 ## Rules
 
@@ -38,7 +38,6 @@ build and any future wrapper (React, Vue, Svelte, Go) call. ABI version 0.15.
 | `qr_analyze` | Scannability of a path IR built from a symbol (ADR 0022) |
 | `qr_envelope_check` | Whether `qr_geometry_options` lie inside the safe envelope (ADR 0022) |
 | `qr_status_message`, `qr_buffer_*`, `qr_abi_version`, `qr_has_reader` | Support |
-| `qr_spike_decode_gray8` | M0 reader spike, kept for the gallery spike page |
 
 The path IR layout is specified in [ADR 0006](../adr/0006-path-ir-format.md).
 
@@ -279,3 +278,7 @@ IR is the same on every platform. A leaf, rounded on the two corners on
 the diagonal to the code's centre, needs no new value: shape 1 with the
 top-left and bottom-right radii set and `mirror` 1. Zero-initialised
 callers get the geometry of 0.14.
+
+## 0.16
+
+`qr_spike_decode_gray8`, the reader of the M0 spike, is gone; use `qr_read`.

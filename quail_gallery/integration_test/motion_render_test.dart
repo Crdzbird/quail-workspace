@@ -4,7 +4,6 @@ import 'package:flutter/rendering.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:integration_test/integration_test.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:quail/spike.dart';
 import 'package:quail_flutter/quail_flutter.dart';
 
 const _data = 'https://example.com/quail/device';
@@ -21,7 +20,10 @@ Future<String?> _decode(WidgetTester tester) async {
         (rgba[4 * i] * 299 + rgba[4 * i + 1] * 587 + rgba[4 * i + 2] * 114) ~/
         1000;
   }
-  return spikeDecodeGray8(gray, image.width, image.height).text;
+  final scan = decodeFrame(
+    FrameView(pixels: gray, width: image.width, height: image.height),
+  );
+  return scan.results.where((r) => r.isValid).firstOrNull?.text;
 }
 
 void main() {

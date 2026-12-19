@@ -40,8 +40,6 @@ struct ModuleStyle {
   int32_t radius = kUnit / 4;
 };
 
-/// Shape of a finder or alignment frame or ball. kDiamond is for balls only.
-/// kAsData draws the pattern's modules in the data layer with the data style.
 /// A line or dot pattern drawn over the modules (ADR 0029).
 enum class PatternStyle : uint8_t {
   kNone = 0,
@@ -84,13 +82,15 @@ enum class DecorationPattern : uint8_t {
   kRings = 1,
 };
 
+/// Shape of a finder or alignment frame or ball. kDiamond is for balls only.
+/// kAsData draws the pattern's modules in the data layer with the data style.
 enum class EyeShape : uint8_t {
   kSquare = 0,
   kRounded = 1,
   kCircle = 2,
   kDiamond = 3,
   kAsData = 4,
-  /// |x|^4 + |y|^4 inside the square (ADR 0030); frames and balls.
+  /// |x|^6 + |y|^6 inside the square (ADR 0030); frames and balls.
   kSquircle = 5,
   /// Eight shallow lobes, radius 0.86 to 1 of the half side; balls only.
   kFlower = 6,

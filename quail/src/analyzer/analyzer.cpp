@@ -10,6 +10,7 @@
 
 #include "analyzer/filters.h"
 #include "analyzer/patterns.h"
+#include "encoder/cell_index.h"
 #include "raster/rasterizer.h"
 #include "roles/roles.h"
 #include "solver/blocks.h"
@@ -38,11 +39,6 @@ struct Frame {
   int32_t size = 0;
 };
 
-std::size_t Index(int32_t x, int32_t y, int32_t width) {
-  return (static_cast<std::size_t>(y) * static_cast<std::size_t>(width)) +
-         static_cast<std::size_t>(x);
-}
-
 std::size_t Slot(Check check) { return static_cast<std::size_t>(check); }
 
 int32_t Coverage(const raster::Raster& image, int32_t x0, int32_t y0,
@@ -50,7 +46,7 @@ int32_t Coverage(const raster::Raster& image, int32_t x0, int32_t y0,
   int64_t dark = 0;
   for (int32_t y = y0; y < y0 + side; ++y) {
     for (int32_t x = x0; x < x0 + side; ++x) {
-      dark += 255 - image.gray[Index(x, y, image.width)];
+      dark += 255 - image.gray[CellIndex(x, y, image.width)];
     }
   }
   return static_cast<int32_t>((dark * 1000) / (int64_t{side} * side * 255));
@@ -69,7 +65,7 @@ bool Wrong(const encoder::QrCode& code, const Frame& f, int32_t x, int32_t y) {
   const int32_t px = ((f.offset_x + x) * kPpm) + (kPpm / 4);
   const int32_t py = ((f.offset_y + y) * kPpm) + (kPpm / 4);
   const bool reads_dark = Coverage(*f.image, px, py, kPpm / 2) > 500;
-  return (code.modules[Index(x, y, code.size)] != 0) != reads_dark;
+  return (code.modules[CellIndex(x, y, code.size)] != 0) != reads_dark;
 }
 
 /// The worst block's erroneous codewords in permille of its capacity.
@@ -114,7 +110,7 @@ void MeasureModules(const Subject& subject, const Frame& f, Measurements& out) {
   t.bad.assign(blocks.size(), 0);
   for (int32_t y = 0; y < code.size; ++y) {
     for (int32_t x = 0; x < code.size; ++x) {
-      const std::size_t i = Index(x, y, code.size);
+      const std::size_t i = CellIndex(x, y, code.size);
       const bool gone = !subject.hidden.empty() && subject.hidden[i] != 0;
       Count(subject.info[i], Wrong(code, f, x, y), gone, t);
     }
@@ -133,7 +129,7 @@ int32_t MeasureInk(const Subject& subject, const Frame& f) {
   int64_t inked = 0;
   for (int32_t y = 0; y < code.size; ++y) {
     for (int32_t x = 0; x < code.size; ++x) {
-      const std::size_t i = Index(x, y, code.size);
+      const std::size_t i = CellIndex(x, y, code.size);
       if (subject.info[i].role != Role::kData || code.modules[i] == 0 ||
           (!subject.hidden.empty() && subject.hidden[i] != 0)) {
         continue;
@@ -184,7 +180,7 @@ int32_t MeasureAlignment(const Subject& subject, const Frame& f) {
   int32_t worst = 0;
   for (int32_t y = 0; y < f.size; ++y) {
     for (int32_t x = 0; x < f.size; ++x) {
-      if (subject.info[Index(x, y, f.size)].role != Role::kAlignmentBall) {
+      if (subject.info[CellIndex(x, y, f.size)].role != Role::kAlignmentBall) {
         continue;
       }
       const int32_t cx = CenterX(f, x);
@@ -203,7 +199,7 @@ bool Bad(const Frame& f, int32_t x, int32_t y) {
   if (x < 0 || y < 0 || x >= f.image->width || y >= f.image->height) {
     return true;
   }
-  const std::size_t i = Index(x, y, f.image->width);
+  const std::size_t i = CellIndex(x, y, f.image->width);
   return f.image->gray[i] < kDarkBelow ||
          (!f.mask->gray.empty() && f.mask->gray[i] >= kDarkBelow);
 }
@@ -247,7 +243,7 @@ int32_t MeasureQuietZone(const Frame& f) {
 
 bool Fits(const encoder::QrCode& code, std::span<const uint8_t> hidden,
           const geometry::Geometry& geometry) {
-  const std::size_t cells = Index(0, code.size, code.size);
+  const std::size_t cells = CellIndex(0, code.size, code.size);
   const int32_t side = geometry.width / geometry::kUnit;
   return code.version >= encoder::kMinVersion &&
          code.version <= encoder::kMaxVersion &&

@@ -1,4 +1,4 @@
-@DefaultAsset('package:quail/src/native/quail_native.dart')
+@DefaultAsset('package:quail/src/core/native/ffi_bindings_core.dart')
 library;
 
 import 'dart:ffi';
