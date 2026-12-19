@@ -122,3 +122,29 @@ What made the difference:
 - Dark regions are labelled by runs, found 64 pixels at a time, instead of
   pixel by pixel.
 - Alignment patterns are searched for only once finder patterns line up.
+
+## On a simulator and an emulator (phase 5)
+
+`quail_gallery/integration_test/version_bench_test.dart` times the public
+Dart API. The same file ran in the 0.0.15-dev.0 gallery and in this one, on
+an iPhone 18 Pro simulator (iOS 27.2) and an Android 16 emulator (API 36,
+arm64), both on the M3 Max. These are debug builds: the native code is
+optimized as in release, the Dart around it is not. No physical phone was
+measured.
+
+| Task | iOS before | iOS after | Times faster | Android before | Android after | Times faster |
+|---|---|---|---|---|---|---|
+| Encode a link | 69 us | 17 us | 4.1 | 60 us | 14 us | 4.3 |
+| Encode 2,080 letters | 3.9 ms | 330 us | 11.7 | 3.7 ms | 283 us | 12.9 |
+| Geometry, dots | 73 us | 52 us | 1.4 | 64 us | 57 us | 1.1 |
+| Geometry, rosette pattern | 8.0 ms | 4.6 ms | 1.7 | 8.3 ms | 4.6 ms | 1.8 |
+| SVG, dots | 165 us | 94 us | 1.8 | 145 us | 64 us | 2.3 |
+| Pixels, 8 per module | 1.9 ms | 367 us | 5.1 | 3.0 ms | 317 us | 9.6 |
+| Scannability analysis | 2.9 ms | 569 us | 5.1 | 3.8 ms | 508 us | 7.5 |
+| Random scannable look | 73.6 ms | 12.4 ms | 5.9 | 95.5 ms | 12.1 ms | 7.9 |
+| 720p frame without a code, `balanced` | 1.4 ms | 1.1 ms | 1.2 | 1.3 ms | 1.0 ms | 1.2 |
+| 720p frame without a code, `styled` | 31.3 ms | 4.3 ms | 7.4 | 44.8 ms | 4.7 ms | 9.6 |
+
+The two that people notice: a random look no longer blocks for a tenth of a
+second, and a scanner set to read styled codes spends 4 to 5 ms on a frame
+without a code instead of 31 to 45, well inside the 33 ms a camera gives it.

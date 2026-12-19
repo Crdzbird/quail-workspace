@@ -88,3 +88,15 @@ Dart floor above 3.13 would shut out apps for no gain.
 
 The outcome of every phase is recorded in
 `benchmarks/improvement-2026-12.md`.
+
+## Outcome
+
+All five phases are done. Three targets were missed. Geometry did not reach
+half the time: line patterns take 1.4 to 3.1 times less, other shapes 1.0 to
+1.8, 20 to 60 microseconds at everyday sizes either way. SVG of plain squares
+is 1.5 times faster instead of 2. The frame without a code takes 27 percent
+of its old time instead of 25. Encoding, rasterizing, analysis and curved SVG
+met theirs.
+
+Not covered: Windows, Linux and GCC builds (this machine has none of them)
+and physical phones.

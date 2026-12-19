@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.0.4-dev.0
+
+- The module is built from quail 0.1.0-dev.0 and no longer exports the M0
+  spike call.
+
 ## 0.0.3-dev.0
 
 - The module is built with Emscripten 7.0.5 and zxing-cpp 3.2.2;

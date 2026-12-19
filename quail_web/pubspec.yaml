@@ -2,7 +2,7 @@ name: quail_web
 description: >-
   Web assets for quail: the C++ core compiled to WebAssembly, loaded with
   QuailWeb.ensureInitialized in a Flutter web app.
-version: 0.0.3-dev.0
+version: 0.0.4-dev.0
 repository: https://github.com/Crdzbird/quail-workspace/tree/main/quail_web
 publish_to: none
 

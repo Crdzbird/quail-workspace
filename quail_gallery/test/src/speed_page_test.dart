@@ -30,6 +30,7 @@ void main() {
   });
 
   test('labels use the unit that reads best', () {
+    expect(speedLabel(14.26), equals('14.3 us'));
     expect(speedLabel(999), equals('999 us'));
     expect(speedLabel(1500), equals('1.5 ms'));
   });

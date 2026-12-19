@@ -1,5 +1,14 @@
 # Changelog
 
+## 0.1.0-dev.0
+
+- Sums up 0.0.16 to 0.0.19: zxing-cpp 3.2.2, a generator 4 to 22 times
+  faster where it was slow, a second chance in a fifth of the time, and no
+  M0 spike. What quail draws and reads has not changed.
+- Compared with other libraries (`benchmarks/libraries-2026-12.md`): encodes
+  2.4 to 6 times faster than libqrencode and 7 to 25 times faster than the
+  Dart package `qr`.
+
 ## 0.0.19-dev.0
 
 - Breaking: `package:quail/spike.dart` and the C function

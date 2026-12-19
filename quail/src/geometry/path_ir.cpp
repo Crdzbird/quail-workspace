@@ -70,6 +70,13 @@ std::vector<T> Copy(std::span<const uint8_t> b, std::size_t at,
   return out;
 }
 
+/// A path to write, with its layer's role and flags.
+struct PathEntry {
+  LayerRole role;
+  uint32_t flags;
+  const Path* path;
+};
+
 struct Entry {
   uint32_t role, flags, subpaths, verbs, points, groups_at, verbs_at, points_at;
 };
@@ -132,13 +139,7 @@ bool InBounds(const Path& path, const Geometry& g) {
 }
 
 std::vector<uint8_t> SerializeIr(const Geometry& geometry) {
-  /// A layer's path with its role and flags.
-  struct Entry {
-    LayerRole role;
-    uint32_t flags;
-    const Path* path;
-  };
-  std::vector<Entry> entries;
+  std::vector<PathEntry> entries;
   for (const Layer& l : geometry.layers) {
     const uint32_t flags = (l.nonzero ? 1U : 0U) | (l.palette ? 2U : 0U);
     entries.push_back({.role = l.role, .flags = flags, .path = &l.path});
@@ -149,7 +150,7 @@ std::vector<uint8_t> SerializeIr(const Geometry& geometry) {
   }
   std::size_t at = kIrHeaderSize + (kIrLayerEntrySize * entries.size());
   std::size_t size = at;
-  for (const Entry& e : entries) {
+  for (const PathEntry& e : entries) {
     size += Align4(2 * e.path->groups().size()) +
             Align4(e.path->verbs().size()) + (4 * e.path->points().size());
   }
@@ -168,7 +169,7 @@ std::vector<uint8_t> SerializeIr(const Geometry& geometry) {
   w.Put32(20, static_cast<uint32_t>(entries.size()));
   w.Put32(24, static_cast<uint32_t>(size));
   std::size_t entry = kIrHeaderSize;
-  for (const Entry& e : entries) {
+  for (const PathEntry& e : entries) {
     const Path& p = *e.path;
     w.Put16(entry, static_cast<uint32_t>(e.role));
     w.Put16(entry + 2, e.flags);

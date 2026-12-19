@@ -43,8 +43,8 @@ Samples Collect(const ZXing::ImageView& view, int w, int h, int step,
     const bool inside = y >= 1 && y + 1 < h;
     for (int left = 0; left < w; left += tile, ++tiles) {
       const int right = std::min(left + tile, w);
-      /// The first sample at or after the tile's left side.
-      for (int x = (left + step - 1) / step * step; x < right; x += step) {
+      const int first = (left + step - 1) / step * step;
+      for (int x = first; x < right; x += step) {
         const int c = luma(x, y);
         out.histogram[static_cast<std::size_t>(c)] += 1;
         tiles->sum += c;

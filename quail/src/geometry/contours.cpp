@@ -46,7 +46,6 @@ class EdgeGrid {
         leaving_(stride_ * (static_cast<std::size_t>(height) + 1), 0) {
     const std::size_t inner = stride_ - 1;
     const auto rows = static_cast<std::size_t>(height);
-    /// Two rows of cells with a light cell on each side.
     std::vector<uint8_t> above(stride_ + 1, 0);
     std::vector<uint8_t> below(stride_ + 1, 0);
     for (std::size_t y = 0; y <= rows; ++y) {
@@ -123,6 +122,11 @@ class EdgeGrid {
   std::vector<uint8_t> leaving_;
 };
 
+/// A corner in units with the directions of its two sides and its radius.
+struct Corner {
+  int32_t x, y, inx, iny, outx, outy, r;
+};
+
 int32_t Sign(int32_t v) {
   return static_cast<int32_t>(v > 0) - static_cast<int32_t>(v < 0);
 }
@@ -152,10 +156,6 @@ void AddRoundedLoop(Path& path, const std::vector<GridPoint>& loop, int32_t ox,
   if (n < 3) {
     return;
   }
-  /// A corner in units with the directions of its two sides.
-  struct Corner {
-    int32_t x, y, inx, iny, outx, outy, r;
-  };
   const auto corner = [&](std::size_t i) {
     const GridPoint& prev = loop[i == 0 ? n - 1 : i - 1];
     const GridPoint& cur = loop[i];
