@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.1.0-dev.1
+
+- First version for pub.dev: a README and an example, with the built
+  `quail.js` and `quail.wasm` in the package. Depends on `quail` by version.
+- The version jumps from 0.0.4 to match `quail`.
+
 ## 0.0.4-dev.0
 
 - The module is built from quail 0.1.0-dev.0 and no longer exports the M0

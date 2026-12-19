@@ -1,10 +1,21 @@
+![quail: QR codes for Dart and Flutter](brand/banner.png)
+
 # quail
 
 Dart and Flutter packages that draw and read QR codes on one deterministic
 C++20 core. C++ computes, Flutter paints: the same payload and style give the
 same bytes on Android, iOS, macOS, Windows, Linux and the web.
 
-Nothing is published yet and the public API may still change.
+The bird above is a working code: quail drew it, and it opens the package
+page. The current version is a preview, 0.1.0-dev.1, and the public API may
+still change.
+
+```yaml
+dependencies:
+  quail_flutter: ^0.1.0-dev.1
+  quail_camera: ^0.1.0-dev.1 # to scan with the camera
+  quail_web: ^0.1.0-dev.1 # for web apps
+```
 
 ## What it does
 
@@ -45,6 +56,8 @@ const code = QuailCode(
 ```
 
 More looks to copy: [docs/recipes.md](docs/recipes.md).
+
+![Five looks from the recipes: chains, bars with a logo, gold dots, a round badge and a spiral](brand/looks.png)
 
 ## Scan with the camera
 
@@ -89,7 +102,8 @@ void main() {
 | `quail_extension` | A Chrome and Firefox extension that draws a random code for the current page |
 | `quail_cli` | Reserved for a command line tool; empty |
 
-They are sibling folders linked with `path:` dependencies. The core is
+They depend on each other by version, as published; in this repository each
+`pubspec_overrides.yaml` points them at the sibling folders. The core is
 compiled from source when the app is built; there is nothing to download and
 no CMake or CocoaPods step.
 
@@ -137,6 +151,10 @@ tool/build_wasm.sh
 ```
 
 Windows and Linux builds are not verified: everything here runs on macOS.
+
+The logo, icons and banner are in [brand/](brand) and are built by
+`brand/build.py`. How to release a version:
+[docs/publishing.md](docs/publishing.md).
 
 ## License
 

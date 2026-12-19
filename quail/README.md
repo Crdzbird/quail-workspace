@@ -1,0 +1,96 @@
+![quail: QR codes for Dart and Flutter](doc/banner.png)
+
+# quail
+
+Draws and reads QR codes from Dart, with or without Flutter, on one C++20
+core. The same text and style give the same bytes on every platform. The
+bird above is a working code: quail drew it, and it opens this page.
+
+For widgets and the camera scanner, use
+[quail_flutter](https://pub.dev/packages/quail_flutter).
+
+## Install
+
+```yaml
+dependencies:
+  quail: ^0.1.0-dev.1
+```
+
+The core is compiled from source when your app is built, so the machine
+that builds needs the C++ compiler Flutter already asks for on that
+platform (Xcode, the Android NDK, Visual Studio or clang). There is nothing
+else to install. This is a preview: the API may still change.
+
+## Draw
+
+```dart
+import 'package:quail/quail.dart';
+
+void main() {
+  const style = QrStyle(
+    data: ModuleStyle(shape: ModuleShape.circle, scale: 0.9),
+    finderFrame: EyeStyle(shape: EyeShape.squircle),
+    finderBall: EyeStyle(shape: EyeShape.squircle),
+  );
+  final code = const QrEncoder().encode('https://example.com');
+  final geometry = const QrRenderer(style: style).geometry(code);
+  final report = const QrAnalyzer().analyze(code, geometry: geometry);
+
+  print(report.verdict.name);
+  print(geometry.toSvg());
+}
+```
+
+`toSvg`, `toPdf` and `rasterize` export the code; `QrAnalyzer` says whether
+the styled code should still scan. Styles cover dots, liquid, bar and chain
+modules, line patterns, shaped eyes, outlines from circles to any figure,
+palettes and logos placed from the error correction budget.
+
+## Read
+
+```dart
+final scan = decodeFrame(
+  FrameView(pixels: gray, width: width, height: height),
+  pipeline: QrReadPipeline.styled,
+);
+for (final result in scan.results) {
+  print(result.text);
+}
+```
+
+`QuailReader` does the same on a worker isolate, for camera streams.
+`QrReadPipeline.styled` also finds styled codes that plain readers miss.
+
+## Leave the reader out
+
+An app that only draws codes gets a library of about 200 KB with this in its
+`pubspec.yaml`:
+
+```yaml
+hooks:
+  user_defines:
+    quail:
+      reader: false
+```
+
+## Platforms
+
+| Platform | State |
+|---|---|
+| Android, iOS, macOS | Built and tested |
+| Web | Tested in Chrome, as JavaScript and WebAssembly. Needs [quail_web](https://pub.dev/packages/quail_web) in Flutter apps |
+| Windows, Linux | The build supports them, but nobody has tested them yet |
+
+## Learn more
+
+- [Recipes](https://github.com/Crdzbird/quail-workspace/blob/main/docs/recipes.md): looks to copy.
+- [Safe envelope](https://github.com/Crdzbird/quail-workspace/blob/main/docs/safe-envelope.md): which styles always scan.
+- [Architecture](https://github.com/Crdzbird/quail-workspace/blob/main/docs/architecture.md): how the pieces fit.
+- [Speed](https://github.com/Crdzbird/quail-workspace/blob/main/benchmarks/libraries-2026-12.md): quail next to other
+  libraries.
+
+## License
+
+Apache-2.0. The reader uses a patched copy of
+[zxing-cpp](https://github.com/zxing-cpp/zxing-cpp), also Apache-2.0, in
+`third_party/zxing-cpp`.

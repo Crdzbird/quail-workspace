@@ -1,0 +1,8 @@
+# The sibling folders instead of pub.dev, for work in this repository.
+dependency_overrides:
+  quail:
+    path: ../quail
+  quail_flutter:
+    path: ../quail_flutter
+  quail_web:
+    path: ../quail_web

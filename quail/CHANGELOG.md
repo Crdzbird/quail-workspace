@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.1.0-dev.1
+
+- First version for pub.dev: a README, an example, topics and screenshots.
+  Nothing changes in the API or in what is drawn.
+- A logo: a QR finder eye with a quail's plume and beak. The README banner
+  is a working code in the shape of a quail, drawn by quail itself.
+- The packages depend on each other by version and share one version number.
+
 ## 0.1.0-dev.0
 
 - Sums up 0.0.16 to 0.0.19: zxing-cpp 3.2.2, a generator 4 to 22 times

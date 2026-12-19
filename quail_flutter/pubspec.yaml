@@ -1,10 +1,19 @@
 name: quail_flutter
 description: >-
-  Flutter widgets that paint quail QR codes: styled shapes, gradient, image
-  and shader fills, backgrounds, ECC-aware logos and a contrast guard.
-version: 0.0.11-dev.0
+  Flutter widgets for QR codes: styled shapes, gradients, logos, silhouettes
+  and animation, a camera scanner, and checks that a code still scans.
+version: 0.1.0-dev.1
 repository: https://github.com/Crdzbird/quail-workspace/tree/main/quail_flutter
-publish_to: none
+issue_tracker: https://github.com/Crdzbird/quail-workspace/issues
+topics:
+  - qr
+  - qr-code
+  - barcode
+  - scanner
+  - widget
+screenshots:
+  - description: "Five looks from the recipes: chains, bars with a logo, gold dots, a round badge and a spiral."
+    path: doc/looks.png
 
 environment:
   sdk: ^3.13.0
@@ -13,8 +22,7 @@ environment:
 dependencies:
   flutter:
     sdk: flutter
-  quail:
-    path: ../quail
+  quail: ^0.1.0-dev.1
 
 dev_dependencies:
   flutter_test:
