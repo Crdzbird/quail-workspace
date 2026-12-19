@@ -257,6 +257,34 @@ bool TryTriple(const Context& ctx, const Triple& t, Symbol& out) {
   return false;
 }
 
+/// Reads the symbols whose finder patterns show in `bin`, sampling modules
+/// from `sampled` (the same image before its dark pixels were grown).
+void ReadSymbols(const GrayImage& gray, const std::vector<uint8_t>& bin,
+                 Context ctx, int max_symbols, std::vector<Symbol>& out) {
+  constexpr std::size_t kMaxParts = 20000;
+  constexpr int kMaxAttempts = 12;
+  const auto parts = LabelDark(bin, gray.width, gray.height, kMaxParts);
+  const auto triples = Triples(FindNested(parts, 0.25, 0.62));
+  if (triples.empty()) {
+    return;
+  }
+  const auto aligns = FindNested(parts, 0.1, 0.34);
+  ctx.aligns = &aligns;
+  int attempts = 0;
+  for (const Triple& t : triples) {
+    Symbol s;
+    if (++attempts > kMaxAttempts ||
+        std::cmp_greater_equal(out.size(), max_symbols)) {
+      return;
+    }
+    if (TryTriple(ctx, t, s) && std::ranges::none_of(out, [&](const Symbol& o) {
+          return o.bytes == s.bytes;
+        })) {
+      out.push_back(s);
+    }
+  }
+}
+
 }
 
 std::vector<Symbol> SecondChance(const ZXing::ImageView& view,
@@ -264,43 +292,28 @@ std::vector<Symbol> SecondChance(const ZXing::ImageView& view,
                                  int max_symbols) {
   std::vector<Symbol> out;
   const int factor = std::max(1, std::max(view.width(), view.height()) / 1000);
+  const GrayImage gray = ToGray(view, factor);
+  if (gray.width < 21 || gray.height < 21) {
+    return out;
+  }
+  const int radius = std::max(6, std::min(gray.width, gray.height) / 20);
+  const auto images = Binarize(gray, radius);
   for (const bool inverted : {false, true}) {
-    const GrayImage gray = ToGray(view, factor, inverted);
-    if (gray.width < 21 || gray.height < 21) {
-      return out;
+    const std::vector<uint8_t>& sampled = images.at(inverted ? 1 : 0);
+    const Context ctx{
+        .gray = &gray,
+        .bin = &sampled,
+        .aligns = nullptr,
+        .hidden = hidden,
+        .factor = factor,
+        .inverted = inverted,
+    };
+    ReadSymbols(gray, sampled, ctx, max_symbols, out);
+    if (out.empty()) {
+      ReadSymbols(gray, Grow(sampled, gray.width), ctx, max_symbols, out);
     }
-    const int radius = std::max(6, std::min(gray.width, gray.height) / 20);
-    const auto sampled = Binarize(gray, radius, 0);
-    for (const int grow : {0, 1}) {
-      const auto bin = grow == 0 ? sampled : Binarize(gray, radius, grow);
-      const auto parts = LabelDark(bin, gray.width, gray.height, 20000);
-      const auto finders = FindNested(parts, 0.25, 0.62);
-      const auto aligns = FindNested(parts, 0.1, 0.34);
-      const Context ctx{
-          .gray = &gray,
-          .bin = &sampled,
-          .aligns = &aligns,
-          .hidden = hidden,
-          .factor = factor,
-          .inverted = inverted,
-      };
-      int attempts = 0;
-      for (const Triple& t : Triples(finders)) {
-        Symbol s;
-        if (++attempts > 12 ||
-            std::cmp_greater_equal(out.size(), max_symbols)) {
-          break;
-        }
-        if (!TryTriple(ctx, t, s) ||
-            std::ranges::any_of(
-                out, [&](const Symbol& o) { return o.bytes == s.bytes; })) {
-          continue;
-        }
-        out.push_back(s);
-      }
-      if (!out.empty()) {
-        return out;
-      }
+    if (!out.empty()) {
+      return out;
     }
   }
   return out;
