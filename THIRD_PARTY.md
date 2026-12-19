@@ -27,6 +27,9 @@ tag plus the patches in `patches/` and that the source manifest is current.
 | cairosvg | 2.9.1 | PyPI | LGPL-3.0-or-later | SVG renderer in `quail/tool/render_check.py` (local only, never linked or shipped) |
 | poppler `pdftoppm` | 26.09.0 (local) | n/a | GPL-2.0-or-later | PDF renderer in `render_check.py` (local, separate process) |
 | Google Chrome (headless) | installed version | n/a | proprietary | second SVG renderer in `render_check.py` (local only) |
+| libqrencode | v4.1.1 | archive SHA-256 in `benchmarks/native_libs/CMakeLists.txt` | LGPL-2.1-or-later | encoder comparison, fetched by CMake |
+| quirc | 2026-12-08 | `92ebeb5430247769c13c7836e6855fd75b75c850` | ISC | reader comparison, fetched by CMake |
+| `qr`, `zxing2`, `qr_code_vision` | 4.0.1, 0.2.4, 0.1.2 | pub.dev | BSD-3-Clause, BSD-3-Clause, Apache-2.0 | Dart comparisons in `benchmarks/` |
 
 ## Dart and Flutter packages
 

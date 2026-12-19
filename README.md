@@ -19,6 +19,10 @@ Nothing is published yet and the public API may still change.
   contacts, payments) and what looks dangerous.
 - **Exports** SVG, PDF and pixels.
 
+It is also fast: a link becomes modules in 11 microseconds on an M3 Max, 2.4
+times faster than libqrencode and 7 times faster than the Dart package `qr`
+([benchmarks/libraries-2026-12.md](benchmarks/libraries-2026-12.md)).
+
 ## Draw a code
 
 ```dart

@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.0.11-dev.0
+
+- Built on quail 0.1.0-dev.0: codes, random looks and contrast checks are
+  computed several times faster, and a scanner with
+  `QrReadPipeline.styled` takes about 5 ms instead of 31 to 45 ms for a
+  frame without a code. Nothing changes in the API or in what is drawn.
+
 ## 0.0.10-dev.0
 
 - `'text'.toRandomQuailCode(seed:, options:, logo:)` (`QuailRandomText`)
