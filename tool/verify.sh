@@ -96,7 +96,7 @@ sanitize() {
     step "fuzz $(basename "$fuzzer")"
     mkdir -p "$work/corpus/$(basename "$fuzzer")"
     "$fuzzer" -max_total_time=30 -max_len=4096 -print_final_stats=1 \
-      "$work/corpus/$(basename "$fuzzer")" 2>&1 | grep -E 'ERROR|stat::number'
+      -artifact_prefix="$work/" "$work/corpus/$(basename "$fuzzer")" 2>&1 | grep -E 'ERROR|stat::number'
   done
 }
 
