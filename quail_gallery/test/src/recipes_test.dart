@@ -3,7 +3,7 @@ import 'dart:typed_data';
 import 'package:flutter/rendering.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:quail/spike.dart';
+import 'package:quail/quail.dart';
 import 'package:quail_gallery/src/patterns/pattern_mix_page.dart';
 import 'package:quail_gallery/src/recipes/recipes_page.dart';
 
@@ -19,7 +19,10 @@ Future<String?> _decode(WidgetTester tester) async {
         (rgba[4 * i] * 299 + rgba[4 * i + 1] * 587 + rgba[4 * i + 2] * 114) ~/
         1000;
   }
-  return spikeDecodeGray8(gray, image.width, image.height).text;
+  final scan = decodeFrame(
+    FrameView(pixels: gray, width: image.width, height: image.height),
+  );
+  return scan.results.where((r) => r.isValid).firstOrNull?.text;
 }
 
 void main() {

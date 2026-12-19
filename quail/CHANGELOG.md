@@ -1,5 +1,15 @@
 # Changelog
 
+## 0.0.19-dev.0
+
+- Breaking: `package:quail/spike.dart` and the C function
+  `qr_spike_decode_gray8` of the M0 spike are gone (C ABI 0.16). Use
+  `decodeFrame` or `QuailReader`, and `qr_read` in C.
+- The geometry core is split by job: canvas, module shapes, ribbons,
+  patterns and silhouettes. Its output is unchanged.
+- `docs/architecture.md` explains how the packages and the core fit
+  together; the milestone log moved to `docs/milestones.md`.
+
 ## 0.0.18-dev.0
 
 - The second chance (ADR 0018) takes about a fifth of the time: a 720p

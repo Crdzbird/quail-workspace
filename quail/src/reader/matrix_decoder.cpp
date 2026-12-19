@@ -11,6 +11,7 @@
 #include <utility>
 #include <vector>
 
+#include "encoder/cell_index.h"
 #include "encoder/symbol_matrix.h"
 #include "encoder/tables.h"
 #include "reader/rs_decoder.h"
@@ -27,10 +28,7 @@ struct Grid {
 };
 
 uint32_t At(const Grid& g, int x, int y) {
-  return g.m[(static_cast<std::size_t>(y) * static_cast<std::size_t>(g.size)) +
-             static_cast<std::size_t>(x)] != 0
-             ? 1U
-             : 0U;
+  return g.m[CellIndex(x, y, g.size)] != 0 ? 1U : 0U;
 }
 
 constexpr std::array<int, 15> kFormatX = {
@@ -72,9 +70,7 @@ void ReadStream(const Grid& g, int version, int mask,
   const auto info = roles::Classify(version);
   for (int y = 0; y < g.size; ++y) {
     for (int x = 0; x < g.size; ++x) {
-      const auto i =
-          (static_cast<std::size_t>(y) * static_cast<std::size_t>(g.size)) +
-          static_cast<std::size_t>(x);
+      const auto i = CellIndex(x, y, g.size);
       const auto& m = info[i];
       if (m.role != roles::Role::kData || m.codeword < 0 ||
           std::cmp_greater_equal(m.codeword, total)) {

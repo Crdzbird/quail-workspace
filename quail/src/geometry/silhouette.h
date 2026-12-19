@@ -65,6 +65,9 @@ bool ValidSilhouette(const SilhouetteSpec& spec);
 /// the products of large outlines need more than 64 bits (ADR 0028).
 bool ProductLess(int64_t a, int64_t b, int64_t c, int64_t d);
 
+/// `u` to the power `n`, both in Q16 with kShapeOne as one.
+int64_t PowerQ16(int64_t u, int32_t n);
+
 /// Whether the point (nx / den, ny / den) of the unit square lies inside
 /// the outline. Exact integer arithmetic (ADR 0005).
 bool ShapeContains(const SilhouetteSpec& spec, int64_t nx, int64_t ny,

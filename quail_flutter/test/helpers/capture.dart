@@ -4,7 +4,7 @@ import 'dart:ui' as ui;
 import 'package:flutter/rendering.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:quail/spike.dart';
+import 'package:quail/quail.dart';
 
 /// Wraps [child] in a fixed-size, directional box with a key to capture.
 Widget frame(Widget child, {double size = 300}) => Directionality(
@@ -39,7 +39,14 @@ Future<({Uint8List gray, int width, int height})> captureGray(
 /// Renders the keyed boundary and decodes it with the core's reader.
 Future<String?> decodeCapture(WidgetTester tester) async {
   final capture = await tester.runAsync(() => captureGray(tester));
-  return spikeDecodeGray8(capture!.gray, capture.width, capture.height).text;
+  final scan = decodeFrame(
+    FrameView(
+      pixels: capture!.gray,
+      width: capture.width,
+      height: capture.height,
+    ),
+  );
+  return scan.results.where((r) => r.isValid).firstOrNull?.text;
 }
 
 /// A decoded solid-colour test image for logos and backgrounds.

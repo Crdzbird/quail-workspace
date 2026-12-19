@@ -8,6 +8,7 @@
 #include <cstdlib>
 #include <vector>
 
+#include "encoder/cell_index.h"
 #include "tables.h"
 
 namespace quail::encoder {
@@ -69,10 +70,7 @@ Matrix::Matrix(int version)
   DrawFunctionPatterns();
 }
 
-std::size_t Matrix::Index(int x, int y) const {
-  return (static_cast<std::size_t>(y) * static_cast<std::size_t>(size_)) +
-         static_cast<std::size_t>(x);
-}
+std::size_t Matrix::Index(int x, int y) const { return CellIndex(x, y, size_); }
 
 bool Matrix::dark(int x, int y) const { return dark_[Index(x, y)] != 0; }
 

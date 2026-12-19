@@ -46,7 +46,7 @@ final class QuailNativeBuild {
     final flags = PlatformFlags(os: os, root: input.packageRoot);
     final builder = CBuilder.library(
       name: 'quail',
-      assetName: 'src/native/quail_native.dart',
+      assetName: 'src/core/native/ffi_bindings_core.dart',
       sources: uniqueNames([
         ...coreSources(input.packageRoot),
         if (options.reader) ...sourcesIn(input.packageRoot, 'reader'),

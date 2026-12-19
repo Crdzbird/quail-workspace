@@ -42,7 +42,7 @@ void main() {
         check: (input, output) {
           expect(
             output.assets.code.single.id,
-            equals('package:quail/src/native/quail_native.dart'),
+            equals('package:quail/src/core/native/ffi_bindings_core.dart'),
           );
           expect(_hasReader(output), equals(1));
         },

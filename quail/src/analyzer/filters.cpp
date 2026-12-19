@@ -9,6 +9,7 @@
 #include <vector>
 
 #include "analyzer/analyzer.h"
+#include "encoder/cell_index.h"
 
 namespace quail::analyzer {
 namespace {
@@ -120,9 +121,7 @@ int32_t MeanAround(const Blocks& b, int32_t bx, int32_t by) {
        ++y) {
     for (int32_t x = std::max(0, bx - 2); x <= std::min(b.columns - 1, bx + 2);
          ++x) {
-      const std::size_t i =
-          (static_cast<std::size_t>(y) * static_cast<std::size_t>(b.columns)) +
-          static_cast<std::size_t>(x);
+      const std::size_t i = CellIndex(x, y, b.columns);
       sum += b.sums[i];
       count += b.counts[i];
     }

@@ -7,11 +7,12 @@ import 'package:quail_gallery/src/random/random_page.dart';
 import 'package:quail_gallery/src/recipes/recipes_page.dart';
 import 'package:quail_gallery/src/scanner/scanner_page.dart';
 import 'package:quail_gallery/src/showcase/showcase.dart';
-import 'package:quail_gallery/src/spike/spike_page.dart';
+import 'package:quail_gallery/src/speed/speed_page.dart';
 
 /// Tabs for recipes, random looks, patterns and their combinations, the
 /// pattern lab, eye shapes, the shape matrix, fills, outlines, decoration,
-/// logos, motion, the scanner and the M0 spike.
+/// logos, motion, the scanner and a speed
+/// test.
 final class GalleryHome extends StatelessWidget {
   /// Creates the home screen.
   const factory({Key? key}) = GalleryHome._;
@@ -41,7 +42,7 @@ final class GalleryHome extends StatelessWidget {
               Tab(text: 'Logo'),
               Tab(text: 'Motion'),
               Tab(text: 'Scanner'),
-              Tab(text: 'Spike'),
+              Tab(text: 'Speed'),
             ],
           ),
         ),
@@ -60,7 +61,7 @@ final class GalleryHome extends StatelessWidget {
             logoPage(),
             motionPage(),
             scannerPage(),
-            const SpikePage(),
+            const SpeedPage(),
           ],
         ),
       ),

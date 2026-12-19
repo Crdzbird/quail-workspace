@@ -13,6 +13,7 @@
 #include <vector>
 
 #include "ImageView.h"
+#include "encoder/cell_index.h"
 #include "reader/components.h"
 #include "reader/finder_detector.h"
 #include "reader/gray_image.h"
@@ -94,11 +95,9 @@ bool Sample(const Context& ctx, const Homography& h, int size,
           px >= ctx.gray->width || py >= ctx.gray->height) {
         return false;
       }
-      const auto at = (static_cast<std::size_t>(py) *
-                       static_cast<std::size_t>(ctx.gray->width)) +
-                      static_cast<std::size_t>(px);
-      modules[(static_cast<std::size_t>(y) * static_cast<std::size_t>(size)) +
-              static_cast<std::size_t>(x)] = (*ctx.bin)[at];
+      const auto at = CellIndex(static_cast<int32_t>(px),
+                                static_cast<int32_t>(py), ctx.gray->width);
+      modules[CellIndex(x, y, size)] = (*ctx.bin)[at];
     }
   }
   return true;
