@@ -29,8 +29,9 @@ Packages are flat sibling folders linked with `path:` dependencies.
   only `qr_*` symbols.
 - The spike decodes a code made by an independent encoder on the macOS host
   (`dart test`), in the iOS simulator and in a browser through WASM.
-- Not yet verified: Windows and Linux builds (CI only), Android at runtime
-  (no emulator on the development machine), any physical device.
+- Not yet verified: Windows and Linux builds (there is no CI; verification
+  is local on macOS), Android at runtime (no emulator on the development
+  machine), any physical device.
 
 ## What M1 has verified
 
@@ -45,8 +46,8 @@ Packages are flat sibling folders linked with `path:` dependencies.
 - OpenCV 5.1.0 (not part of quail) reads 988 of 989 random text symbols with
   no wrong payload; the one miss is an ECI symbol that zxing-cpp reads.
 - The pure-Dart reference encoder matches the C++ core byte for byte, and
-  both reproduce 181 committed golden hashes on macOS. The CI jobs that
-  repeat this on Linux and Windows have not run yet.
+  both reproduce 181 committed golden hashes on macOS. Linux and Windows
+  are not checked: there is no CI, verification is local.
 - Ten minutes of libFuzzer with ASan and UBSan found nothing; line coverage
   is 100% for Dart and 98% for the C++ encoder.
 - Benchmarks: see [benchmarks/encoder-m1.md](benchmarks/encoder-m1.md).
@@ -167,8 +168,9 @@ scanner UI (M8), EIP-55 and Base58Check address checksums.
   called failing were read by zxing-cpp.
 - A safe envelope (`QrSafeEnvelope`, [docs/safe-envelope.md](docs/safe-envelope.md)):
   every one of 2000 envelope codes reads clean, 1997 after a simulated
-  capture; CI decodes 240 envelope images with zxing-cpp and the quail
-  reader. Debug builds warn once per style outside it.
+  capture; `tool/export_samples.dart` with `tool/independent_decode.py`
+  decodes 240 envelope images with zxing-cpp and the quail reader. Debug
+  builds warn once per style outside it.
 - A round-trip verifier on the core rasterizer (`QrVerifier`) and on what
   Flutter paints (`verifyScene`); the gallery shows a badge and a Verify
   action on every code.
