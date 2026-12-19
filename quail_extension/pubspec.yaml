@@ -10,19 +10,19 @@ environment:
 dependencies:
   flutter:
     sdk: flutter
-  material_ui: ^1.1.0
+  material_ui: ^1.14.0
   quail:
     path: ../quail
   quail_flutter:
     path: ../quail_flutter
   quail_web:
     path: ../quail_web
-  web: ^1.1.1
+  web: ^1.1.2
 
 dev_dependencies:
   flutter_test:
     sdk: flutter
-  very_good_analysis: ^11.0.0
+  very_good_analysis: ^11.1.0
 
 flutter:
   uses-material-design: true

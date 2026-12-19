@@ -1,8 +1,8 @@
 # Vendored zxing-cpp
 
 - Upstream: https://github.com/zxing-cpp/zxing-cpp
-- Tag: v3.1.1
-- Commit: 287c85df6f961c8efbfb5ffd736cd9457b8b890e
+- Tag: v3.2.2
+- Commit: 16f1d281f280700abb73ea14b16f6af197a98a09
 - License: Apache-2.0 (see LICENSE)
 
 Contents: `core/src` of the upstream tag, minus `libzint`, which only the
@@ -15,7 +15,8 @@ Patches:
   finder pattern set whose centres coincide. Without it `ReadBarcode` never
   returns on such an image on arm64 (found by the ADR 0029 pattern sweep;
   `ZxingPatches` in the native tests covers it). Upstream master still has
-  the loop as of 2026-12-04.
+  the loop in v3.2.2: without the patch that test never ends
+  (checked on 2026-12-19).
 
 `tool/check_zxing_vendor.sh` applies the patches to the upstream tag before
 comparing. Drop a patch when the pin moves to a release that fixes it.
@@ -23,9 +24,8 @@ comparing. Drop a patch when the pin moves to a release that fixes it.
 Files added by quail:
 
 - `quail/Version.h` replaces the CMake-generated header.
-- `quail/compat.h` is force-included in every C++ zxing-cpp translation unit.
-  `src/librscpp/poly.h` calls `std::abs` without including `<cstdlib>`, which
-  fails with the libc++ of LLVM 23; the vendored file stays unmodified.
-- `quail_sources.json` lists the sources per barcode format. Regenerate it
+- `quail_sources.json` lists the sources per barcode format and is the only
+  place that names the pinned tag and commit; the check reads them from it.
+  Regenerate it
   with `python3 -I tool/zxing_manifest.py <zxing-cpp checkout> <work dir>`
   from the workspace root.

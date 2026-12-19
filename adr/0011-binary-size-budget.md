@@ -81,3 +81,9 @@ times and the photo corpus results are unchanged. Budgets stay as they
 are; the r28c measurements above put the default build roughly 40% under
 them, and the CI run of this change records the reference sizes.
 
+
+## Update (2026-12-19)
+
+zxing-cpp 3.2 formats escapes without streams itself, so the renamed
+`Utf.cpp` and quail's replacement are gone. `tool/verify.sh android` now
+runs the budget checks that CI ran.

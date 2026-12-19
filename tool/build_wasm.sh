@@ -6,6 +6,13 @@
 set -euo pipefail
 
 root="$(cd "$(dirname "$0")/.." && pwd)"
+# shellcheck source=versions.env
+source "$root/tool/versions.env"
+found="$(emcc -dumpversion)"
+if [ "${found%%.*}" != "${EMSCRIPTEN_VERSION%%.*}" ]; then
+  echo "Emscripten $found found, $EMSCRIPTEN_VERSION needed (tool/versions.env)"
+  exit 1
+fi
 out="${1:-$root/quail_web/assets}"
 work="$(mktemp -d)"
 trap 'rm -rf "$work"' EXIT
@@ -31,9 +38,6 @@ for f in "${sources[@]}"; do
     */libzueci/zueci.c) emcc "${common[@]}" -std=c11 -DQUAIL_ZUECI_NO_CJK \
         -I"$zx/src/libzueci" -c "$pkg/src/zueci/zueci_quail.c" -o "$work/zueci.o" ;;
     *.c) emcc "${common[@]}" -std=c11 -c "$zx/src/$f" -o "$work/$(basename "$f").o" ;;
-    Utf.cpp) em++ "${common[@]}" -std=c++20 -fno-rtti \
-        -DEscapeNonGraphical=QuailUnusedEscapeNonGraphical \
-        -c "$zx/src/$f" -o "$work/Utf.o" ;;
     *) cpp+=("$zx/src/$f") ;;
   esac
 done
@@ -48,8 +52,7 @@ exports="$(grep -oE 'QR_API[^;(]*\b(qr_[a-z0-9_]+)\(' "$pkg/src/c_api/quail.h" \
 
 mkdir -p "$out"
 em++ "${common[@]}" -std=c++20 -fno-rtti -I"$pkg/src" \
-  -include "$zx/quail/compat.h" \
-  "${core[@]}" "${cpp[@]}" "$zx/quail/escape_non_graphical.cpp" \
+  "${core[@]}" "${cpp[@]}" \
   "$work"/*.o \
   -sMODULARIZE=1 -sEXPORT_NAME=createQuailModule \
   -sENVIRONMENT=web,worker -sALLOW_MEMORY_GROWTH=1 \

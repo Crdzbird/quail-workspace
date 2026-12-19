@@ -18,6 +18,8 @@ def files(on):
     return out
 sets = {f: files(f) for f in fmts}
 common = set.intersection(*sets.values())
-res = {'zxing_cpp': 'v3.1.1', 'commit': '287c85df6f961c8efbfb5ffd736cd9457b8b890e', 'common': sorted(common)}
+def git(*args):
+    return subprocess.run(['git','-C',src,*args], check=True, capture_output=True, text=True).stdout.strip()
+res = {'zxing_cpp': git('describe','--tags','--exact-match'), 'commit': git('rev-parse','HEAD'), 'common': sorted(common)}
 res['formats'] = {f.lower(): sorted(sets[f] - common) for f in fmts}
 print(json.dumps(res, indent=2))

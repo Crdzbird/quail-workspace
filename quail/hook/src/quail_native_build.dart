@@ -7,7 +7,6 @@ import 'platform_flags.dart';
 import 'quail_sources.dart';
 import 'zxing_c_library.dart';
 import 'zxing_manifest.dart';
-import 'zxing_utf_library.dart';
 
 /// Builds the quail native library from the package sources.
 final class QuailNativeBuild {
@@ -44,9 +43,6 @@ final class QuailNativeBuild {
         defines: {if (!options.cjkCharsets) 'QUAIL_ZUECI_NO_CJK': null},
       ).run(input, output);
     }
-    if (options.reader) {
-      await const ZxingUtfLibrary().run(input, output, defines);
-    }
     final flags = PlatformFlags(os: os, root: input.packageRoot);
     final builder = CBuilder.library(
       name: 'quail',
@@ -54,12 +50,8 @@ final class QuailNativeBuild {
       sources: uniqueNames([
         ...coreSources(input.packageRoot),
         if (options.reader) ...sourcesIn(input.packageRoot, 'reader'),
-        ...zxingSources.where(
-          (s) => !s.endsWith('.c') && s != ZxingUtfLibrary.source,
-        ),
-        if (options.reader) ZxingUtfLibrary.replacement,
+        ...zxingSources.where((s) => !s.endsWith('.c')),
       ]),
-      forcedIncludes: [if (options.reader) '${_zxing}quail/compat.h'],
       includes: [
         'src/c_api',
         'src',
@@ -70,7 +62,6 @@ final class QuailNativeBuild {
       flags: [...flags.compile(cpp: true), ...flags.link],
       libraries: [
         if (cSources.isNotEmpty) ZxingCLibrary.name,
-        if (options.reader) ZxingUtfLibrary.name,
         if (os == OS.android || os == OS.linux) 'm',
       ],
       frameworks: const [],

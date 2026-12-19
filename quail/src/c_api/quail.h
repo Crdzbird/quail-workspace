@@ -479,7 +479,7 @@ typedef struct qr_frame {
   int32_t crop_height;
 } qr_frame;
 
-/// Reader options (zxing-cpp v3.1.1 ReaderOptions). Set struct_size to
+/// Reader options (zxing-cpp v3.2.2 ReaderOptions). Set struct_size to
 /// sizeof(qr_read_options).
 typedef struct qr_read_options {
   /// Size of this struct in bytes, for versioning.

@@ -126,7 +126,7 @@ Symbol FromBarcode(const ZXing::Barcode& b) {
   s.ecc = EccIndex(b.extra(ZXing::BarcodeExtra::ECLevel));
   s.mask = ToInt(b.extra(ZXing::BarcodeExtra::DataMask));
   s.uec = UecPerMille(b.extra(ZXing::BarcodeExtra::UEC));
-  s.orientation = b.orientation();
+  s.orientation = b.rotation();
   s.flags = (b.isMirrored() ? 1U : 0U) | (b.isInverted() ? 2U : 0U) |
             (b.hasECI() ? 4U : 0U) | (b.readerInit() ? 8U : 0U);
   s.content_type = static_cast<int32_t>(b.contentType());

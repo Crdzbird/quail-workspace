@@ -6,8 +6,9 @@
 set -euo pipefail
 root="$(cd "$(dirname "$0")/.." && pwd)"
 vendor="$root/quail/third_party/zxing-cpp"
-tag="v3.1.1"
-commit="287c85df6f961c8efbfb5ffd736cd9457b8b890e"
+pin() { python3 -I -c "import json, sys; print(json.load(open(sys.argv[1]))[sys.argv[2]])" "$vendor/quail_sources.json" "$1"; }
+tag="$(pin zxing_cpp)"
+commit="$(pin commit)"
 work="$(mktemp -d)"; trap 'rm -rf "$work"' EXIT
 
 git clone -q --depth 1 --branch "$tag" https://github.com/zxing-cpp/zxing-cpp.git "$work/src"
