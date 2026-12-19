@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.1.0-dev.1
+
+- First version for pub.dev: an example and topics. Depends on `quail` and
+  `quail_flutter` by version. Nothing changes in the API.
+- The version jumps from 0.0.2 to match `quail`.
+
 ## 0.0.2-dev.0
 
 - M8 (ADR 0019): `CameraFrameSource` on `camera` 0.12.x for Android and

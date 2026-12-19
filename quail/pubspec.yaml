@@ -1,10 +1,21 @@
 name: quail
 description: >-
-  Dynamic QR code generator and reader on a deterministic C++20 core, with
-  vector geometry, logo-aware error correction and a configurable reader.
-version: 0.1.0-dev.0
+  Draws and reads QR codes in pure Dart or Flutter on one C++ core: styled
+  shapes, logos, SVG and PDF export, a scannability check and a fast reader.
+version: 0.1.0-dev.1
 repository: https://github.com/Crdzbird/quail-workspace/tree/main/quail
-publish_to: none
+issue_tracker: https://github.com/Crdzbird/quail-workspace/issues
+topics:
+  - qr
+  - qr-code
+  - barcode
+  - scanner
+  - ffi
+screenshots:
+  - description: "The quail logo: a QR finder eye with a plume and a beak."
+    path: doc/icon.png
+  - description: "A bird-shaped code drawn by quail that opens this package."
+    path: doc/banner.png
 
 environment:
   sdk: ^3.13.0

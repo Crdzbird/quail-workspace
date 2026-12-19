@@ -11,12 +11,9 @@ dependencies:
   flutter:
     sdk: flutter
   material_ui: ^1.14.0
-  quail:
-    path: ../quail
-  quail_flutter:
-    path: ../quail_flutter
-  quail_web:
-    path: ../quail_web
+  quail: ^0.1.0-dev.1
+  quail_flutter: ^0.1.0-dev.1
+  quail_web: ^0.1.0-dev.1
   web: ^1.1.2
 
 dev_dependencies:

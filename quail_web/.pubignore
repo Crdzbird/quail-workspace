@@ -1,0 +1,7 @@
+# The WebAssembly build is ignored by git but must ship in the package.
+!assets/quail.js
+!assets/quail.wasm
+pubspec_overrides.yaml
+build/
+coverage/
+test/

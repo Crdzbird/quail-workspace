@@ -1,10 +1,15 @@
 name: quail_web
 description: >-
-  Web assets for quail: the C++ core compiled to WebAssembly, loaded with
-  QuailWeb.ensureInitialized in a Flutter web app.
-version: 0.0.4-dev.0
+  Runs quail QR codes on the web: the C++ core compiled to WebAssembly and
+  the reader's Worker, loaded with one call in a Flutter web app.
+version: 0.1.0-dev.1
 repository: https://github.com/Crdzbird/quail-workspace/tree/main/quail_web
-publish_to: none
+issue_tracker: https://github.com/Crdzbird/quail-workspace/issues
+topics:
+  - qr
+  - qr-code
+  - wasm
+  - web
 
 environment:
   sdk: ^3.13.0
@@ -13,8 +18,7 @@ environment:
 dependencies:
   flutter:
     sdk: flutter
-  quail:
-    path: ../quail
+  quail: ^0.1.0-dev.1
 
 dev_dependencies:
   flutter_test:

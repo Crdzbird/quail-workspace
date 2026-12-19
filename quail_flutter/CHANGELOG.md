@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.1.0-dev.1
+
+- First version for pub.dev: a README, an example, topics and a
+  screenshot. Depends on `quail` by version. Nothing changes in the API.
+- The version jumps from 0.0.11 to match `quail`.
+
 ## 0.0.11-dev.0
 
 - Built on quail 0.1.0-dev.0: codes, random looks and contrast checks are

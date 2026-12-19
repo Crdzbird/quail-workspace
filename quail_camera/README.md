@@ -2,7 +2,15 @@
 
 Camera frames for the quail scanner, on the official Flutter `camera`
 plugin (Android and iOS). `CameraFrameSource` is a `PreviewSource` for
-`QuailScanner` and `ScannerController` from `quail_flutter` (ADR 0019).
+`QuailScanner` and `ScannerController` from
+[quail_flutter](https://pub.dev/packages/quail_flutter)
+([ADR 0019](https://github.com/Crdzbird/quail-workspace/blob/main/adr/0019-frame-sources-and-package-layering.md)).
+
+```yaml
+dependencies:
+  quail_camera: ^0.1.0-dev.1
+  quail_flutter: ^0.1.0-dev.1
+```
 
 ```dart
 final controller = ScannerController(source: CameraFrameSource());
@@ -16,7 +24,7 @@ QuailScanner(
 - Frames: the plugin's YUV 420 stream; plane 0 (luma) goes to the reader
   as gray8 with its row stride, with no per-pixel Dart code. The plugin
   copies each frame once; quail copies the frames it decodes once more,
-  into native memory (ADR 0008, 0009).
+  into native memory.
 - Defaults: about 720p (`ResolutionPreset.high`), the platform's frame
   rate, no audio, the back wide lens where the platform reports lens
   types.

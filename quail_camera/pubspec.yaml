@@ -1,9 +1,16 @@
 name: quail_camera
 description: >-
-  FrameSource adapter for quail on the official Flutter camera plugin.
-version: 0.0.2-dev.0
+  Camera frames for quail's QR code scanner, on the official Flutter camera
+  plugin, for Android and iOS.
+version: 0.1.0-dev.1
 repository: https://github.com/Crdzbird/quail-workspace/tree/main/quail_camera
-publish_to: none
+issue_tracker: https://github.com/Crdzbird/quail-workspace/issues
+topics:
+  - qr
+  - qr-code
+  - barcode
+  - scanner
+  - camera
 
 environment:
   sdk: ^3.13.0
@@ -13,10 +20,8 @@ dependencies:
   camera: ^0.12.2
   flutter:
     sdk: flutter
-  quail:
-    path: ../quail
-  quail_flutter:
-    path: ../quail_flutter
+  quail: ^0.1.0-dev.1
+  quail_flutter: ^0.1.0-dev.1
 
 dev_dependencies:
   camera_platform_interface: ^2.15.1
