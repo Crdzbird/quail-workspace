@@ -1,8 +1,7 @@
 import 'package:code_assets/code_assets.dart';
 import 'package:hooks/hooks.dart';
 import 'package:native_toolchain_c/native_toolchain_c.dart';
-
-import 'platform_flags.dart';
+import 'package:quail/src/build_hook/platform_flags.dart';
 
 /// Builds the C sources of zxing-cpp (`.c` files) as a static C library.
 ///

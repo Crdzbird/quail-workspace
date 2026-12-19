@@ -1,9 +1,8 @@
 @TestOn('vm')
 library;
 
+import 'package:quail/src/build_hook/quail_sources.dart';
 import 'package:test/test.dart';
-
-import '../../hook/src/quail_sources.dart';
 
 void main() {
   test('the core and reader sources all have different file names', () {
