@@ -14,6 +14,8 @@ final class QrHintPolicy with KeyedValue {
     double maxGlare,
     double minSharpness,
     int holdFrames,
+    bool autoZoom,
+    bool autoTorch,
   }) = QrHintPolicy._;
 
   const new _({
@@ -26,6 +28,8 @@ final class QrHintPolicy with KeyedValue {
     this.maxGlare = 0.002,
     this.minSharpness = 0.05,
     this.holdFrames = 3,
+    this.autoZoom = false,
+    this.autoTorch = false,
   });
 
   /// Modules smaller than this ask to come closer.
@@ -56,6 +60,14 @@ final class QrHintPolicy with KeyedValue {
   /// Frames a condition must hold before its hint shows.
   final int holdFrames;
 
+  /// A scanner zooms in by itself toward [targetModulePixels] when the
+  /// source can zoom (ADR 0038).
+  final bool autoZoom;
+
+  /// A scanner turns the torch on by itself when the frame asks for light
+  /// and the source has a torch; it never turns it off by itself.
+  final bool autoTorch;
+
   @override
   Object get valueKey => (
     minModulePixels,
@@ -67,5 +79,7 @@ final class QrHintPolicy with KeyedValue {
     maxGlare,
     minSharpness,
     holdFrames,
+    autoZoom,
+    autoTorch,
   );
 }

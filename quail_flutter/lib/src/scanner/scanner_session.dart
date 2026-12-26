@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:flutter/foundation.dart';
 import 'package:quail/quail.dart';
 import 'package:quail_flutter/src/scanner/frame_filter.dart';
+import 'package:quail_flutter/src/scanner/scan_assist.dart';
 
 /// The running part of a scanner: reads frames through a reader and
 /// turns the results into the frame, hint and event outputs (ADR 0020).
@@ -38,6 +39,7 @@ final class ScannerSession {
   bool frozen = false;
 
   StreamSubscription<QrScanFrame>? _run;
+  ScanAssist? _assist;
 
   /// Starts reading [source] with [reader]; errors go to [onError].
   void run(
@@ -45,6 +47,7 @@ final class ScannerSession {
     FrameSource source,
     void Function(Object error) onError,
   ) {
+    _assist = ScanAssist(source);
     _run = reader
         .scan(source.frames.map((f) => f.withCrop(crop ?? f.crop)))
         .listen(add, onError: onError);
@@ -84,6 +87,7 @@ final class ScannerSession {
     if (!setEquals(now, hints.value)) {
       hints.value = now;
     }
+    _assist?.apply(advisor, now);
     tracker.add(scan).forEach(events.add);
   }
 }

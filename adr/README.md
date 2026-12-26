@@ -39,6 +39,7 @@
 | [0035](0035-display-mode.md) | Display mode | Accepted |
 | [0036](0036-localized-scanner.md) | Localized scanner | Accepted |
 | [0037](0037-colour-blind-checks.md) | Colour-blind checks | Accepted |
+| [0038](0038-auto-zoom-and-torch.md) | Auto zoom and torch | Accepted |
 
 Measurements recorded so far (M0, release builds, QR-only reader, `-O3`):
 

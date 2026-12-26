@@ -31,5 +31,13 @@ Widget featuresPage() => ListView(
           'people, but falls under 3:1 without red cones.',
       visionDemo(),
     ),
+    featureSection(
+      5,
+      'Auto zoom and torch',
+      'With QrHintPolicy(autoZoom: true, autoTorch: true) the scanner zooms '
+          'in on small codes and lights dim ones by itself. Try it on the '
+          'Scanner tab, which turns both on.',
+      const SizedBox.shrink(),
+    ),
   ],
 );

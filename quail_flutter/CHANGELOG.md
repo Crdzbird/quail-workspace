@@ -2,6 +2,8 @@
 
 ## 1.0.0
 
+- The scanner zooms and lights by itself when `QrHintPolicy.autoZoom` and
+  `autoTorch` ask for it (ADR 0038).
 - Colour-blind checks: `QrColorVision`, `simulateColorVision` and
   `colorVisionContrast` (ADR 0037).
 - Localized scanner: `ScannerStrings` and `ScanHintStrings` in six languages

@@ -11,7 +11,7 @@ import 'package:quail_gallery/src/scanner/variant_view.dart';
 final class ScannerDemoState extends State<ScannerDemo> {
   final ScannerController _controller = ScannerController(
     source: CameraFrameSource(),
-  );
+  )..setHintPolicy(const QrHintPolicy(autoZoom: true, autoTorch: true));
   ScannerVariant _variant = ScannerVariant.defaults;
   String _last = 'Point the camera at a QR code.';
 
