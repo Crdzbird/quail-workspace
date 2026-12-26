@@ -166,6 +166,8 @@ export 'src/simulate/qr_simulation.dart' show QrSimulation;
 export 'src/simulate/scan_simulator.dart' show simulateScan;
 export 'src/split/qr_split_assembler.dart' show QrSplitAssembler;
 export 'src/split/split_symbols.dart' show splitCodes;
+export 'src/sticker/qr_sticker_check.dart' show QrStickerCheck;
+export 'src/sticker/qr_sticker_reason.dart' show QrStickerReason;
 export 'src/stream/qr_data_stream.dart' show QrDataStream;
 export 'src/stream/qr_stream_frame.dart' show QrStreamFrame;
 export 'src/stream/qr_stream_progress.dart' show QrStreamProgress;

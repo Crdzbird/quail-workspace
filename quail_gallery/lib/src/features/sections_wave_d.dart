@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:quail_gallery/src/features/anchor_demo.dart';
 import 'package:quail_gallery/src/features/doctor_demo.dart';
 import 'package:quail_gallery/src/features/feature_section.dart';
+import 'package:quail_gallery/src/features/sticker_demo.dart';
 
 /// Sections of the second wave's features 39 to 41.
 List<Widget> waveDSections() => [
@@ -22,5 +23,14 @@ List<Widget> waveDSections() => [
         'smoothed across frames, so the widget tilts and moves with the '
         'code.',
     const AnchorDemo(),
+  ),
+  featureSection(
+    41,
+    'Sticker-swap warning',
+    'QrStickerCheck warns when a code seems stuck over another one, a '
+        'common phishing trick: another code or a stray finder pattern '
+        'nearby, a shadow or an edge inside the quiet zone, a break in '
+        'the surroundings. Tuned on synthetic images only.',
+    stickerDemo(),
   ),
 ];
