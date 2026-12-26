@@ -2,6 +2,8 @@
 
 ## 1.0.0
 
+- Custom shapes: `QrGlyph`, `QrGlyphIssue`, `glyphPolygons` and `glyphSvg`
+  (ADR 0050).
 - Payment and device codes: `EmvMerchantContent` and `EmvCodes` (Pix,
   PromptPay), `UpiPaymentContent`, `SwissQrBill`, `MatterSetupContent`
   (ADR 0049).

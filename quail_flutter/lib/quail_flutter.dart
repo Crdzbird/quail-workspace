@@ -26,6 +26,8 @@ export 'src/contrast/simulate_color_vision.dart' show simulateColorVision;
 export 'src/display/code_png.dart' show codePng;
 export 'src/display/display_brightness.dart' show DisplayBrightness;
 export 'src/display/quail_display.dart' show QuailDisplay;
+export 'src/glyph/glyph_from_path.dart' show glyphFromPath;
+export 'src/glyph/quail_glyph_code.dart' show QuailGlyphCode;
 export 'src/icons/icon_image.dart' show IconImage;
 export 'src/icons/qr_icon.dart' show QrIcon;
 export 'src/label/text_image.dart' show TextImage;

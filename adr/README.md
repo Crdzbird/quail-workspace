@@ -51,6 +51,7 @@
 | [0047](0047-damage-map.md) | Damage map | Accepted |
 | [0048](0048-scan-simulator.md) | Scan simulator | Accepted |
 | [0049](0049-payment-and-device-codes.md) | Payment and device codes | Accepted |
+| [0050](0050-custom-shapes.md) | Custom shapes | Accepted |
 
 Measurements recorded so far (M0, release builds, QR-only reader, `-O3`):
 

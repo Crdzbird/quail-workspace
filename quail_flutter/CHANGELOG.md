@@ -2,6 +2,7 @@
 
 ## 1.0.0
 
+- Custom shapes: `QuailGlyphCode` and `glyphFromPath` (ADR 0050).
 - `QuailLogo.swissCross` and `QrIcon.swissCross` for Swiss QR-bills
   (ADR 0049).
 - Scan from anywhere: `scanImage` reads codes from any encoded image

@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:quail_gallery/src/features/display_demo.dart';
 import 'package:quail_gallery/src/features/feature_section.dart';
+import 'package:quail_gallery/src/features/glyphs_demo.dart';
 import 'package:quail_gallery/src/features/presets_demo.dart';
 import 'package:quail_gallery/src/features/smaller_demo.dart';
 import 'package:quail_gallery/src/features/strings_demo.dart';
@@ -69,5 +70,13 @@ List<Widget> lookSections() => [
     'QrPresets: ten shapes in five palettes, each inside the safe envelope '
         'with at least 4.5:1 contrast and read back by the tests.',
     presetsDemo(),
+  ),
+  featureSection(
+    17,
+    'Custom shapes',
+    'QrGlyph takes your own module and finder ball shapes, from polygons '
+        'or a Flutter Path; check() says whether each keeps enough ink, a '
+        'filled centre and its cell, and glyphSvg exports the result.',
+    glyphsDemo(),
   ),
 ];
