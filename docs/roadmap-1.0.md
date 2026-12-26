@@ -2,11 +2,12 @@
 
 quail 1.0.0 is ready in the code but not published: the owner chose 31
 features first (2026-12-26), so that quail is more than one more QR
-library. All 31 are built on one branch, one commit each, with a design
-record, tests and a section on the gallery's Features tab, to be checked
-together in one pull request. Before them came logos the code wraps (ADR
-0031), the 1.0 API (ADR 0032), and fixing risky styles and sizing prints
-(ADR 0033).
+library. All 31 were built on one branch, one commit each, with a design
+record, tests and a section on the gallery's Features tab, checked
+together and merged in pull request 23. Before them came logos the code
+wraps (ADR 0031), the 1.0 API (ADR 0032), and fixing risky styles and
+sizing prints (ADR 0033). The owner then chose 15 more, listed under
+Second wave.
 
 | # | Feature | What it is | Record |
 |---|---|---|---|
@@ -41,6 +42,52 @@ together in one pull request. Before them came logos the code wraps (ADR
 | 29 | Print grading | Grading a photo of a printed code under ISO/IEC 15415 | [ADR 0062](../adr/0062-print-grading.md) |
 | 30 | Micro QR and rMQR | Reading both small variants, writing Micro QR | [ADR 0063](../adr/0063-micro-qr-and-rmqr.md) |
 | 31 | Picture codes | A photo or illustration drawn into the modules (halftone) | [ADR 0064](../adr/0064-picture-codes.md) |
+
+## Second wave
+
+On 2026-12-26, after the first 31 were merged, the owner chose 15 more,
+aimed at things QR libraries do not usually offer. They are in build
+order, smaller first, built on one branch in the same way as the first
+31.
+
+| # | Feature | What it is | Record |
+|---|---|---|---|
+| 32 | Eco codes | The look that uses the least ink while still scanning with a safe margin | [ADR 0065](../adr/0065-eco-codes.md) |
+| 33 | Fingerprint art | Colours and a pattern drawn from a hash of the payload, so a swapped code looks different | [ADR 0066](../adr/0066-fingerprint-art.md) |
+| 34 | Tactile codes | Raised, 3D-printable codes with a braille label | [ADR 0067](../adr/0067-tactile-codes.md) |
+| 35 | Compressed payloads | Text, JSON and contacts compressed with built-in dictionaries, with a fallback link | [ADR 0068](../adr/0068-compressed-payloads.md) |
+| 36 | Sealed codes | A payload encrypted to one recipient's key | [ADR 0069](../adr/0069-sealed-codes.md) |
+| 37 | Curved and angled codes | Codes pre-warped for bottles and cups, or stretched to look square on a floor | [ADR 0070](../adr/0070-curved-and-angled-codes.md) |
+| 38 | Nested codes | A small code inside a big one: one link from far away, another up close | [ADR 0071](../adr/0071-nested-codes.md) |
+| 39 | Scan doctor | Why a photo of a code fails, or how close it is to failing, and the fix | [ADR 0072](../adr/0072-scan-doctor.md) |
+| 40 | Anchored overlays | A widget pinned onto the code in the live camera view | [ADR 0073](../adr/0073-anchored-overlays.md) |
+| 41 | Sticker-swap warning | The scanner warns when a code seems pasted over another one | [ADR 0074](../adr/0074-sticker-swap-warning.md) |
+| 42 | Phone handshake | Two phones scan each other's codes to exchange keys or contacts offline | [ADR 0075](../adr/0075-phone-handshake.md) |
+| 43 | Data streams | A file sent from a screen to a camera as a looping series of codes | [ADR 0076](../adr/0076-data-streams.md) |
+| 44 | Colour layers | Three codes in the red, green and blue channels, still one normal code in grey | [ADR 0077](../adr/0077-colour-layers.md) |
+| 45 | Hidden watermark | A second, invisible message in the module shapes that only quail reads | [ADR 0078](../adr/0078-hidden-watermark.md) |
+| 46 | Copy detection | A fine noise patch that tells an original print from a photocopy | [ADR 0079](../adr/0079-copy-detection.md) |
+
+## Final round
+
+Also on 2026-12-26 the owner chose a final 12, again aimed at things QR
+libraries do not usually offer, built on the same branch as the second
+wave and checked with it in one pull request.
+
+| # | Feature | What it is | Record |
+|---|---|---|---|
+| 47 | Craft patterns | LEGO, cross-stitch and pixel-block plans of a code with a parts list | [ADR 0080](../adr/0080-craft-patterns.md) |
+| 48 | Colour-in codes | A colouring page that becomes a working code once the marked cells are filled | [ADR 0081](../adr/0081-colour-in-codes.md) |
+| 49 | Paper backup | A file printed across pages of codes with parity, restorable with a page lost | [ADR 0082](../adr/0082-paper-backup.md) |
+| 50 | Phone test card | A printable chart that measures what a phone's camera can still read | [ADR 0083](../adr/0083-phone-test-card.md) |
+| 51 | Shared-secret codes | A payload split into n codes where any k read it and fewer reveal nothing | [ADR 0084](../adr/0084-shared-secret-codes.md) |
+| 52 | Overlay codes | Two transparent prints that look like noise alone and show a code stacked | [ADR 0085](../adr/0085-overlay-codes.md) |
+| 53 | Invisible screen codes | Two flickering frames that look grey to people while a camera reads the code | [ADR 0086](../adr/0086-invisible-screen-codes.md) |
+| 54 | Code restoration | A clean, exact replacement rebuilt from a photo of a damaged code | [ADR 0087](../adr/0087-code-restoration.md) |
+| 55 | X-ray view | An annotated picture of a code's structure | [ADR 0088](../adr/0088-x-ray-view.md) |
+| 56 | Code diff | Which modules changed between two versions of a code | [ADR 0089](../adr/0089-code-diff.md) |
+| 57 | Sound twin | The payload as a short sound played with the code | [ADR 0090](../adr/0090-sound-twin.md) |
+| 58 | Tiling patterns | Seamless fabric or wallpaper patterns where every tile is a readable code | [ADR 0091](../adr/0091-tiling-patterns.md) |
 
 ## Left for later
 

@@ -2,6 +2,27 @@
 
 ## 1.0.0
 
+- `QuailCodeDiff` draws a code with changed or mismatched modules
+  highlighted (ADR 0089).
+- `QuailXray` paints an annotated X-ray of a code with a legend, codeword
+  order and mask (ADR 0088).
+- `QuailScreenCode` alternates the frames of an invisible screen code on
+  every display refresh, only at 80 frames a second or more, and never
+  starts by itself (ADR 0086).
+- `StickerGuard` runs the sticker-swap check of ADR 0074 on a live
+  scanner, once for each new payload it reads.
+- `QuailWatermarkCode` paints a watermarked code (ADR 0078).
+- `QuailColorLayers` paints a colour-layered code (ADR 0077).
+- `QuailDataStream` shows the frames of a `QrDataStream` in a loop at a
+  chosen rate (ADR 0076).
+- Anchored overlays: `QuailAnchor` pins a widget onto the code in the live
+  camera view with a perspective matrix from the code's corners, smoothed
+  across frames; `anchorMatrix` and `AnchorSmoother` are public too (ADR
+  0073).
+- `QuailNestedCode` draws a nested code (ADR 0071).
+- Fingerprint art: `fingerprintArt` and `QuailFingerprint` draw colours,
+  module shape, eyes and gradient from a hash of the payload, so a swapped
+  code looks different; a hint for people, not security (ADR 0066).
 - Picture codes: `QuailPictureCode` (ADR 0064).
 - `QuailMicroCode` draws Micro QR codes (ADR 0063).
 - Code designer: `QuailDesigner`, `QuailDesign` and `designVerdict` (ADR

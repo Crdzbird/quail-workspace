@@ -1,7 +1,10 @@
 # quail_trust
 
-Signed QR codes for [quail](https://pub.dev/packages/quail). Anyone can
-print a QR code over yours. A signed code proves who made it: the scanner
+Trust for [quail](https://pub.dev/packages/quail) QR codes: signed,
+rotating, sealed and shared-secret codes, a phone-to-phone handshake, and
+copy detection.
+
+Anyone can print a QR code over yours. A signed code proves who made it: the scanner
 checks an Ed25519 signature against the public keys your app trusts.
 
 ```dart
@@ -39,6 +42,54 @@ switch (result.status) {
 
 The design is in
 [ADR 0054](https://github.com/Crdzbird/quail-workspace/blob/main/adr/0054-signed-codes.md).
+
+## Sealed codes
+
+`QrSealer` encrypts a payload to one recipient's X25519 key, so only that
+recipient's app can read the code; other scanners see text that means
+nothing.
+
+```dart
+final ana = await QrRecipient.generate();
+final sealed = await QrSealer(ana.publicKey).seal('WIFI:S:Home;P:secret;;');
+final result = await ana.open(sealed);
+print('${result.status}: ${result.payload}');
+```
+
+A sealed code does not say who sealed it: anyone with the public key can
+seal to it. Sign it as well when that matters
+([ADR 0069](https://github.com/Crdzbird/quail-workspace/blob/main/adr/0069-sealed-codes.md)).
+
+## Phone handshake
+
+`QrHandshake` lets two phones swap payloads, such as contacts, offline by
+scanning each other's codes: offer, answer and confirm. Both screens then
+show the same six digits; the people compare them before trusting the
+exchange, which is the only guard against a man in the middle
+([ADR 0075](https://github.com/Crdzbird/quail-workspace/blob/main/adr/0075-phone-handshake.md)).
+
+## Shared secrets
+
+`shareSecret` splits a payload into `count` codes by Shamir secret
+sharing; any `threshold` of them restore it with `combineShares`, and fewer
+reveal nothing.
+
+```dart
+final cards = shareSecret('vault code 4711', threshold: 3, count: 5);
+final result = combineShares([cards[0], cards[2], cards[4]]);
+print('${result.status}: ${result.payload}');
+```
+
+See [ADR 0084](https://github.com/Crdzbird/quail-workspace/blob/main/adr/0084-shared-secret-codes.md).
+
+## Copy detection
+
+`copyProtect` fills a code's centre with fine noise seeded from a secret,
+and `checkCopy` scores a photo of the print to tell an original from a
+photocopy. It is tuned on simulated prints, copiers and cameras only: test
+it with your own printer and phones, and set the threshold from those
+results, before relying on it
+([ADR 0079](https://github.com/Crdzbird/quail-workspace/blob/main/adr/0079-copy-detection.md)).
 
 ## License
 
