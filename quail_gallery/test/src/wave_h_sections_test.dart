@@ -22,6 +22,11 @@ void main() {
     expect(find.text('50. Phone test card'), findsOneWidget);
     await press('Scan with a poor phone');
     expect(find.textContaining('A poor phone reads modules'), findsOneWidget);
+    await press('Restore a clean code');
+    expect(
+      find.textContaining('original, module for module: yes'),
+      findsOneWidget,
+    );
     await tester.pumpWidget(const SizedBox());
     expect(tester.takeException(), isNull);
   });

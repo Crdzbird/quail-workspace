@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:quail_gallery/src/features/card_demo.dart';
 import 'package:quail_gallery/src/features/feature_section.dart';
+import 'package:quail_gallery/src/features/restore_demo.dart';
 
 /// Sections of the final round's features 50 and 54 to 56.
 List<Widget> waveHSections() => [
@@ -12,5 +13,14 @@ List<Widget> waveHSections() => [
         'cell, and QrCardLimits turns the payloads a phone read into the '
         'smallest module, lowest contrast and most blur it can handle.',
     const CardDemo(),
+  ),
+  featureSection(
+    54,
+    'Code restoration',
+    'restoreCode reads a photo of a damaged code, re-encodes its payload '
+        'at the same version, level and mask, and keeps the encoding that '
+        'matches the photo best, so the reprint is identical to the '
+        'original module for module.',
+    const RestoreDemo(),
   ),
 ];
