@@ -13,6 +13,7 @@ import 'package:quail_flutter/src/scanner/scan_window.dart';
 import 'package:quail_flutter/src/scanner/scanner_controller.dart';
 import 'package:quail_flutter/src/scanner/scanner_feedback.dart';
 import 'package:quail_flutter/src/scanner/scanner_state.dart';
+import 'package:quail_flutter/src/scanner/strings/scanner_strings.dart';
 
 /// A camera scanner built from replaceable layers (R21, ADR 0020): the
 /// source's preview, a scan window, [overlays], [feedback], controls and
@@ -31,6 +32,7 @@ final class QuailScanner extends StatefulWidget {
     Widget Function(BuildContext context, ScannerState state)? stateBuilder,
     WidgetBuilder? controlsBuilder,
     bool autoStart,
+    ScannerStrings? strings,
     Key? key,
   }) = QuailScanner._;
 
@@ -45,6 +47,7 @@ final class QuailScanner extends StatefulWidget {
     this.stateBuilder,
     this.controlsBuilder,
     this.autoStart = true,
+    this.strings,
     super.key,
   });
 
@@ -90,4 +93,7 @@ final class QuailScanner extends StatefulWidget {
 
   @override
   State<QuailScanner> createState() => QuailScannerState();
+
+  /// Lines shown and spoken, or null for the app's locale (ADR 0036).
+  final ScannerStrings? strings;
 }

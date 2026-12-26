@@ -4,6 +4,7 @@ import 'package:quail/src/api/keyed_value.dart';
 import 'package:quail/src/reader/qr_binarizer.dart';
 import 'package:quail/src/reader/qr_format.dart';
 import 'package:quail/src/reader/qr_read_options_key.dart';
+import 'package:quail/src/reader/read_options_copy.dart';
 
 /// Settings of one reader pass, mapped onto zxing-cpp v3.2.2 (R15).
 final class QrReadOptions with KeyedValue, QrReadOptionsValue {
@@ -81,19 +82,9 @@ final class QrReadOptions with KeyedValue, QrReadOptionsValue {
   final Uint8List? hidden;
 
   /// A copy with [returnErrors] set, for adaptive escalation.
-  QrReadOptions withErrors() => QrReadOptions(
-    formats: formats,
-    tryHarder: tryHarder,
-    tryRotate: tryRotate,
-    tryInvert: tryInvert,
-    tryDownscale: tryDownscale,
-    isPure: isPure,
-    returnErrors: true,
-    binarizer: binarizer,
-    downscaleThreshold: downscaleThreshold,
-    downscaleFactor: downscaleFactor,
-    maxSymbols: maxSymbols,
-    secondChance: secondChance,
-    hidden: hidden,
-  );
+  QrReadOptions withErrors() => copyReadOptions(this, returnErrors: true);
+
+  /// A copy that reads [formats] (ADR 0043).
+  QrReadOptions withFormats(Set<QrFormat> formats) =>
+      copyReadOptions(this, formats: formats);
 }

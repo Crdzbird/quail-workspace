@@ -2,6 +2,8 @@
 
 ## 1.0.0
 
+- `QuailWeb.pageImages()`: images pasted into or dropped onto the page
+  (ADR 0045).
 - First stable version, built from quail 1.0.0.
 
 ## 0.1.0-dev.2

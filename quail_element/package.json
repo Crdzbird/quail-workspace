@@ -1,0 +1,22 @@
+{
+  "name": "quail-qr-element",
+  "version": "1.0.0",
+  "description": "A <quail-code> element and JavaScript API for styled QR codes, on quail's C++ core compiled to WebAssembly.",
+  "type": "module",
+  "main": "src/quail-element.js",
+  "exports": {
+    ".": "./src/quail-element.js"
+  },
+  "files": [
+    "src/*.js",
+    "src/quail.wasm"
+  ],
+  "keywords": ["qr", "qr-code", "web-component", "wasm"],
+  "license": "Apache-2.0",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/Crdzbird/quail-workspace.git",
+    "directory": "quail_element"
+  },
+  "private": true
+}

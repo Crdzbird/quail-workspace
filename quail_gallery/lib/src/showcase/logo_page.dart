@@ -26,7 +26,21 @@ QuailCode _embedded(String name, {bool follow = true, bool tint = false}) =>
       ),
     );
 
-/// Logos sized as a share of the code's width (R5, ADR 0015), and logos
+QuailCode _label(String text) => QuailCode(
+  data: 'https://example.com/label/${text.length}',
+  style: const QrStyle(
+    data: ModuleStyle(shape: ModuleShape.rounded, scale: 0.9),
+  ),
+  brushes: const QuailBrushes(
+    foreground: LinearGradientBrush(
+      colors: [Color(0xFF1B3A5C), Color(0xFF0E7C66)],
+    ),
+  ),
+  logo: QuailLogo.text(text, share: 0.5),
+);
+
+/// Logos sized as a share of the code's width (R5, ADR 0015), words carved
+/// into the code (ADR 0034), and logos
 /// the code wraps (ADR 0031): the modules follow the visible artwork, and
 /// a tinted logo takes the code's gradient.
 Widget logoPage() {
@@ -34,6 +48,9 @@ Widget logoPage() {
     labelledCode('wraps the artwork', _embedded('wrap')),
     labelledCode('tinted', _embedded('tint', tint: true)),
     labelledCode('whole box cleared', _embedded('box', follow: false)),
+    labelledCode('label: SCAN ME', _label('SCAN ME')),
+    labelledCode('label: MENU', _label('MENU')),
+    labelledCode('label: TABLE 12', _label('TABLE 12')),
     for (final share in _shares)
       for (final shape in LogoShape.values)
         labelledCode(

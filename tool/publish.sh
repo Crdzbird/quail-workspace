@@ -2,11 +2,11 @@
 # SPDX-License-Identifier: Apache-2.0
 # Checks the packages for pub.dev, or publishes one. See docs/publishing.md.
 #
-# Usage: tool/publish.sh            checks all four, publishes nothing
+# Usage: tool/publish.sh            checks every package, publishes nothing
 #        tool/publish.sh <package>  checks and publishes one; pub asks first
 set -euo pipefail
 cd "$(dirname "$0")/.."
-packages=(quail quail_flutter quail_web quail_camera)
+packages=(quail quail_flutter quail_web quail_camera quail_trust)
 
 if [ -n "$(git status --porcelain)" ]; then
   echo "commit or stash your changes first"

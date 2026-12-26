@@ -99,7 +99,8 @@ void main() {
 | `quail_web` | The core as WebAssembly and the reader's Worker |
 | `quail_gallery` | The example app: every feature, and a page that times the core on your device |
 | `quail_extension` | A Chrome and Firefox extension that draws a random code for the current page |
-| `quail_cli` | Reserved for a command line tool; empty |
+| `quail_element` | A `<quail-code>` web component and JavaScript API on the WebAssembly core; not published |
+| `quail_cli` | Command line label sheets from a CSV, as PDF or SVG; not published |
 
 They depend on each other by version, as published; in this repository each
 `pubspec_overrides.yaml` points them at the sibling folders. The core is

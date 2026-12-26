@@ -27,7 +27,7 @@ llvm="${LLVM_BIN:-/opt/homebrew/opt/llvm/bin}"
 sdk="${ANDROID_HOME:-$HOME/Library/Android/sdk}"
 work="${QUAIL_BUILD:-$root/build}"
 zxing=quail/third_party/zxing-cpp
-dart_packages=(quail quail_cli)
+dart_packages=(quail quail_trust quail_cli)
 flutter_packages=(quail_web quail_flutter quail_camera quail_extension quail_gallery)
 
 step() { printf '\n== %s\n' "$*"; }
@@ -110,6 +110,7 @@ dart_tests() {
 flutter_tests() {
   step "Flutter tests"
   for p in "${flutter_packages[@]}"; do
+    if [ "$p" = quail_web ]; then continue; fi
     if [ -d "$p/test" ]; then inside "$p" flutter test --no-pub; fi
   done
 }
@@ -138,6 +139,10 @@ web() {
   step "quail in Chrome"
   inside quail dart test -p chrome
   inside quail dart test -p chrome -c dart2wasm
+  step "quail_web in Chrome"
+  inside quail_web flutter test --no-pub --platform chrome
+  step "quail_element in Chrome"
+  quail_element/tool/test_element.sh
   step "web apps"
   inside quail_gallery flutter build web --release
   inside quail_gallery flutter build web --release --wasm
@@ -154,14 +159,17 @@ check_apk() {
 
 android() {
   [ -f quail_web/assets/quail.wasm ] || tool/build_wasm.sh
-  step "Android release with the reader"
+  cp quail_gallery/pubspec.yaml "$work/pubspec.keep"
+  trap 'cp "$work/pubspec.keep" quail_gallery/pubspec.yaml' EXIT
+  step "Android release with the reader, default formats"
+  sed -i.bak 's/^      formats: .*/      formats: []/' quail_gallery/pubspec.yaml
+  rm quail_gallery/pubspec.yaml.bak
   inside quail_gallery flutter build apk --release
   check_apk reader
   step "Android release without the reader"
-  cp quail_gallery/pubspec.yaml "$work/pubspec.keep"
-  trap 'cp "$work/pubspec.keep" quail_gallery/pubspec.yaml' EXIT
-  printf '\nhooks:\n  user_defines:\n    quail:\n      reader: false\n' \
-    >> quail_gallery/pubspec.yaml
+  sed -i.bak 's/^      formats: .*/      reader: false/' quail_gallery/pubspec.yaml
+  rm quail_gallery/pubspec.yaml.bak
+  grep -q '^      reader: false' quail_gallery/pubspec.yaml
   inside quail_gallery flutter build apk --release
   cp "$work/pubspec.keep" quail_gallery/pubspec.yaml
   trap - EXIT

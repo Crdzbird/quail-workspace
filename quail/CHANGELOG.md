@@ -2,6 +2,34 @@
 
 ## 1.0.0
 
+- Picture codes: `pictureCode` and `QrPicture` draw a picture into the
+  modules as a checked halftone (ADR 0064).
+- Micro QR and rMQR: the reader reads both, and `encodeMicro` and
+  `QrMicroCode` write Micro QR (ADR 0063). C ABI: format bits 2 and 4 now
+  read instead of returning `QR_ERR_UNSUPPORTED`.
+- Print grading: `gradePrint`, `QrPrintGrade` and `QrGrade` (ADR 0062).
+- Maker exports: `moduleOutlines`, `outlineSvg`, `outlineDxf`, `codeMesh`
+  and `codeStl` (ADR 0057).
+- Split codes: `splitCodes` writes structured append sequences and
+  `QrSplitAssembler` joins them (ADR 0056).
+- Smart placement: `placeCode` and `QrPlacement` (ADR 0053).
+- Custom shapes: `QrGlyph`, `QrGlyphIssue`, `glyphPolygons` and `glyphSvg`
+  (ADR 0050).
+- Payment and device codes: `EmvMerchantContent` and `EmvCodes` (Pix,
+  PromptPay), `UpiPaymentContent`, `SwissQrBill`, `MatterSetupContent`
+  (ADR 0049).
+- Scan simulator: `simulateScan`, `QrCondition` and `QrSimulation` (ADR
+  0048).
+- Damage map: `QrDamageMap` weighs every module, and `scratchTest`
+  scratches a code until it stops reading (ADR 0047).
+- Content actions: `actionsFor`, `QrAction`, and `QrLinkCheck` link safety
+  previews (ADR 0046).
+- Batch scanning: `QrBatch` and `QrBatchEntry`, with CSV export safe for
+  spreadsheets (ADR 0044).
+- More symbologies: `compiledFormats()`, `QrReadOptions.withFormats` and
+  `QrReadPipeline.withFormats` (ADR 0043).
+- Smaller codes: `QrPayloadOptimizer` and `QrPayloadSuggestion` (ADR 0039).
+- `QrHintPolicy.autoZoom` and `autoTorch` (ADR 0038).
 - `QrStyleFixer` fixes a risky style with the smallest changes it finds,
   until the analyzer says ok, and lists them (ADR 0033).
 - `QrPrintCheck` and `QrCamera` size prints for a scanning distance.

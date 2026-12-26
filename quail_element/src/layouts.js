@@ -1,0 +1,111 @@
+export const layouts = {
+  "qr_encode_options": {
+    "size": 32,
+    "fields": {
+      "struct_size": 0,
+      "ecc": 4,
+      "min_version": 8,
+      "max_version": 12,
+      "mask": 16,
+      "boost_ecc": 20,
+      "eci": 24,
+      "binary": 28
+    }
+  },
+  "qr_encode_info": {
+    "size": 28,
+    "fields": {
+      "struct_size": 0,
+      "version": 4,
+      "ecc": 8,
+      "mask": 12,
+      "size": 16,
+      "required_bits": 20,
+      "capacity_bits": 24
+    }
+  },
+  "qr_geometry_options": {
+    "size": 208,
+    "fields": {
+      "struct_size": 0,
+      "quiet_zone": 4,
+      "data": 8,
+      "data.shape": 8,
+      "data.scale": 12,
+      "data.radius": 16,
+      "timing_as_data": 20,
+      "timing": 24,
+      "timing.shape": 24,
+      "timing.scale": 28,
+      "timing.radius": 32,
+      "finder_frame": 36,
+      "finder_frame.shape": 36,
+      "finder_frame.radii": 40,
+      "finder_frame.mirror": 56,
+      "finder_ball": 60,
+      "finder_ball.shape": 60,
+      "finder_ball.radii": 64,
+      "finder_ball.mirror": 80,
+      "alignment_frame": 84,
+      "alignment_frame.shape": 84,
+      "alignment_frame.radii": 88,
+      "alignment_frame.mirror": 104,
+      "alignment_ball": 108,
+      "alignment_ball.shape": 108,
+      "alignment_ball.radii": 112,
+      "alignment_ball.mirror": 128,
+      "silhouette": 132,
+      "decoration_seed": 136,
+      "hidden": 140,
+      "hidden_length": 144,
+      "silhouette_param": 148,
+      "silhouette_points": 152,
+      "silhouette_point_count": 156,
+      "silhouette_fit": 160,
+      "outer_padding": 164,
+      "silhouette_placement": 168,
+      "decoration_pattern": 172,
+      "ring_band": 176,
+      "palette_size": 180,
+      "palette_seed": 184,
+      "pattern_style": 188,
+      "pattern_pitch": 192,
+      "pattern_light": 196,
+      "pattern_dark": 200,
+      "pattern_finders": 204
+    }
+  },
+  "qr_export_options": {
+    "size": 100,
+    "fields": {
+      "struct_size": 0,
+      "fills": 4,
+      "fills.r": 4,
+      "fills.g": 5,
+      "fills.b": 6,
+      "fills.a": 7,
+      "background": 36,
+      "background.r": 36,
+      "background.g": 37,
+      "background.b": 38,
+      "background.a": 39,
+      "background_radius": 40,
+      "width_px": 44,
+      "module_points": 48,
+      "title": 52,
+      "title_length": 56,
+      "description": 60,
+      "description_length": 64,
+      "background_shape": 68,
+      "palette": 72,
+      "palette_length": 76,
+      "gradient_roles": 80,
+      "gradient_angle": 84,
+      "gradient_colors": 88,
+      "gradient_stops": 92,
+      "gradient_length": 96
+    }
+  }
+};
+export const moduleShapes = ["square","rounded","circle","diamond","connected","liquid","barsHorizontal","barsVertical","chain","chainFull"];
+export const eyeShapes = ["square","rounded","circle","diamond","asData","squircle","flower","petals","dotted"];

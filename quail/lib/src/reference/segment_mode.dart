@@ -13,7 +13,11 @@ enum SegmentMode {
   kanji(8, [8, 10, 12]),
 
   /// An Extended Channel Interpretation designator.
-  eci(7, [0, 0, 0]);
+  eci(7, [0, 0, 0]),
+
+  /// A structured append header: position, count and parity (ISO/IEC
+  /// 18004:2015 8.3; ADR 0056).
+  structuredAppend(3, [0, 0, 0]);
 
   new(this.modeBits, this._countBits);
 

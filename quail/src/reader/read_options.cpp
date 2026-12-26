@@ -25,6 +25,16 @@ std::vector<Group> Groups() {
           .compiled = ZXING_ENABLE_QRCODE != 0,
       },
       {
+          .bit = kFormatMicroQr,
+          .format = ZXing::BarcodeFormat::MicroQRCode,
+          .compiled = ZXING_ENABLE_QRCODE != 0,
+      },
+      {
+          .bit = kFormatRmqr,
+          .format = ZXing::BarcodeFormat::RMQRCode,
+          .compiled = ZXING_ENABLE_QRCODE != 0,
+      },
+      {
           .bit = kFormatLinear,
           .format = ZXing::BarcodeFormat::AllLinear,
           .compiled = ZXING_ENABLE_1D != 0,
@@ -65,9 +75,6 @@ Status ToZxing(const ReadOptions& options, ZXing::ReaderOptions& out) {
       !InRange(options.downscale_factor, 2, 8) ||
       !InRange(options.max_symbols, 1, kMaxSymbols)) {
     return Status::kInvalidArgument;
-  }
-  if ((options.formats & (kFormatMicroQr | kFormatRmqr)) != 0U) {
-    return Status::kUnsupported;
   }
   std::vector<ZXing::BarcodeFormat> formats;
   for (const Group& group : Groups()) {

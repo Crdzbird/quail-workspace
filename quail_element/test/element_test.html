@@ -1,0 +1,17 @@
+<!doctype html>
+<html lang="en">
+<body>
+<quail-code id="element" data="https://example.com/element" shape="circle" scale="0.9" eye="squircle" color="#3b0d4c" label="Example element"></quail-code>
+<pre id="out"></pre>
+<script type="module">
+import { loadQuail } from './quail-element.js';
+const core = await loadQuail();
+const api = core.svg('https://example.com/js-api', { shape: 'rounded', ecc: 'high', size: 300 });
+const el = document.getElementById('element');
+if (!el.shadowRoot.innerHTML) {
+  await new Promise((resolve) => el.addEventListener('quail-render', resolve, { once: true }));
+}
+document.getElementById('out').textContent = JSON.stringify({ api, element: el.shadowRoot.innerHTML });
+</script>
+</body>
+</html>

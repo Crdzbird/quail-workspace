@@ -11,6 +11,9 @@ quail_web/pubspec.lock
 quail_flutter/pubspec.lock
 quail_camera/pubspec.lock
 quail_cli/pubspec.lock
+quail_trust/pubspec.lock
+quail_element/src/quail.js
+quail_element/src/quail.wasm
 quail_web/assets/quail.js
 quail_web/assets/quail.wasm
 quail/test/web_assets/

@@ -2,6 +2,36 @@
 
 ## 1.0.0
 
+- Picture codes: `QuailPictureCode` (ADR 0064).
+- `QuailMicroCode` draws Micro QR codes (ADR 0063).
+- Code designer: `QuailDesigner`, `QuailDesign` and `designVerdict` (ADR
+  0060).
+- Motion exports: `codeGif` and `QrMotionGif`, with every frame read back
+  (ADR 0059).
+- `QuailSymbol` draws an already encoded `QrCode` (ADR 0056).
+- Rotating ticket codes: `QuailRotatingCode` (ADR 0055).
+- Brand kit: `brandFromLogo` and `QuailBrand` (ADR 0052).
+- Full exports: `codeSvg` and `codePdf` with gradients and the logo
+  (ADR 0051).
+- Custom shapes: `QuailGlyphCode` and `glyphFromPath` (ADR 0050).
+- `QuailLogo.swissCross` and `QrIcon.swissCross` for Swiss QR-bills
+  (ADR 0049).
+- Scan from anywhere: `scanImage` reads codes from any encoded image
+  (ADR 0045).
+- Batch scanning: `ScanBatch` collects a scanner's codes (ADR 0044).
+- Preset library: `QrPresets` and `QrPreset`, 50 tested looks (ADR 0042).
+- Accessible scanner: hints are spoken for screen reader users,
+  `ScannerFeedback.speakHints` (ADR 0041).
+- Codes that fit the app: `QuailTheme`, `QuailThemeData`, and drawn icons
+  with `QrIcon`, `IconImage` and `QuailLogo.icon` (ADR 0040).
+- The scanner zooms and lights by itself when `QrHintPolicy.autoZoom` and
+  `autoTorch` ask for it (ADR 0038).
+- Colour-blind checks: `QrColorVision`, `simulateColorVision` and
+  `colorVisionContrast` (ADR 0037).
+- Localized scanner: `ScannerStrings` and `ScanHintStrings` in six languages
+  (ADR 0036).
+- Display mode: `QuailDisplay`, `DisplayBrightness` and `codePng` (ADR 0035).
+- Words carved into codes: `QuailLogo.text` and `TextImage` (ADR 0034).
 - `fixContrast` and `fixBrushContrast` fix colours to a contrast ratio
   (ADR 0033).
 - First stable version. The public API holds until 2.0 (ADR 0032).

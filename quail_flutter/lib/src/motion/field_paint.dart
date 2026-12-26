@@ -24,6 +24,9 @@ final class FieldPaint {
     final shader = program.fragmentShader()..setImageSampler(0, state);
     final a = shapeA ?? _fullCell;
     final b = shapeB ?? a;
+    final direction = entering ? 1.0 : -1.0;
+    final shaped = shapeA == null ? 0.0 : 1.0;
+    final morph = identical(a, b) ? 0.0 : 1.0;
     final values = <double>[
       origin.dx,
       origin.dy,
@@ -32,11 +35,11 @@ final class FieldPaint {
       0,
       effect.spread,
       effect.floor,
-      if (entering) 1 else -1,
+      direction,
       effect.order.index.toDouble(),
       effect.look.index.toDouble(),
       effect.easing.index.toDouble(),
-      if (shapeA == null) 0 else 1,
+      shaped,
       (effect.focus.x + 1) / 2,
       (effect.focus.y + 1) / 2,
       effect.direction.x,
@@ -49,7 +52,7 @@ final class FieldPaint {
       b.half,
       b.radius,
       b.bleed,
-      if (identical(a, b)) 0 else 1,
+      morph,
     ];
     for (var i = 0; i < values.length; i++) {
       shader.setFloat(i, values[i]);

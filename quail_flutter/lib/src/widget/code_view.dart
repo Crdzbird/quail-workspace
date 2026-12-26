@@ -3,13 +3,12 @@ import 'dart:ui' as ui;
 import 'package:flutter/widgets.dart';
 import 'package:quail_flutter/src/motion/motion_driver.dart';
 import 'package:quail_flutter/src/scene/quail_scene.dart';
-import 'package:quail_flutter/src/widget/background_painter.dart';
-import 'package:quail_flutter/src/widget/code_painter.dart';
+import 'package:quail_flutter/src/widget/code_layers.dart';
 import 'package:quail_flutter/src/widget/quail_code.dart';
 
-/// The widget tree of a [QuailCode]: semantics, aspect ratio, and the
-/// background and code painters, each behind its own repaint boundary so
-/// the background is kept while the code animates (R9).
+/// The widget tree of a [QuailCode]: semantics, aspect ratio, touch
+/// pausing and the painters of `codeLayers`, so the background is kept
+/// while the code animates (R9).
 Widget codeView({
   required QuailCode widget,
   required QuailScene scene,
@@ -18,38 +17,13 @@ Widget codeView({
   ui.Image? logo,
   double veil = 0,
 }) {
-  Widget painted = Builder(
-    builder: (context) => Stack(
-      alignment: Alignment.topLeft,
-      fit: StackFit.expand,
-      children: [
-        RepaintBoundary(
-          child: CustomPaint(
-            isComplex: true,
-            painter: BackgroundPainter(
-              scene: scene,
-              background: widget.background,
-              image: background,
-              veil: veil,
-            ),
-          ),
-        ),
-        RepaintBoundary(
-          child: CustomPaint(
-            willChange: motion.transition != null,
-            painter: CodePainter(
-              scene: scene,
-              brushes: widget.brushes,
-              motion: motion,
-              logo: logo,
-              tintLogo: widget.logo?.tint ?? false,
-              devicePixelRatio:
-                  MediaQuery.maybeDevicePixelRatioOf(context) ?? 1,
-            ),
-          ),
-        ),
-      ],
-    ),
+  var painted = codeLayers(
+    widget: widget,
+    scene: scene,
+    motion: motion,
+    background: background,
+    logo: logo,
+    veil: veil,
   );
   if (widget.motion?.pauseOnTouch ?? false) {
     painted = Listener(

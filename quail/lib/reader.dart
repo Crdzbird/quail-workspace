@@ -4,6 +4,7 @@ library;
 
 export 'src/geometry/qr_fit.dart' show QrFit;
 export 'src/geometry/qr_viewport.dart' show QrViewport;
+export 'src/reader/compiled_formats.dart' show compiledFormats;
 export 'src/reader/frame_decoder.dart' show decodeFrame;
 export 'src/reader/frame_view.dart' show FrameView;
 export 'src/reader/measure_frame.dart' show measureFrame;
