@@ -21,8 +21,8 @@ void main() {
 
   test('on a dark background a colour lightens instead', () {
     const deep = Color(0xFF3A2A60);
-    final fixed = fixContrast(deep, _night, minimum: 4.5);
-    expect(contrastRatio(fixed, _night), greaterThanOrEqualTo(4.5));
+    final fixed = fixContrast(deep, _night, minimum: 7);
+    expect(contrastRatio(fixed, _night), greaterThanOrEqualTo(7));
     expect(fixed.computeLuminance(), greaterThan(deep.computeLuminance()));
   });
 
