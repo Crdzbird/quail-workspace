@@ -1,8 +1,2 @@
-import 'dart:isolate';
-
-import 'package:flutter/foundation.dart';
-
-/// Runs [work] on a short-lived isolate, or inline on the web, which has no
-/// isolates (ADR 0023).
-Future<T> runOff<T>(T Function() work) =>
-    kIsWeb ? Future(work) : Isolate.run(work);
+export 'package:quail_flutter/src/scene/run_off_native.dart'
+    if (dart.library.js_interop) 'package:quail_flutter/src/scene/run_off_web.dart';

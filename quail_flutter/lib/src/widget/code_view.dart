@@ -20,6 +20,7 @@ Widget codeView({
 }) {
   Widget painted = Builder(
     builder: (context) => Stack(
+      alignment: Alignment.topLeft,
       fit: StackFit.expand,
       children: [
         RepaintBoundary(
@@ -58,12 +59,18 @@ Widget codeView({
       child: painted,
     );
   }
-  return Semantics(
-    label: widget.label,
-    image: true,
-    container: true,
-    excludeSemantics: true,
-    child: AspectRatio(aspectRatio: scene.width / scene.height, child: painted),
+  return Builder(
+    builder: (context) => Semantics(
+      label: widget.label,
+      textDirection: Directionality.maybeOf(context) ?? TextDirection.ltr,
+      image: true,
+      container: true,
+      excludeSemantics: true,
+      child: AspectRatio(
+        aspectRatio: scene.width / scene.height,
+        child: painted,
+      ),
+    ),
   );
 }
 

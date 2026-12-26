@@ -22,7 +22,7 @@ double _corner(double fx, double fy) => math.max(
   ),
 );
 
-/// Delay in [0, 1] of the module at column [x], row [y] of an [n] x [n]
+/// Delay from 0 to 1 of the module at column [x], row [y] of an [n] x [n]
 /// code. Mirrors `shaders/quail_modules.frag`.
 double moduleDelay(QrModuleEffect e, int x, int y, int n) {
   final cx = (x + 0.5) / n;
