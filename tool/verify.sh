@@ -178,7 +178,7 @@ apple() {
 
 device() {
   step "integration tests on ${QUAIL_DEVICE:?set QUAIL_DEVICE to a device id}"
-  for t in reader_bench motion_render motion_perf; do
+  for t in reader_bench motion_render logo_render motion_perf; do
     inside quail_gallery flutter test "integration_test/${t}_test.dart" \
       -d "$QUAIL_DEVICE"
   done
