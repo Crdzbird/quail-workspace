@@ -4,7 +4,7 @@
 
 Dart and Flutter packages that draw and read QR codes on one deterministic
 C++20 core. C++ computes, Flutter paints: the same payload and style give the
-same bytes on Android, iOS, macOS, Windows, Linux and the web.
+same bytes on every platform quail builds for.
 
 The bird above is a working code: quail drew it, and it opens the package
 page. Version 1.0 keeps its public API stable until 2.0 (ADR 0032).
