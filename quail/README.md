@@ -93,10 +93,10 @@ hooks:
 
 | Platform | State |
 |---|---|
-| Android, iOS, macOS | Built and tested |
+| Android, iOS, macOS | Built and tested, with device tests on an Android 16 emulator, an iPhone 18 Pro simulator (iOS 27.2) and macOS |
 | Web | Tested in Chrome, as JavaScript and WebAssembly. Needs [quail_web](https://pub.dev/packages/quail_web) in Flutter apps |
 | Linux | Built and tested on arm64 Ubuntu 24.04 with clang 18: native, Dart and Flutter tests and a release app |
-| Windows | The build supports it, but nobody has tested it yet |
+| Windows | Built and tested on x64 with Visual Studio 2026 (MSVC 14.52): native, Dart and Flutter tests, a release app and its device tests |
 
 ## Learn more
 

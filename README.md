@@ -149,8 +149,9 @@ The web build needs Emscripten 7. `quail_web/assets/quail.js` and
 tool/build_wasm.sh
 ```
 
-Linux is tested in Docker (arm64 Ubuntu 24.04, clang 18). Windows builds
-are not verified yet.
+Every platform is tested: Android, iOS and macOS here, Linux in Docker
+(arm64 Ubuntu 24.04, clang 18) and Windows on a one-off GitHub runner (x64,
+Visual Studio 2026). The device tests run on each.
 
 The logo, icons and banner are in [brand/](brand) and are built by
 `brand/build.py`. How to release a version:
