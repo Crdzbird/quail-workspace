@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:quail_flutter/quail_flutter.dart';
+import 'package:quail_gallery/src/features/anywhere_demo.dart';
 import 'package:quail_gallery/src/features/batch_demo.dart';
 import 'package:quail_gallery/src/features/display_demo.dart';
 import 'package:quail_gallery/src/features/feature_section.dart';
@@ -90,6 +91,14 @@ Widget featuresPage() => ListView(
           'CSV that is safe to open in a spreadsheet; ScanBatch fills one '
           'from the scanner.',
       const BatchDemo(),
+    ),
+    featureSection(
+      12,
+      'Scan from anywhere',
+      'scanImage reads any encoded image: a file, a drop, the clipboard or '
+          'the share sheet. On the web, QuailWeb.pageImages() hands over '
+          'images pasted into or dropped onto the page.',
+      const AnywhereDemo(),
     ),
   ],
 );

@@ -110,6 +110,7 @@ dart_tests() {
 flutter_tests() {
   step "Flutter tests"
   for p in "${flutter_packages[@]}"; do
+    if [ "$p" = quail_web ]; then continue; fi
     if [ -d "$p/test" ]; then inside "$p" flutter test --no-pub; fi
   done
 }
@@ -138,6 +139,8 @@ web() {
   step "quail in Chrome"
   inside quail dart test -p chrome
   inside quail dart test -p chrome -c dart2wasm
+  step "quail_web in Chrome"
+  inside quail_web flutter test --no-pub --platform chrome
   step "web apps"
   inside quail_gallery flutter build web --release
   inside quail_gallery flutter build web --release --wasm

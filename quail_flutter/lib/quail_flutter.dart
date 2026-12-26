@@ -53,6 +53,7 @@ export 'src/scanner/overlay/success_morph.dart' show SuccessMorph;
 export 'src/scanner/preview_geometry.dart' show PreviewGeometry;
 export 'src/scanner/preview_source.dart' show PreviewSource;
 export 'src/scanner/quail_scanner.dart' show QuailScanner;
+export 'src/scanner/scan_image.dart' show scanImage;
 export 'src/scanner/scan_placement.dart' show ScanPlacement;
 export 'src/scanner/scan_window.dart' show ScanWindow;
 export 'src/scanner/scanner_capabilities.dart' show ScannerCapabilities;

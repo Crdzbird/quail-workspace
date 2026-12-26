@@ -2,6 +2,8 @@
 
 ## 1.0.0
 
+- Scan from anywhere: `scanImage` reads codes from any encoded image
+  (ADR 0045).
 - Batch scanning: `ScanBatch` collects a scanner's codes (ADR 0044).
 - Preset library: `QrPresets` and `QrPreset`, 50 tested looks (ADR 0042).
 - Accessible scanner: hints are spoken for screen reader users,
