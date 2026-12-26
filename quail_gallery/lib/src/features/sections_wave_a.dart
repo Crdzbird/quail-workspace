@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:quail_gallery/src/features/eco_demo.dart';
 import 'package:quail_gallery/src/features/feature_section.dart';
 import 'package:quail_gallery/src/features/fingerprint_demo.dart';
+import 'package:quail_gallery/src/features/tactile_demo.dart';
 
 /// Sections of the first features of the second wave, 32 on.
 List<Widget> waveASections() => [
@@ -21,5 +22,14 @@ List<Widget> waveASections() => [
         'and a swapped one looks different: a hint for people, not '
         'security.',
     fingerprintDemo(),
+  ),
+  featureSection(
+    34,
+    'Tactile codes',
+    'tactileStl makes a 3D-printable code with a Grade 1 braille label '
+        'under it, domed dots of standard size, and a raised bar where the '
+        'label starts, so blind people can find a code and know what it '
+        'is.',
+    tactileDemo(),
   ),
 ];

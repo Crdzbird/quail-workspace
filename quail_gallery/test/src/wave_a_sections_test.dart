@@ -6,7 +6,9 @@ void main() {
   testWidgets('the second wave sections build', (tester) async {
     await tester.pumpWidget(
       MaterialApp(
-        home: Scaffold(body: ListView(children: waveASections())),
+        home: Scaffold(
+          body: SingleChildScrollView(child: Column(children: waveASections())),
+        ),
       ),
     );
     await tester.runAsync(
@@ -16,5 +18,6 @@ void main() {
     expect(tester.takeException(), isNull);
     expect(find.textContaining('32. Eco codes'), findsOneWidget);
     expect(find.textContaining('33. Fingerprint art'), findsOneWidget);
+    expect(find.textContaining('34. Tactile codes'), findsOneWidget);
   });
 }
