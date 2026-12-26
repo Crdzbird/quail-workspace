@@ -10,15 +10,6 @@ const double _pt = 72 / 25.4;
 
 String _f(double v) => v.toStringAsFixed(3);
 
-String _pdfString(String s) {
-  final latin = String.fromCharCodes(s.runes.map((r) => r < 256 ? r : 63));
-  final escaped = latin
-      .replaceAll(r'\', r'\\')
-      .replaceAll('(', r'\(')
-      .replaceAll(')', r'\)');
-  return '($escaped)';
-}
-
 String _label(SheetLabel l, SheetTemplate t, int i, EccLevel ecc, int q) {
   final (ox, oy) = t.origin(i);
   final code = QrEncoder(options: EncodeOptions(ecc: ecc)).encode(l.data);
@@ -36,7 +27,7 @@ String _label(SheetLabel l, SheetTemplate t, int i, EccLevel ecc, int q) {
     ops.write(
       'BT /F1 ${_f(m.font)} Tf 1 0 0 -1 ${_f(ox + m.textX)} '
       '${_f(oy + m.pad + m.font * (1 + 1.25 * k))} Tm '
-      '${_pdfString(fitLine(l.lines[k], m.maxChars))} Tj ET ',
+      '${pdfLatin(fitLine(l.lines[k], m.maxChars))} Tj ET ',
     );
   }
   return ops.toString();

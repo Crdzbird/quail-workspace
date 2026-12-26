@@ -26,6 +26,16 @@ labelMetrics(SheetTemplate t, int lines) {
   );
 }
 
+/// [s] as a PDF string in Latin-1, with `?` for other characters.
+String pdfLatin(String s) {
+  final latin = String.fromCharCodes(s.runes.map((r) => r < 256 ? r : 63));
+  final escaped = latin
+      .replaceAll(r'\', r'\\')
+      .replaceAll('(', r'\(')
+      .replaceAll(')', r'\)');
+  return '($escaped)';
+}
+
 /// [line] cut to [max] characters with `...` when longer.
 String fitLine(String line, int max) =>
     line.length <= max ? line : '${line.substring(0, max - 3)}...';
