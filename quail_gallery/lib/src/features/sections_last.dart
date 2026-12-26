@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:quail_flutter/quail_flutter.dart';
 import 'package:quail_gallery/src/features/feature_section.dart';
 import 'package:quail_gallery/src/features/grading_demo.dart';
+import 'package:quail_gallery/src/features/micro_demo.dart';
 
 /// Sections of the last features of the roadmap, 27 on.
 List<Widget> lastSections() => [
@@ -31,5 +32,13 @@ List<Widget> lastSections() => [
         '15415 parameters a photo can show: contrast, modulation, axial '
         'non-uniformity, unused error correction and pattern damage.',
     gradingDemo(),
+  ),
+  featureSection(
+    30,
+    'Micro QR and rMQR',
+    'encodeMicro and QuailMicroCode make Micro QR codes, M1 to M4, for '
+        'tiny labels; the reader now reads Micro QR and rectangular rMQR '
+        'codes too.',
+    microDemo(),
   ),
 ];

@@ -106,6 +106,8 @@ export 'src/maker/stl_file.dart' show codeStl;
 export 'src/maker/stl_mesh.dart' show Triangle, Vertex, codeMesh;
 export 'src/matter/matter_parser.dart' show MatterParser;
 export 'src/matter/matter_setup_content.dart' show MatterSetupContent;
+export 'src/micro/micro_encoder.dart' show encodeMicro;
+export 'src/micro/qr_micro_code.dart' show QrMicroCode;
 export 'src/optimize/qr_payload_optimizer.dart' show QrPayloadOptimizer;
 export 'src/optimize/qr_payload_suggestion.dart' show QrPayloadSuggestion;
 export 'src/payments/emv_codes.dart' show EmvCodes;

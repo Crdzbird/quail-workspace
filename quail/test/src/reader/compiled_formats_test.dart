@@ -8,8 +8,12 @@ import '../../helpers/core_setup.dart';
 void main() {
   setUpAll(useCore);
 
-  test('a default build reads QR codes only', () {
-    expect(compiledFormats(), {QrFormat.qrCode});
+  test('a default build reads the QR family only', () {
+    expect(compiledFormats(), {
+      QrFormat.qrCode,
+      QrFormat.microQrCode,
+      QrFormat.rmqrCode,
+    });
   });
 
   test('pipelines can ask for other formats', () {

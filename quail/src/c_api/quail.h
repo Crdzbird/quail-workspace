@@ -482,9 +482,9 @@ typedef struct qr_read_options {
   /// Size of this struct in bytes, for versioning.
   uint32_t struct_size;
   /// Format bits: 1 QR, 2 Micro QR, 4 rMQR, 8 linear, 16 Aztec, 32 Data
-  /// Matrix, 64 MaxiCode, 128 PDF417. Micro QR and rMQR return
-  /// QR_ERR_UNSUPPORTED until phase 2; formats not compiled in return
-  /// QR_ERR_FORMAT_NOT_COMPILED.
+  /// Matrix, 64 MaxiCode, 128 PDF417. QR, Micro QR and rMQR are compiled
+  /// together; formats not compiled in return QR_ERR_FORMAT_NOT_COMPILED
+  /// (ADR 0063).
   int32_t formats;
   /// 1 to enable each zxing-cpp pass, 0 to skip it.
   int32_t try_harder;

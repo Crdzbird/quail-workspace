@@ -1,15 +1,14 @@
-/// Symbologies the reader can be asked for (ADR 0010). Only [qrCode] is
-/// compiled by default; asking for a format the build lacks throws a
-/// `QuailException`. Micro QR and rMQR are not read yet (ADR 0013).
+/// Symbologies the reader can be asked for (ADR 0010). QR, Micro QR and
+/// rMQR are compiled by default (ADR 0063); asking for a format the build
+/// lacks throws a `QuailException`.
 enum QrFormat {
   /// QR Code, models 1 and 2.
   qrCode(1, 'QR Code'),
 
-  /// Micro QR: not read yet, asking for it throws a `QuailException`.
+  /// Micro QR (ISO/IEC 18004), M1 to M4.
   microQrCode(2, 'Micro QR Code'),
 
-  /// Rectangular Micro QR: not read yet, asking for it throws a
-  /// `QuailException`.
+  /// Rectangular Micro QR (ISO/IEC 23941).
   rmqrCode(4, 'rMQR Code'),
 
   /// All linear barcodes (opt-in build define `1d`).

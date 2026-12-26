@@ -2,6 +2,9 @@
 
 ## 1.0.0
 
+- Micro QR and rMQR: the reader reads both, and `encodeMicro` and
+  `QrMicroCode` write Micro QR (ADR 0063). C ABI: format bits 2 and 4 now
+  read instead of returning `QR_ERR_UNSUPPORTED`.
 - Print grading: `gradePrint`, `QrPrintGrade` and `QrGrade` (ADR 0062).
 - Maker exports: `moduleOutlines`, `outlineSvg`, `outlineDxf`, `codeMesh`
   and `codeStl` (ADR 0057).

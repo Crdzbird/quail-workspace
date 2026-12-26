@@ -2,6 +2,7 @@
 
 ## 1.0.0
 
+- `QuailMicroCode` draws Micro QR codes (ADR 0063).
 - Code designer: `QuailDesigner`, `QuailDesign` and `designVerdict` (ADR
   0060).
 - Motion exports: `codeGif` and `QrMotionGif`, with every frame read back
