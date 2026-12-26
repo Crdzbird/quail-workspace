@@ -1,5 +1,12 @@
 import 'package:flutter/painting.dart';
 import 'package:quail/quail.dart';
+import 'package:quail_flutter/src/label/text_image.dart';
+
+const TextStyle _labelStyle = TextStyle(
+  fontSize: 64,
+  fontWeight: FontWeight.w800,
+  color: Color(0xFF000000),
+);
 
 /// A logo image placed by the error-correction-aware solver (R5).
 final class QuailLogo {
@@ -11,6 +18,26 @@ final class QuailLogo {
     bool followArtwork,
     bool tint,
   }) = QuailLogo._;
+
+  /// Words carved into the code (ADR 0034): [text] in [style], [share] of
+  /// the symbol's width wide, in the data brush unless [tint] is false. The
+  /// modules wrap the glyphs, and the solver keeps the code readable.
+  factory text(
+    String text, {
+    TextStyle style = _labelStyle,
+    double share = 0.4,
+    bool tint = true,
+  }) {
+    final image = TextImage(text, style: style);
+    final box = image.layout();
+    final aspect = box.height / box.width;
+    box.dispose();
+    return QuailLogo._(
+      image: image,
+      spec: QrLogo.share(share, aspect: aspect),
+      tint: tint,
+    );
+  }
 
   const new _({
     required this.image,

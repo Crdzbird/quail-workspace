@@ -19,6 +19,7 @@ export 'src/contrast/fix_brush_contrast.dart' show fixBrushContrast;
 export 'src/contrast/fix_contrast.dart' show fixContrast;
 export 'src/contrast/image_contrast.dart' show imageContrast;
 export 'src/contrast/qr_contrast_guard.dart' show QrContrastGuard;
+export 'src/label/text_image.dart' show TextImage;
 export 'src/motion/qr_effect_easing.dart' show QrEffectEasing;
 export 'src/motion/qr_effect_look.dart' show QrEffectLook;
 export 'src/motion/qr_effect_order.dart' show QrEffectOrder;

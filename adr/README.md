@@ -35,6 +35,7 @@
 | [0031](0031-embedded-logos.md) | Logos the code wraps | Accepted |
 | [0032](0032-api-for-1-0.md) | The public API for 1.0 | Accepted |
 | [0033](0033-auto-fix-and-print-check.md) | Fixing risky styles and sizing prints | Accepted |
+| [0034](0034-words-carved-into-codes.md) | Words carved into codes | Accepted |
 
 Measurements recorded so far (M0, release builds, QR-only reader, `-O3`):
 

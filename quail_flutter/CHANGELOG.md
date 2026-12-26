@@ -2,6 +2,7 @@
 
 ## 1.0.0
 
+- Words carved into codes: `QuailLogo.text` and `TextImage` (ADR 0034).
 - `fixContrast` and `fixBrushContrast` fix colours to a contrast ratio
   (ADR 0033).
 - First stable version. The public API holds until 2.0 (ADR 0032).
