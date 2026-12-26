@@ -41,6 +41,7 @@
 | [0037](0037-colour-blind-checks.md) | Colour-blind checks | Accepted |
 | [0038](0038-auto-zoom-and-torch.md) | Auto zoom and torch | Accepted |
 | [0039](0039-smaller-codes.md) | Smaller codes | Accepted |
+| [0040](0040-codes-that-fit-the-app.md) | Codes that fit the app | Accepted |
 
 Measurements recorded so far (M0, release builds, QR-only reader, `-O3`):
 

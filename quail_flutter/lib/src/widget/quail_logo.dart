@@ -1,5 +1,7 @@
 import 'package:flutter/painting.dart';
 import 'package:quail/quail.dart';
+import 'package:quail_flutter/src/icons/icon_image.dart';
+import 'package:quail_flutter/src/icons/qr_icon.dart';
 import 'package:quail_flutter/src/label/text_image.dart';
 
 const TextStyle _labelStyle = TextStyle(
@@ -39,6 +41,15 @@ final class QuailLogo {
     );
   }
 
+  /// A drawn [icon] in the middle (ADR 0040), [share] of the symbol's
+  /// width, in the data brush unless [tint] is false.
+  factory icon(QrIcon icon, {double share = 0.22, bool tint = true}) =>
+      QuailLogo._(
+        image: IconImage(icon),
+        spec: QrLogo.share(share, shape: LogoShape.circle),
+        tint: tint,
+      );
+
   const new _({
     required this.image,
     required this.spec,
@@ -46,6 +57,14 @@ final class QuailLogo {
     this.followArtwork = true,
     this.tint = false,
   });
+
+  /// The icon of what [data] holds (`QrIcon.forContent`), or null when it
+  /// has none.
+  static QuailLogo? forContent(String data, {double share = 0.22}) =>
+      switch (QrIcon.forContent(data)) {
+        final i? => QuailLogo.icon(i, share: share),
+        null => null,
+      };
 
   /// The logo artwork.
   final ImageProvider image;

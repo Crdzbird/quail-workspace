@@ -3,6 +3,7 @@ import 'package:quail_gallery/src/features/display_demo.dart';
 import 'package:quail_gallery/src/features/feature_section.dart';
 import 'package:quail_gallery/src/features/smaller_demo.dart';
 import 'package:quail_gallery/src/features/strings_demo.dart';
+import 'package:quail_gallery/src/features/theme_demo.dart';
 import 'package:quail_gallery/src/features/vision_demo.dart';
 
 /// The features of the roadmap to 1.0 (`docs/roadmap-1.0.md`) that have no
@@ -47,6 +48,14 @@ Widget featuresPage() => ListView(
           'meaning, so the code needs fewer modules or holds more error '
           'correction.',
       smallerDemo(),
+    ),
+    featureSection(
+      7,
+      'Codes that fit the app',
+      'QuailTheme gives every code an app\'s colours with safe contrast, on '
+          'a light plate in dark themes; QuailLogo.forContent draws the icon '
+          'of what a code holds.',
+      themeDemo(),
     ),
   ],
 );

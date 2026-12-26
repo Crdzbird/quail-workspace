@@ -2,6 +2,8 @@
 
 ## 1.0.0
 
+- Codes that fit the app: `QuailTheme`, `QuailThemeData`, and drawn icons
+  with `QrIcon`, `IconImage` and `QuailLogo.icon` (ADR 0040).
 - The scanner zooms and lights by itself when `QrHintPolicy.autoZoom` and
   `autoTorch` ask for it (ADR 0038).
 - Colour-blind checks: `QrColorVision`, `simulateColorVision` and
