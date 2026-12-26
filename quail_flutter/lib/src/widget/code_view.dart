@@ -41,6 +41,7 @@ Widget codeView({
               brushes: widget.brushes,
               motion: motion,
               logo: logo,
+              tintLogo: widget.logo?.tint ?? false,
               devicePixelRatio:
                   MediaQuery.maybeDevicePixelRatioOf(context) ?? 1,
             ),
@@ -65,3 +66,9 @@ Widget codeView({
     child: AspectRatio(aspectRatio: scene.width / scene.height, child: painted),
   );
 }
+
+/// What a [QuailCode] shows without a scene: its error builder's widget
+/// for [error], or nothing.
+Widget emptyView(BuildContext context, QuailCode widget, Object? error) =>
+    (error == null ? null : widget.errorBuilder?.call(context, error)) ??
+    const SizedBox.shrink();

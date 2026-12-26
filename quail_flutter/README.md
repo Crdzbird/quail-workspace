@@ -9,7 +9,7 @@ and scan them, on the C++ core of [quail](https://pub.dev/packages/quail).
 
 ```yaml
 dependencies:
-  quail_flutter: ^0.1.0-dev.1
+  quail_flutter: ^0.1.0-dev.2
 ```
 
 It exports everything in `quail`, so one import is enough. The core is
@@ -42,6 +42,23 @@ The five looks above are in the
 background need a scanner that reads inverted codes; in debug builds quail
 prints a note when a style leaves the
 [safe envelope](https://github.com/Crdzbird/quail-workspace/blob/main/docs/safe-envelope.md).
+
+## Add a logo
+
+```dart
+QuailCode(
+  data: 'https://example.com',
+  logo: QuailLogo(
+    image: const AssetImage('assets/mark.png'),
+    spec: const QrLogo.share(0.25),
+  ),
+);
+```
+
+The logo is placed from the error correction budget, so the code still
+scans. The modules wrap the visible part of the image, with an even ring of
+light space, instead of leaving a box around it. `tint: true` paints a
+one-colour logo in the code's colour or gradient.
 
 ## Draw a random look
 

@@ -21,6 +21,7 @@ export 'src/api/decoration_pattern.dart' show DecorationPattern;
 export 'src/api/eye_shape.dart' show EyeShape;
 export 'src/api/eye_style.dart' show EyeStyle;
 export 'src/api/layer_role.dart' show LayerRole;
+export 'src/api/logo_artwork.dart' show LogoArtwork;
 export 'src/api/logo_shape.dart' show LogoShape;
 export 'src/api/logo_sizing.dart' show LogoSizing;
 export 'src/api/logo_solver.dart' show solveLogo;

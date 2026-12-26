@@ -28,6 +28,13 @@ struct LogoRequest {
   /// drawn above the logo and the app clips its artwork out of their 5x5
   /// area. When false, any overlap with an alignment pattern is refused.
   bool keep_alignment = true;
+  /// Where the artwork is visible (ADR 0031): artwork_width by
+  /// artwork_height cells laid over the logo's box, non-zero where the
+  /// artwork shows. When set, only modules within `padding` of a visible
+  /// cell inside the shape are excavated; when null, the whole shape is.
+  const uint8_t* artwork = nullptr;
+  int32_t artwork_width = 0;
+  int32_t artwork_height = 0;
 };
 
 /// Why a logo was refused.

@@ -16,7 +16,7 @@ extern "C" {
 
 /// Major and minor version of the C ABI. qr_abi_version() packs them as
 /// (major << 16) | minor. The Dart side refuses a different major version.
-enum qr_abi_version_parts { QR_ABI_MAJOR = 0, QR_ABI_MINOR = 16 };
+enum qr_abi_version_parts { QR_ABI_MAJOR = 0, QR_ABI_MINOR = 17 };
 
 /// Status codes returned by every fallible function.
 enum qr_status_code {
@@ -194,6 +194,14 @@ typedef struct qr_logo_options {
   /// 1 to keep alignment patterns under the logo (drawn above it, artwork
   /// clipped out of their 5x5 area); 0 to refuse any overlap.
   int32_t keep_alignment;
+  /// Where the artwork is visible (ABI 0.17, ADR 0031): artwork_width by
+  /// artwork_height bytes (1 to 512 each), row-major, laid over the logo's
+  /// box, non-zero where the artwork shows. Only modules within `padding`
+  /// of a visible cell inside the shape are excavated. NULL with both
+  /// sizes 0 excavates the whole shape.
+  const uint8_t* artwork;
+  int32_t artwork_width;
+  int32_t artwork_height;
 } qr_logo_options;
 
 /// The answer of qr_logo_solve (ADR 0015).

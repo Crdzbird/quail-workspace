@@ -30,6 +30,13 @@ QrLogoSolution solveLogo(QrCode code, QrLogo spec) => withCore((arena) {
     ..setI32('budget_numerator', (logo.budget * 1000).round())
     ..setI32('budget_denominator', 1000)
     ..setI32('keep_alignment', logo.keepAlignment ? 1 : 0);
+  final art = logo.artwork;
+  if (art != null) {
+    options
+      ..setPointer('artwork', arena.bytes(art.cells))
+      ..setI32('artwork_width', art.width)
+      ..setI32('artwork_height', art.height);
+  }
   final r = arena.struct(logoResultStruct);
   final out = arena.slot();
   final status = arena.calls.logoSolve(

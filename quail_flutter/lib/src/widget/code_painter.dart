@@ -1,6 +1,7 @@
 import 'dart:ui' as ui;
 
 import 'package:flutter/rendering.dart';
+import 'package:quail/quail.dart';
 import 'package:quail_flutter/src/motion/module_shaders.dart';
 import 'package:quail_flutter/src/motion/motion_driver.dart';
 import 'package:quail_flutter/src/motion/transition_painting.dart';
@@ -18,6 +19,7 @@ final class CodePainter extends CustomPainter {
     required this.brushes,
     required this.motion,
     this.logo,
+    this.tintLogo = false,
     this.devicePixelRatio = 1,
   }) : super(repaint: motion.clock);
 
@@ -33,10 +35,17 @@ final class CodePainter extends CustomPainter {
   /// Decoded logo image, if any.
   final ui.Image? logo;
 
+  /// Whether the logo is painted in the data brush.
+  final bool tintLogo;
+
   /// Device pixels per logical pixel, for anti-aliasing in animations.
   final double devicePixelRatio;
 
   late final List<LayerStrokes> _paints = layerPaints(scene, brushes);
+  late final Paint? _tint = tintLogo
+      ? (brushes.of(LayerRole.data).toPaint(scene.bounds)
+          ..blendMode = BlendMode.srcIn)
+      : null;
 
   /// How many times this painter painted; tests use it.
   int paints = 0;
@@ -47,11 +56,19 @@ final class CodePainter extends CustomPainter {
     final transition = motion.transition;
     final t = motion.progress;
     if (transition == null || t >= 1) {
-      paintCode(canvas, size, scene, _paints, logo);
+      paintCode(canvas, size, scene, _paints, logo, tint: _tint);
       return;
     }
     transition.prepare(moduleProgram);
-    paintTransition(canvas, size, transition, t, devicePixelRatio, logo);
+    paintTransition(
+      canvas,
+      size,
+      transition,
+      t,
+      devicePixelRatio,
+      logo,
+      tint: _tint,
+    );
   }
 
   @override
@@ -60,5 +77,6 @@ final class CodePainter extends CustomPainter {
       oldDelegate.brushes != brushes ||
       oldDelegate.motion != motion ||
       oldDelegate.logo != logo ||
+      oldDelegate.tintLogo != tintLogo ||
       oldDelegate.devicePixelRatio != devicePixelRatio;
 }

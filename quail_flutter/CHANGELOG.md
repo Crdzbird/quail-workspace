@@ -1,5 +1,16 @@
 # Changelog
 
+## 0.1.0-dev.2
+
+- Logos look part of the code (ADR 0031). `QuailLogo` measures where its
+  image shows and the modules wrap the artwork (`followArtwork`, on by
+  default) instead of leaving its whole box empty.
+- `QuailLogo(tint: true)` paints a one-colour logo in the data brush, so
+  it takes the code's colour or gradient.
+- A share logo avoids codes where an alignment pattern would sit on top of
+  it, shrinking to no less than 85% of its size when that helps, and its
+  box snaps to the module grid.
+
 ## 0.1.0-dev.1
 
 - First version for pub.dev: a README, an example, topics and a

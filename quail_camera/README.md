@@ -8,8 +8,8 @@ plugin (Android and iOS). `CameraFrameSource` is a `PreviewSource` for
 
 ```yaml
 dependencies:
-  quail_camera: ^0.1.0-dev.1
-  quail_flutter: ^0.1.0-dev.1
+  quail_camera: ^0.1.0-dev.2
+  quail_flutter: ^0.1.0-dev.2
 ```
 
 ```dart

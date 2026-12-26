@@ -248,6 +248,7 @@ def main():
             ("icon.png", "quail/doc/icon.png"),
             ("banner.png", "quail/doc/banner.png"),
             ("looks.png", "quail_flutter/doc/looks.png"),
+            ("logo.png", "quail_gallery/assets/mark.png"),
         ):
             (ROOT / target).parent.mkdir(exist_ok=True)
             shutil.copyfile(BRAND / source, ROOT / target)

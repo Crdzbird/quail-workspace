@@ -1,7 +1,7 @@
 # quail C ABI
 
 The C ABI in `quail/src/c_api/quail.h` is what the Dart package, the WASM
-build and any future wrapper (React, Vue, Svelte, Go) call. ABI version 0.16.
+build and any future wrapper (React, Vue, Svelte, Go) call. ABI version 0.17.
 
 ## Rules
 
@@ -282,3 +282,13 @@ callers get the geometry of 0.14.
 ## 0.16
 
 `qr_spike_decode_gray8`, the reader of the M0 spike, is gone; use `qr_read`.
+
+## 0.17
+
+`qr_logo_options` gains `artwork`, `artwork_width` and `artwork_height`
+(ADR 0031): a row-major grid of 1 to 512 cells a side laid over the logo's
+box, non-zero where the artwork shows. With it, only modules within
+`padding` of a visible cell inside the shape are excavated, and the
+largest size is searched for that excavation. A NULL grid with both sizes
+0 excavates the whole shape, as before; any other mix is
+`QR_ERR_INVALID_ARGUMENT`.

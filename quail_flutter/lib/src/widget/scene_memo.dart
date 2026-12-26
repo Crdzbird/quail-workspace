@@ -4,8 +4,9 @@ import 'dart:ui';
 import 'package:quail/quail.dart';
 import 'package:quail_flutter/src/analysis/envelope_debug.dart';
 import 'package:quail_flutter/src/scene/quail_scene.dart';
+import 'package:quail_flutter/src/scene/scene_build.dart';
 import 'package:quail_flutter/src/scene/scene_builder.dart';
-import 'package:quail_flutter/src/scene/scene_key.dart';
+import 'package:quail_flutter/src/widget/memo_key.dart';
 import 'package:quail_flutter/src/widget/quail_code.dart';
 
 /// Rebuilds a scene only when the inputs that shape it change (R9).
@@ -16,6 +17,8 @@ final class SceneMemo {
   new _();
 
   String? _key;
+  String? _base;
+  QrLogo? _logo;
 
   /// The scene, or null after an error or before a first background build.
   QuailScene? scene;
@@ -32,19 +35,21 @@ final class SceneMemo {
   /// How many background builds are running.
   int building = 0;
 
-  /// Rebuilds for changed inputs; a background build calls [onReady].
-  void update(QuailCode widget, VoidCallback onReady) {
-    final key = sceneKey(
-      data: widget.data,
-      options: widget.encodeOptions,
-      style: widget.style,
-      logo: widget.logo?.spec,
-      autoRaiseEcc: widget.logo?.autoRaiseEcc ?? true,
-    );
+  /// Whether the last rebuild only changed the logo's measured artwork, so
+  /// it needs no transition (ADR 0031).
+  bool quiet = false;
+
+  /// Rebuilds for changed inputs with [logo] (the widget's spec with any
+  /// measured artwork); a background build calls [onReady].
+  void update(QuailCode widget, VoidCallback onReady, {QrLogo? logo}) {
+    final (:key, :base) = memoKeys(widget, logo);
     if (key == _key) {
       return;
     }
+    quiet = base == _base;
     _key = key;
+    _base = base;
+    _logo = logo;
     builds++;
     if (widget.buildInBackground &&
         utf8.encode(widget.data).length >= backgroundBuildBytes) {
@@ -69,21 +74,11 @@ final class SceneMemo {
     onReady();
   }
 
-  T _run<T>(
-    QuailCode w,
-    T Function({
-      required String data,
-      EncodeOptions encodeOptions,
-      QrStyle style,
-      QrLogo? logo,
-      bool autoRaiseEcc,
-    })
-    build,
-  ) => build(
+  T _run<T>(QuailCode w, SceneBuild<T> build) => build(
     data: w.data,
     encodeOptions: w.encodeOptions,
     style: w.style,
-    logo: w.logo?.spec,
+    logo: _logo,
     autoRaiseEcc: w.logo?.autoRaiseEcc ?? true,
   );
 

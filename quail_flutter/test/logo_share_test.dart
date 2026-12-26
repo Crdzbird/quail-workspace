@@ -15,7 +15,7 @@ void main() {
         logo: QrLogo.share(share, shape: LogoShape.circle),
       );
       final width = scene.logoRect!.width / 1024;
-      expect(width, closeTo(share * scene.code.size, 1e-6), reason: '$share');
+      expect(width, closeTo(share * scene.code.size, 1), reason: '$share');
       expect(scene.code.version, greaterThanOrEqualTo(plain.code.version));
     }
   });

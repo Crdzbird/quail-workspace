@@ -85,6 +85,9 @@ int main() {
   Field("budget_numerator", offsetof(qr_logo_options, budget_numerator));
   Field("budget_denominator", offsetof(qr_logo_options, budget_denominator));
   Field("keep_alignment", offsetof(qr_logo_options, keep_alignment));
+  Field("artwork", offsetof(qr_logo_options, artwork));
+  Field("artwork_width", offsetof(qr_logo_options, artwork_width));
+  Field("artwork_height", offsetof(qr_logo_options, artwork_height));
   End();
   Begin("qr_logo_result", sizeof(qr_logo_result));
   Field("struct_size", offsetof(qr_logo_result, struct_size));

@@ -7,14 +7,14 @@ C++20 core. C++ computes, Flutter paints: the same payload and style give the
 same bytes on Android, iOS, macOS, Windows, Linux and the web.
 
 The bird above is a working code: quail drew it, and it opens the package
-page. The current version is a preview, 0.1.0-dev.1, and the public API may
+page. The current version is a preview, 0.1.0-dev.2, and the public API may
 still change.
 
 ```yaml
 dependencies:
-  quail_flutter: ^0.1.0-dev.1
-  quail_camera: ^0.1.0-dev.1 # to scan with the camera
-  quail_web: ^0.1.0-dev.1 # for web apps
+  quail_flutter: ^0.1.0-dev.2
+  quail_camera: ^0.1.0-dev.2 # to scan with the camera
+  quail_web: ^0.1.0-dev.2 # for web apps
 ```
 
 ## What it does

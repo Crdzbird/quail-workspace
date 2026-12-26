@@ -41,7 +41,7 @@ String sceneKey({
       : '${l.share}|${l.width}|${l.height}|${l.shape.index}|'
             '${l.cornerRadius}|'
             '${l.padding}|${l.centerX}|${l.centerY}|${l.budget}|'
-            '${l.keepAlignment}|$autoRaiseEcc';
+            '${l.keepAlignment}|$autoRaiseEcc|${l.artwork?.hashCode}';
   return '$encode#$look#$mark#$data';
 }
 

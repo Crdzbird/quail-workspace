@@ -1,5 +1,16 @@
 # Changelog
 
+## 0.1.0-dev.2
+
+- Logos the code wraps (ADR 0031): `QrLogo.artwork`, a `LogoArtwork` of
+  where the artwork shows, makes `solveLogo` clear only the modules around
+  it instead of the whole shape, so a logo with transparent parts sits in
+  the code rather than in an empty box, and may be larger.
+- A share logo's padded box ends on module edges, so the light ring around
+  it is equally wide on every side. Its width moves by under one module.
+- C ABI 0.17: `qr_logo_options` gains `artwork`, `artwork_width` and
+  `artwork_height`.
+
 ## 0.1.0-dev.1
 
 - First version for pub.dev: a README, an example, topics and screenshots.

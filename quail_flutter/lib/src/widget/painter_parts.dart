@@ -36,12 +36,14 @@ void paintBackgroundImage(
   canvas.restore();
 }
 
-/// Paints the logo [image] clipped to the scene's logo outline.
+/// Paints the logo [image] clipped to the scene's logo outline; with
+/// [tint], only its alpha, filled with the tint's colour or shader.
 void paintLogo(
   Canvas canvas,
   QuailScene scene,
   ui.Image? image, {
   double opacity = 1,
+  Paint? tint,
 }) {
   final rect = scene.logoRect;
   final clip = scene.logoClip;
@@ -51,6 +53,9 @@ void paintLogo(
   canvas
     ..save()
     ..clipPath(clip);
+  if (tint != null) {
+    canvas.saveLayer(rect, Paint());
+  }
   paintImage(
     canvas: canvas,
     rect: rect,
@@ -58,5 +63,10 @@ void paintLogo(
     fit: BoxFit.contain,
     opacity: opacity,
   );
+  if (tint != null) {
+    canvas
+      ..drawRect(rect, tint)
+      ..restore();
+  }
   canvas.restore();
 }

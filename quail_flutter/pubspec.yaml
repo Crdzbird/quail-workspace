@@ -2,7 +2,7 @@ name: quail_flutter
 description: >-
   Flutter widgets for QR codes: styled shapes, gradients, logos, silhouettes
   and animation, a camera scanner, and checks that a code still scans.
-version: 0.1.0-dev.1
+version: 0.1.0-dev.2
 repository: https://github.com/Crdzbird/quail-workspace/tree/main/quail_flutter
 issue_tracker: https://github.com/Crdzbird/quail-workspace/issues
 topics:
@@ -22,7 +22,7 @@ environment:
 dependencies:
   flutter:
     sdk: flutter
-  quail: ^0.1.0-dev.1
+  quail: ^0.1.0-dev.2
 
 dev_dependencies:
   flutter_test:

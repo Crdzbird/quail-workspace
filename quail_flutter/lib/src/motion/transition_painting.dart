@@ -7,16 +7,17 @@ import 'package:quail_flutter/src/scene/quail_scene.dart';
 import 'package:quail_flutter/src/widget/painter_parts.dart';
 
 /// Paints [tr] at progress [t] into a box of [size] on a screen with
-/// [devicePixelRatio], with the [logo] image if any. In a reveal, layers
-/// other than data fade from the effect's floor.
+/// [devicePixelRatio], with the [logo] image if any (in [tint] when given).
+/// In a reveal, layers other than data fade from the effect's floor.
 void paintTransition(
   Canvas canvas,
   Size size,
   SceneTransition tr,
   double t,
   double devicePixelRatio,
-  Image? logo,
-) {
+  Image? logo, {
+  Paint? tint,
+}) {
   final area = Offset.zero & size;
   final old = tr.from;
   final to = tr.to;
@@ -46,7 +47,7 @@ void paintTransition(
       canvas.restore();
     }
     if (role == LayerRole.timing) {
-      _logo(canvas, tr, fs, ts, layerT, logo);
+      _logo(canvas, tr, fs, ts, layerT, logo, tint);
     }
   }
 }
@@ -58,6 +59,7 @@ void _logo(
   Offset ts,
   double t,
   Image? logo,
+  Paint? tint,
 ) {
   final old = tr.from;
   final same = old != null && old.logoRect == tr.to.logoRect;
@@ -65,12 +67,12 @@ void _logo(
     canvas
       ..save()
       ..scale(fs.dx, fs.dy);
-    paintLogo(canvas, old, logo, opacity: 1 - t);
+    paintLogo(canvas, old, logo, opacity: 1 - t, tint: tint);
     canvas.restore();
   }
   canvas
     ..save()
     ..scale(ts.dx, ts.dy);
-  paintLogo(canvas, tr.to, logo, opacity: same ? 1 : t);
+  paintLogo(canvas, tr.to, logo, opacity: same ? 1 : t, tint: tint);
   canvas.restore();
 }

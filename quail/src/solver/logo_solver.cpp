@@ -4,6 +4,7 @@
 #include <algorithm>
 #include <cstddef>
 #include <cstdint>
+#include <cstdlib>
 #include <vector>
 
 #include "encoder/cell_index.h"
@@ -76,6 +77,76 @@ bool Overlaps(const Excavation& e, int64_t x, int64_t y) {
   return strict || (dx * dx) + (dy * dy) < e.radius * e.radius;
 }
 
+bool InsideShape(const LogoRequest& r, int64_t x, int64_t y) {
+  const int64_t half_w = r.width / 2;
+  const int64_t half_h = r.height / 2;
+  const int64_t dx = x - r.center_x;
+  const int64_t dy = y - r.center_y;
+  if (r.shape == LogoShape::kCircle) {
+    const int64_t radius = std::min(half_w, half_h);
+    return (dx * dx) + (dy * dy) <= radius * radius;
+  }
+  if (std::abs(dx) > half_w || std::abs(dy) > half_h) {
+    return false;
+  }
+  if (r.shape == LogoShape::kRect) {
+    return true;
+  }
+  const int64_t corner =
+      std::clamp<int64_t>(r.corner_radius, 0, std::min(half_w, half_h));
+  const int64_t ex = std::max<int64_t>(0, std::abs(dx) - (half_w - corner));
+  const int64_t ey = std::max<int64_t>(0, std::abs(dy) - (half_h - corner));
+  return (ex * ex) + (ey * ey) <= corner * corner;
+}
+
+int64_t Gap(int64_t a0, int64_t a1, int64_t b0, int64_t b1) {
+  return std::max<int64_t>({0, b0 - a1, a0 - b1});
+}
+
+/// Marks every module within `padding` of a visible artwork cell whose
+/// centre lies inside the logo's shape.
+std::vector<uint8_t> ArtworkCells(const LogoRequest& r, int size) {
+  std::vector<uint8_t> near(
+      static_cast<std::size_t>(size) * static_cast<std::size_t>(size), 0);
+  const int64_t w = r.artwork_width;
+  const int64_t h = r.artwork_height;
+  const int64_t left = r.center_x - (r.width / 2);
+  const int64_t top = r.center_y - (r.height / 2);
+  const int64_t p = r.padding;
+  for (int64_t j = 0; j < h; ++j) {
+    for (int64_t i = 0; i < w; ++i) {
+      if (r.artwork[static_cast<std::size_t>((j * w) + i)] == 0) {
+        continue;
+      }
+      const int64_t x0 = left + ((i * r.width) / w);
+      const int64_t x1 = left + (((i + 1) * r.width) / w);
+      const int64_t y0 = top + ((j * r.height) / h);
+      const int64_t y1 = top + (((j + 1) * r.height) / h);
+      if (!InsideShape(r, (x0 + x1) / 2, (y0 + y1) / 2)) {
+        continue;
+      }
+      const int64_t mx0 = std::max<int64_t>(0, (x0 - p) / kUnit);
+      const int64_t mx1 = std::min<int64_t>(size - 1, (x1 + p) / kUnit);
+      const int64_t my0 = std::max<int64_t>(0, (y0 - p) / kUnit);
+      const int64_t my1 = std::min<int64_t>(size - 1, (y1 + p) / kUnit);
+      for (int64_t my = my0; my <= my1; ++my) {
+        for (int64_t mx = mx0; mx <= mx1; ++mx) {
+          const int64_t dx = Gap(x0, x1, mx * kUnit, (mx + 1) * kUnit);
+          const int64_t dy = Gap(y0, y1, my * kUnit, (my + 1) * kUnit);
+          const bool overlap = dx == 0 && dy == 0 && x1 > mx * kUnit &&
+                               x0 < (mx + 1) * kUnit && y1 > my * kUnit &&
+                               y0 < (my + 1) * kUnit;
+          if (overlap || (dx * dx) + (dy * dy) < p * p) {
+            near[CellIndex(static_cast<int>(mx), static_cast<int>(my), size)] =
+                1;
+          }
+        }
+      }
+    }
+  }
+  return near;
+}
+
 bool Within(const Excavation& e, int64_t side) {
   return e.inner.x0 - e.radius >= 0 && e.inner.y0 - e.radius >= 0 &&
          e.inner.x1 + e.radius <= side && e.inner.y1 + e.radius <= side;
@@ -101,10 +172,13 @@ LogoSolution Evaluate(const Context& c, const LogoRequest& request) {
   }
   out.excavated.assign(c.info.size(), 0);
   std::vector<uint8_t> touched(c.blocks.size(), 0);
+  const std::vector<uint8_t> art = request.artwork == nullptr
+                                       ? std::vector<uint8_t>{}
+                                       : ArtworkCells(request, c.size);
   for (int y = 0; y < c.size; ++y) {
     for (int x = 0; x < c.size; ++x) {
       const std::size_t i = CellIndex(x, y, c.size);
-      if (!Overlaps(e, x, y)) {
+      if (art.empty() ? !Overlaps(e, x, y) : art[i] == 0) {
         continue;
       }
       const roles::Role role = c.info[i].role;
@@ -142,7 +216,11 @@ bool Valid(int version, encoder::EccLevel ecc, const LogoRequest& r) {
          r.budget_denominator > 0 &&
          r.budget_numerator <= r.budget_denominator &&
          static_cast<int>(r.shape) <= 2 && r.width <= 177 * kUnit &&
-         r.height <= 177 * kUnit && r.padding <= 177 * kUnit;
+         r.height <= 177 * kUnit && r.padding <= 177 * kUnit &&
+         (r.artwork == nullptr
+              ? r.artwork_width == 0 && r.artwork_height == 0
+              : r.artwork_width >= 1 && r.artwork_width <= 512 &&
+                    r.artwork_height >= 1 && r.artwork_height <= 512);
 }
 
 LogoRequest Scaled(const LogoRequest& r, int64_t width) {
