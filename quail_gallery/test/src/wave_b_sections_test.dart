@@ -7,7 +7,11 @@ void main() {
     await tester.runAsync(() async {
       await tester.pumpWidget(
         MaterialApp(
-          home: Scaffold(body: ListView(children: waveBSections())),
+          home: Scaffold(
+            body: SingleChildScrollView(
+              child: Column(children: waveBSections()),
+            ),
+          ),
         ),
       );
       await tester.pump();
@@ -19,5 +23,16 @@ void main() {
     expect(find.textContaining('identical'), findsWidgets);
     expect(find.textContaining('Ana scans it: opened'), findsOneWidget);
     expect(find.textContaining('changed: tampered'), findsOneWidget);
+    for (var i = 0; i < 4; i++) {
+      final label = i.isEven ? 'Ben scans Ana' : 'Ana scans Ben';
+      await tester.ensureVisible(find.text(label));
+      await tester.runAsync(() async {
+        await tester.tap(find.text(label));
+        await Future<void>.delayed(const Duration(milliseconds: 300));
+      });
+      await tester.pump();
+    }
+    expect(find.textContaining('The digits match'), findsOneWidget);
+    expect(find.text('shows: done'), findsNWidgets(2));
   });
 }
