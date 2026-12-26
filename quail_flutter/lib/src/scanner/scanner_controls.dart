@@ -1,10 +1,10 @@
-import 'dart:typed_data';
-
+import 'package:flutter/foundation.dart' show Uint8List;
 import 'package:flutter/widgets.dart';
 import 'package:quail_flutter/src/scanner/control_button.dart';
 import 'package:quail_flutter/src/scanner/control_glyph.dart';
 import 'package:quail_flutter/src/scanner/scanner_capabilities.dart';
 import 'package:quail_flutter/src/scanner/scanner_controller.dart';
+import 'package:quail_flutter/src/scanner/strings/scanner_strings.dart';
 import 'package:quail_flutter/src/scanner/zoom_bar.dart';
 
 /// The default controls (ADR 0020): torch, lens switch, image pick and
@@ -45,6 +45,7 @@ final class ScannerControlsState extends State<ScannerControls> {
     final lens = c.lens;
     final zoom = c.zoom;
     final pick = widget.onPickImage;
+    final strings = ScannerStrings.of(context);
     return Column(
       mainAxisSize: MainAxisSize.min,
       children: [
@@ -63,7 +64,7 @@ final class ScannerControlsState extends State<ScannerControls> {
           children: [
             if (torch != null)
               ControlButton(
-                label: torch.torchOn ? 'Torch off' : 'Torch on',
+                label: torch.torchOn ? strings.torchOff : strings.torchOn,
                 glyph: torch.torchOn
                     ? ControlGlyph.torchOn
                     : ControlGlyph.torchOff,
@@ -71,7 +72,7 @@ final class ScannerControlsState extends State<ScannerControls> {
               ),
             if (lens != null && lens.lenses.length > 1)
               ControlButton(
-                label: 'Switch camera',
+                label: strings.switchCamera,
                 glyph: ControlGlyph.switchCamera,
                 onPressed: () => _act(() {
                   final i = lens.lenses.indexOf(lens.lens);
@@ -82,7 +83,7 @@ final class ScannerControlsState extends State<ScannerControls> {
               ),
             if (pick != null)
               ControlButton(
-                label: 'Pick an image',
+                label: strings.pickImage,
                 glyph: ControlGlyph.image,
                 onPressed: () => _act(() async {
                   final bytes = await pick();

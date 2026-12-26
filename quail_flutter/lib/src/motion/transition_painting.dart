@@ -29,12 +29,14 @@ void paintTransition(
   final floor = old == null ? tr.effect.floor : 0.0;
   final layerT = floor + (1 - floor) * t;
   for (final role in paintOrder) {
-    if (role == LayerRole.data && tr.data.toField != null) {
+    final morph = role == LayerRole.data && tr.data.toField != null;
+    if (morph) {
       tr.data.paint(canvas, area, fs, ts, t, (
         old == null ? 1 : pixel(old),
         pixel(to),
       ));
-    } else {
+    }
+    if (!morph) {
       final clip = role == LayerRole.decorationEdge ? to.outline : null;
       canvas.save();
       if (clip != null) {

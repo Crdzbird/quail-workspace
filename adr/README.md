@@ -35,6 +35,37 @@
 | [0031](0031-embedded-logos.md) | Logos the code wraps | Accepted |
 | [0032](0032-api-for-1-0.md) | The public API for 1.0 | Accepted |
 | [0033](0033-auto-fix-and-print-check.md) | Fixing risky styles and sizing prints | Accepted |
+| [0034](0034-words-carved-into-codes.md) | Words carved into codes | Accepted |
+| [0035](0035-display-mode.md) | Display mode | Accepted |
+| [0036](0036-localized-scanner.md) | Localized scanner | Accepted |
+| [0037](0037-colour-blind-checks.md) | Colour-blind checks | Accepted |
+| [0038](0038-auto-zoom-and-torch.md) | Auto zoom and torch | Accepted |
+| [0039](0039-smaller-codes.md) | Smaller codes | Accepted |
+| [0040](0040-codes-that-fit-the-app.md) | Codes that fit the app | Accepted |
+| [0041](0041-accessible-scanner.md) | Accessible scanner | Accepted |
+| [0042](0042-preset-library.md) | Preset library | Accepted |
+| [0043](0043-more-symbologies.md) | More symbologies | Accepted |
+| [0044](0044-batch-scanning.md) | Batch scanning | Accepted |
+| [0045](0045-scan-from-anywhere.md) | Scan from anywhere | Accepted |
+| [0046](0046-content-actions.md) | Content actions | Accepted |
+| [0047](0047-damage-map.md) | Damage map | Accepted |
+| [0048](0048-scan-simulator.md) | Scan simulator | Accepted |
+| [0049](0049-payment-and-device-codes.md) | Payment and device codes | Accepted |
+| [0050](0050-custom-shapes.md) | Custom shapes | Accepted |
+| [0051](0051-full-exports.md) | Full exports | Accepted |
+| [0052](0052-brand-kit.md) | Brand kit | Accepted |
+| [0053](0053-smart-placement.md) | Smart placement | Accepted |
+| [0054](0054-signed-codes.md) | Signed codes | Accepted |
+| [0055](0055-rotating-ticket-codes.md) | Rotating ticket codes | Accepted |
+| [0056](0056-split-codes.md) | Split codes | Accepted |
+| [0057](0057-maker-exports.md) | Maker exports | Accepted |
+| [0058](0058-label-sheets.md) | Label sheets | Accepted |
+| [0059](0059-motion-exports.md) | Motion exports | Accepted |
+| [0060](0060-code-designer.md) | Code designer | Accepted |
+| [0061](0061-web-component.md) | Web component | Accepted |
+| [0062](0062-print-grading.md) | Print grading | Accepted |
+| [0063](0063-micro-qr-and-rmqr.md) | Micro QR and rMQR | Accepted |
+| [0064](0064-picture-codes.md) | Picture codes | Accepted |
 
 Measurements recorded so far (M0, release builds, QR-only reader, `-O3`):
 

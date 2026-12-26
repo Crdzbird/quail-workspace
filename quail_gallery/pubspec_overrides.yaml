@@ -8,3 +8,5 @@ dependency_overrides:
     path: ../quail_flutter
   quail_web:
     path: ../quail_web
+  quail_trust:
+    path: ../quail_trust

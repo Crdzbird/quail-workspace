@@ -98,9 +98,9 @@ TEST(Reader, RejectsMalformedFramesAndOptions) {
   o.formats = 256;
   expect_options(o, QR_ERR_INVALID_ARGUMENT);
   o.formats = 2;
-  expect_options(o, QR_ERR_UNSUPPORTED);
+  expect_options(o, QR_OK);
   o.formats = 4;
-  expect_options(o, QR_ERR_UNSUPPORTED);
+  expect_options(o, QR_OK);
   o.formats = 8;
   expect_options(o, QR_ERR_FORMAT_NOT_COMPILED);
   o = options;

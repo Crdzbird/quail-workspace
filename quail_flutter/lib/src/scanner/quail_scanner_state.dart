@@ -1,29 +1,28 @@
 import 'dart:async';
 
-import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 import 'package:quail/quail.dart';
+import 'package:quail_flutter/src/scanner/found_feedback.dart';
+import 'package:quail_flutter/src/scanner/hint_voice.dart';
 import 'package:quail_flutter/src/scanner/quail_scanner.dart';
 import 'package:quail_flutter/src/scanner/scanner_layers.dart';
 import 'package:quail_flutter/src/scanner/scanner_message.dart';
 import 'package:quail_flutter/src/scanner/scanner_state.dart';
+import 'package:quail_flutter/src/scanner/strings/scanner_strings.dart';
 
-/// State of [QuailScanner]: lifecycle, animations, feedback and the
-/// window the user moved.
+const Duration _loop = Duration(seconds: 2);
+const Duration _flash = Duration(milliseconds: 350);
+
+/// State of [QuailScanner]: lifecycle, animation, feedback and window.
 final class QuailScannerState extends State<QuailScanner>
     with TickerProviderStateMixin {
-  late final AnimationController _phase = AnimationController(
-    vsync: this,
-    duration: const Duration(seconds: 2),
-  );
-  late final AnimationController _success = AnimationController(
-    vsync: this,
-    duration: const Duration(milliseconds: 350),
-  );
+  late final _phase = AnimationController(vsync: this, duration: _loop);
+  late final _success = AnimationController(vsync: this, duration: _flash);
   StreamSubscription<ScanEvent>? _events;
   Future<void>? _work;
   Rect? _moved;
   String _announced = '';
+  late final HintVoice _voice;
 
   @override
   void initState() {
@@ -31,6 +30,7 @@ final class QuailScannerState extends State<QuailScanner>
     widget.controller.bindLifecycle();
     _events = widget.controller.events.listen(_onEvent);
     _work = widget.autoStart ? widget.controller.start() : null;
+    _voice = hintVoiceFor(this);
   }
 
   void _onEvent(ScanEvent event) => switch (event) {
@@ -43,15 +43,16 @@ final class QuailScannerState extends State<QuailScanner>
     if (!mounted) {
       return;
     }
-    final f = widget.feedback;
-    setState(() => _announced = code.result.text ?? 'Code read');
-    final still = MediaQuery.disableAnimationsOf(context);
-    _success.value = still ? 1 : 0;
-    await (still ? null : _success.forward());
-    await (f.haptics ? HapticFeedback.mediumImpact() : null);
-    f.onSound?.call();
-    await (f.freezeOnResult ? widget.controller.freeze() : null);
-    widget.onDetect?.call(code);
+    final read = ScannerStrings.of(context).codeRead;
+    setState(() => _announced = code.result.text ?? read);
+    await foundFeedback(
+      feedback: widget.feedback,
+      success: _success,
+      controller: widget.controller,
+      code: code,
+      still: MediaQuery.disableAnimationsOf(context),
+      onDetect: widget.onDetect,
+    );
   }
 
   @override
@@ -59,10 +60,9 @@ final class QuailScannerState extends State<QuailScanner>
     unawaited(_events?.cancel());
     _phase.dispose();
     _success.dispose();
+    _voice.dispose();
     super.dispose();
   }
-
-  void _retry() => _work = widget.controller.start();
 
   void _pick() => _work = widget.onPickImage?.call().then(
     (b) => b == null ? null : widget.controller.readImage(b),
@@ -90,7 +90,7 @@ final class QuailScannerState extends State<QuailScanner>
           widget.stateBuilder?.call(context, state) ??
               ScannerMessage(
                 state,
-                onRetry: _retry,
+                onRetry: () => _work = widget.controller.start(),
                 onPick: widget.onPickImage == null ? null : _pick,
               ),
       },
