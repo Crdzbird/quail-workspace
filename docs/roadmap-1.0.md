@@ -2,41 +2,51 @@
 
 quail 1.0.0 is ready in the code but not published: the owner chose 31
 features first (2026-12-26), so that quail is more than one more QR
-library. Each lands on its own branch with a design record, tests, a
-gallery page and a demo before it is merged. Done so far: logos the code
-wraps (ADR 0031), the 1.0 API (ADR 0032), and fixing risky styles and
-sizing prints (ADR 0033).
+library. All 31 are built on one branch, one commit each, with a design
+record, tests and a section on the gallery's Features tab, to be checked
+together in one pull request. Before them came logos the code wraps (ADR
+0031), the 1.0 API (ADR 0032), and fixing risky styles and sizing prints
+(ADR 0033).
 
-| # | Feature | What it is |
-|---|---|---|
-| 1 | Words carved into the code | A short label set in a font and cut into the modules like a logo |
-| 2 | Display mode | Showing a code on a screen at full brightness, with a share sheet |
-| 3 | Localized scanner UI | Scanner messages, hints and permission screens in several languages |
-| 4 | Colour-blind checks | Contrast checks that also simulate the three common kinds of colour blindness |
-| 5 | Auto zoom and torch | The scanner applying its own zoom and light hints |
-| 6 | Smaller codes | A payload optimizer that finds the shortest encoding and reports the saving |
-| 7 | Codes that fit the app | Theme colours and dark mode, and drawn icons picked from the payload |
-| 8 | Accessible scanner | Spoken and haptic guidance from the reader's hints |
-| 9 | Preset library | 50 or more curated, tested looks as named presets |
-| 10 | More symbologies | Reading Data Matrix, Aztec and PDF417, opt-in |
-| 11 | Batch scanning | Collecting many codes, removing duplicates, exporting a list |
-| 12 | Scan from anywhere | Drag and drop, clipboard and the share sheet as code sources |
-| 13 | Content actions | Open a link with a safety preview, join Wi-Fi, add a contact or event |
-| 14 | Damage map | Which modules matter most, and a scratch simulator |
-| 15 | Scan simulator | What still reads under blur, tilt, glare, dim light and distance |
-| 16 | Payment and device codes | EMVCo merchant QR, Swiss QR-bill and Matter pairing codes |
-| 17 | Custom shapes | Your own glyph as module or eye shape, checked against the envelope |
-| 18 | Full exports | SVG and PDF exports with the logo and every brush the widget draws |
-| 19 | Brand kit | A complete look made from a logo |
-| 20 | Smart placement | The calmest spot on a poster or photo for a code, and its size there |
-| 21 | Signed codes | Payloads signed by the generator and checked by the scanner |
-| 22 | Rotating ticket codes | Payloads that change every few seconds, morphing between values |
-| 23 | Split codes | Large payloads over up to 16 linked codes (structured append) |
-| 24 | Maker exports | Merged outlines as SVG or DXF, and STL for 3D printing |
-| 25 | CLI and label sheets | `quail_cli` turning a CSV into print-ready label sheets |
-| 26 | Motion exports | Animations as animated SVG, GIF or Lottie |
-| 27 | Code designer widget | A ready-made widget where users design a code with a live verdict |
-| 28 | Web component | An npm `<quail-code>` element on the WebAssembly core |
-| 29 | Print grading | Grading a photo of a printed code under ISO/IEC 15415 |
-| 30 | Micro QR and rMQR | Generating and reading the small QR variants |
-| 31 | Picture codes | A photo or illustration drawn into the modules (halftone) |
+| # | Feature | What it is | Record |
+|---|---|---|---|
+| 1 | Words carved into the code | A short label set in a font and cut into the modules like a logo | [ADR 0034](../adr/0034-words-carved-into-codes.md) |
+| 2 | Display mode | Showing a code on a screen at full brightness, with a share sheet | [ADR 0035](../adr/0035-display-mode.md) |
+| 3 | Localized scanner UI | Scanner messages, hints and permission screens in several languages | [ADR 0036](../adr/0036-localized-scanner.md) |
+| 4 | Colour-blind checks | Contrast checks that also simulate the three common kinds of colour blindness | [ADR 0037](../adr/0037-colour-blind-checks.md) |
+| 5 | Auto zoom and torch | The scanner applying its own zoom and light hints | [ADR 0038](../adr/0038-auto-zoom-and-torch.md) |
+| 6 | Smaller codes | A payload optimizer that finds the shortest encoding and reports the saving | [ADR 0039](../adr/0039-smaller-codes.md) |
+| 7 | Codes that fit the app | Theme colours and dark mode, and drawn icons picked from the payload | [ADR 0040](../adr/0040-codes-that-fit-the-app.md) |
+| 8 | Accessible scanner | Spoken and haptic guidance from the reader's hints | [ADR 0041](../adr/0041-accessible-scanner.md) |
+| 9 | Preset library | 50 or more curated, tested looks as named presets | [ADR 0042](../adr/0042-preset-library.md) |
+| 10 | More symbologies | Reading Data Matrix, Aztec and PDF417, opt-in | [ADR 0043](../adr/0043-more-symbologies.md) |
+| 11 | Batch scanning | Collecting many codes, removing duplicates, exporting a list | [ADR 0044](../adr/0044-batch-scanning.md) |
+| 12 | Scan from anywhere | Drag and drop, clipboard and the share sheet as code sources | [ADR 0045](../adr/0045-scan-from-anywhere.md) |
+| 13 | Content actions | Open a link with a safety preview, join Wi-Fi, add a contact or event | [ADR 0046](../adr/0046-content-actions.md) |
+| 14 | Damage map | Which modules matter most, and a scratch simulator | [ADR 0047](../adr/0047-damage-map.md) |
+| 15 | Scan simulator | What still reads under blur, tilt, glare, dim light and distance | [ADR 0048](../adr/0048-scan-simulator.md) |
+| 16 | Payment and device codes | EMVCo merchant QR, UPI, Swiss QR-bill and Matter pairing codes | [ADR 0049](../adr/0049-payment-and-device-codes.md) |
+| 17 | Custom shapes | Your own glyph as module or eye shape, checked against the envelope | [ADR 0050](../adr/0050-custom-shapes.md) |
+| 18 | Full exports | SVG and PDF exports with the logo and every brush the widget draws | [ADR 0051](../adr/0051-full-exports.md) |
+| 19 | Brand kit | A complete look made from a logo | [ADR 0052](../adr/0052-brand-kit.md) |
+| 20 | Smart placement | The calmest spot on a poster or photo for a code, and its size there | [ADR 0053](../adr/0053-smart-placement.md) |
+| 21 | Signed codes | Payloads signed by the generator and checked by the scanner | [ADR 0054](../adr/0054-signed-codes.md) |
+| 22 | Rotating ticket codes | Payloads that change every few seconds, morphing between values | [ADR 0055](../adr/0055-rotating-ticket-codes.md) |
+| 23 | Split codes | Large payloads over up to 16 linked codes (structured append) | [ADR 0056](../adr/0056-split-codes.md) |
+| 24 | Maker exports | Merged outlines as SVG or DXF, and STL for 3D printing | [ADR 0057](../adr/0057-maker-exports.md) |
+| 25 | CLI and label sheets | `quail_cli` turning a CSV into print-ready label sheets | [ADR 0058](../adr/0058-label-sheets.md) |
+| 26 | Motion exports | Reveal and morph animations as GIF, every frame read back | [ADR 0059](../adr/0059-motion-exports.md) |
+| 27 | Code designer widget | A ready-made widget where users design a code with a live verdict | [ADR 0060](../adr/0060-code-designer.md) |
+| 28 | Web component | An npm `<quail-code>` element on the WebAssembly core | [ADR 0061](../adr/0061-web-component.md) |
+| 29 | Print grading | Grading a photo of a printed code under ISO/IEC 15415 | [ADR 0062](../adr/0062-print-grading.md) |
+| 30 | Micro QR and rMQR | Reading both small variants, writing Micro QR | [ADR 0063](../adr/0063-micro-qr-and-rmqr.md) |
+| 31 | Picture codes | A photo or illustration drawn into the modules (halftone) | [ADR 0064](../adr/0064-picture-codes.md) |
+
+## Left for later
+
+- Animated SVG and Lottie exports (ADR 0059): the shader's per-module
+  effects would have to be rebuilt in those formats.
+- Writing rMQR (ADR 0063): its corner and alignment patterns could not be
+  checked against ISO/IEC 23941.
+- Colour halftones in picture codes (ADR 0064).
+- Publishing `quail_element` to npm (ADR 0061).
