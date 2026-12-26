@@ -3,6 +3,7 @@ import 'dart:math';
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:quail_flutter/quail_flutter.dart';
+import 'package:quail_flutter/src/scene/layer_path.dart';
 import 'package:quail_flutter/src/scene/scene_key.dart';
 
 int _p(List<int> sorted, int q) => sorted[(sorted.length - 1) * q ~/ 100];

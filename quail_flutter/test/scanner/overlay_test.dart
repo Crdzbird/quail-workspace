@@ -2,6 +2,7 @@ import 'dart:ui';
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:quail_flutter/quail_flutter.dart';
+import 'package:quail_flutter/src/scanner/window_crop.dart';
 
 OverlayFrame _frame({
   bool motion = true,

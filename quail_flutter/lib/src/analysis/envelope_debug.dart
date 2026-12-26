@@ -1,3 +1,4 @@
+import 'package:quail/internal.dart';
 import 'package:quail/quail.dart';
 import 'package:quail_flutter/src/analysis/scene_contrast.dart';
 import 'package:quail_flutter/src/scene/quail_scene.dart';

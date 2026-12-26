@@ -4,8 +4,7 @@
 library;
 
 export 'reader.dart';
-export 'src/analyzer/envelope_warning.dart'
-    show QuailEnvelopeWarning, debugReportEnvelope, quailDebugEnvelope;
+export 'src/analyzer/envelope_warning.dart' show QrEnvelopeWarning;
 export 'src/analyzer/qr_analyzer.dart' show QrAnalyzer;
 export 'src/analyzer/qr_envelope_violation.dart' show QrEnvelopeViolation;
 export 'src/analyzer/qr_safe_envelope.dart' show QrSafeEnvelope;
@@ -26,7 +25,6 @@ export 'src/api/logo_shape.dart' show LogoShape;
 export 'src/api/logo_sizing.dart' show LogoSizing;
 export 'src/api/logo_solver.dart' show solveLogo;
 export 'src/api/logo_verdict.dart' show LogoVerdict;
-export 'src/api/module_role.dart' show ModuleRole;
 export 'src/api/module_shape.dart' show ModuleShape;
 export 'src/api/module_style.dart' show ModuleStyle;
 export 'src/api/path_verb.dart' show PathVerb;
@@ -34,7 +32,7 @@ export 'src/api/qr_background_shape.dart' show QrBackgroundShape;
 export 'src/api/qr_color.dart' show QrColor;
 export 'src/api/qr_encoder.dart' show QrEncoder;
 export 'src/api/qr_export_options.dart' show QrExportOptions;
-export 'src/api/qr_geometry.dart' show QrGeometry, readGeometry;
+export 'src/api/qr_geometry.dart' show QrGeometry;
 export 'src/api/qr_linear_gradient.dart' show QrLinearGradient;
 export 'src/api/qr_logo.dart' show QrLogo;
 export 'src/api/qr_logo_solution.dart' show QrLogoSolution;
@@ -43,7 +41,6 @@ export 'src/api/qr_pattern.dart' show QrPattern;
 export 'src/api/qr_pattern_style.dart' show QrPatternStyle;
 export 'src/api/qr_raster.dart' show QrRaster;
 export 'src/api/qr_renderer.dart' show QrRenderer;
-export 'src/api/qr_roles.dart' show QrRoles, moduleRoles;
 export 'src/api/qr_silhouette.dart' show QrSilhouette;
 export 'src/api/qr_style.dart' show QrStyle;
 export 'src/api/quail_exception.dart' show QuailException;
@@ -77,13 +74,10 @@ export 'src/content/wifi_security.dart' show WifiSecurity;
 export 'src/core/core_unavailable.dart' show CoreUnavailable;
 export 'src/core/quail.dart' show Quail;
 export 'src/core/quail_backend.dart' show QuailBackend;
-export 'src/guard/checksums.dart' show validBech32, validBic, validIban;
 export 'src/guard/content_guard.dart' show ContentGuard;
 export 'src/guard/guard_code.dart' show GuardCode;
 export 'src/guard/guard_finding.dart' show GuardFinding;
 export 'src/guard/guard_severity.dart' show GuardSeverity;
-export 'src/native/abi.dart'
-    show quailAbiCompatible, quailAbiMajor, quailAbiVersion, quailHasReader;
 export 'src/random/qr_color_scheme.dart' show QrColorScheme;
 export 'src/random/qr_fill_mode.dart' show QrFillMode;
 export 'src/random/qr_random_colors.dart' show QrRandomColors;

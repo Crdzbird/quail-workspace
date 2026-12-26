@@ -2,6 +2,7 @@ import 'dart:ui';
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:quail_flutter/quail_flutter.dart';
+import 'package:quail_flutter/src/analysis/analyze_scene.dart';
 
 void main() {
   final scene = buildScene(data: 'https://example.com/scene');

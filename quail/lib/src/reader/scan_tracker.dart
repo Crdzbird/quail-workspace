@@ -3,7 +3,7 @@ import 'package:quail/src/reader/qr_scan_frame.dart';
 import 'package:quail/src/reader/qr_scan_policy.dart';
 import 'package:quail/src/reader/scan_event.dart';
 import 'package:quail/src/reader/select_results.dart';
-import 'package:quail/src/reader/tracked_code.dart';
+import 'package:quail/src/reader/tracked_entry.dart';
 
 Duration Function() _clock() {
   final watch = Stopwatch()..start();
@@ -22,7 +22,7 @@ final class ScanTracker {
   final QrScanPolicy policy;
 
   final Duration Function() _now;
-  final Map<String, TrackedCode> _codes = {};
+  final Map<String, TrackedEntry> _codes = {};
   final Map<String, Duration> _lostAt = {};
   int _index = -1;
   String? _onlyKey;
@@ -52,7 +52,7 @@ final class ScanTracker {
       _codes.remove(code.key);
       if (code.confirmed) {
         _lostAt[code.key] = now;
-        events.add(CodeLost(code));
+        events.add(CodeLost(code.snapshot));
       }
     }
     return events;
@@ -67,7 +67,7 @@ final class ScanTracker {
     if (known != null && known.lastSeen == _index) {
       return null;
     }
-    final code = known ?? (_codes[key] = TrackedCode(key, result, _index));
+    final code = known ?? (_codes[key] = TrackedEntry(key, result, _index));
     final moved =
         known != null &&
         known.result.corners.indexed.any((e) => e.$2 != result.corners[e.$1]);
@@ -78,7 +78,7 @@ final class ScanTracker {
         ..result = result;
     }
     if (code.confirmed) {
-      return moved ? CodeUpdated(code) : null;
+      return moved ? CodeUpdated(code.snapshot) : null;
     }
     if (code.hits < policy.requireConsecutive) {
       return null;
@@ -87,6 +87,6 @@ final class ScanTracker {
     _onlyKey = key;
     final lost = _lostAt.remove(key);
     final returning = lost != null && now - lost < policy.cooldown;
-    return returning ? CodeUpdated(code) : CodeAppeared(code);
+    return returning ? CodeUpdated(code.snapshot) : CodeAppeared(code.snapshot);
   }
 }

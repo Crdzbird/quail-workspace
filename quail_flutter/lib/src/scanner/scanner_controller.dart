@@ -1,5 +1,4 @@
-import 'dart:typed_data';
-
+import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
 import 'package:quail/quail.dart';
 import 'package:quail_flutter/src/scanner/reader_slot.dart';
@@ -31,13 +30,13 @@ final class ScannerController with WidgetsBindingObserver {
   final ScannerCommands _commands;
 
   /// What the scanner is doing.
-  ValueNotifier<ScannerState> get state => _commands.state;
+  ValueListenable<ScannerState> get state => _commands.state;
 
   /// The latest frame read, with its results.
-  ValueNotifier<QrScanFrame?> get frame => _commands.session.frame;
+  ValueListenable<QrScanFrame?> get frame => _commands.session.frame;
 
   /// The scan hints in force (R18).
-  ValueNotifier<Set<ScanHint>> get hints => _commands.session.hints;
+  ValueListenable<Set<ScanHint>> get hints => _commands.session.hints;
 
   /// Codes appearing, moving and getting lost, and every frame (R16).
   Stream<ScanEvent> get events => _commands.events.stream;

@@ -1,6 +1,7 @@
 import 'dart:typed_data';
 import 'dart:ui' as ui;
 
+import 'package:quail/internal.dart';
 import 'package:quail/quail.dart';
 import 'package:quail_flutter/src/scene/quail_scene.dart';
 

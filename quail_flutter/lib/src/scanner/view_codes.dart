@@ -1,5 +1,6 @@
 import 'dart:ui';
 
+import 'package:quail/internal.dart';
 import 'package:quail/quail.dart';
 
 /// The corners of every valid code in [frame], in view coordinates of

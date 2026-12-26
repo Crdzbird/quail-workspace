@@ -1,5 +1,6 @@
 import 'dart:ui';
 
+import 'package:quail/internal.dart';
 import 'package:quail/quail.dart';
 
 const double _unit = 1024;

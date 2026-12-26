@@ -1,6 +1,7 @@
 import 'package:flutter/painting.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:quail_flutter/quail_flutter.dart';
+import 'package:quail_flutter/src/motion/effect_model.dart';
 
 const List<QrModuleEffect> _presets = [
   QrModuleEffect.fade,

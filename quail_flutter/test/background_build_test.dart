@@ -1,6 +1,7 @@
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:quail_flutter/quail_flutter.dart';
+import 'package:quail_flutter/src/scene/scene_builder.dart';
 import 'package:quail_flutter/src/widget/quail_code_state.dart';
 
 import 'helpers/capture.dart';

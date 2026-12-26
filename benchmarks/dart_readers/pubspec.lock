@@ -191,7 +191,7 @@ packages:
       path: "../../quail"
       relative: true
     source: path
-    version: "0.1.0-dev.0"
+    version: "0.1.0-dev.2"
   record_use:
     dependency: transitive
     description:

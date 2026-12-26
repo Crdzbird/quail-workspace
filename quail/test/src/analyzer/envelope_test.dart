@@ -66,9 +66,9 @@ Future<void> main() async {
 
   test('debug builds report a style outside once', () {
     final seen = <List<QrEnvelopeViolation>>[];
-    final saved = quailDebugEnvelope;
-    addTearDown(() => quailDebugEnvelope = saved);
-    quailDebugEnvelope = (_, violations) => seen.add(violations);
+    final saved = Quail.onEnvelopeWarning;
+    addTearDown(() => Quail.onEnvelopeWarning = saved);
+    Quail.onEnvelopeWarning = (_, violations) => seen.add(violations);
     const renderer = QrRenderer(style: QrStyle(quietZone: 1, outerPadding: 3));
     renderer
       ..geometry(code)

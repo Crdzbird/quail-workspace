@@ -81,11 +81,13 @@ Future<void> main() async {
     expect(_names(once.add(_frame([_code('b')]))), isEmpty);
     once.reset();
     expect(_names(once.add(_frame([_code('b')]))), ['appeared b']);
-    final fresh = ScanTracker(const QrScanPolicy());
+    final fresh = ScanTracker(const QrScanPolicy(lostAfter: 1));
     final events = fresh.add(_frame([_code('c')]));
     final code = (events[1] as CodeAppeared).code;
     expect(code.fresh, isTrue);
-    fresh.add(_frame([]));
-    expect(code.fresh, isFalse);
+    final lost = fresh.add(_frame([]));
+    expect(code.fresh, isTrue, reason: 'a snapshot never changes');
+    expect((lost[1] as CodeLost).code.fresh, isFalse);
+    expect((lost[1] as CodeLost).code.key, code.key);
   });
 }

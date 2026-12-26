@@ -46,9 +46,9 @@ void main() {
     tester,
   ) async {
     final seen = <List<QrEnvelopeViolation>>[];
-    final saved = quailDebugEnvelope;
-    addTearDown(() => quailDebugEnvelope = saved);
-    quailDebugEnvelope = (subject, violations) {
+    final saved = Quail.onEnvelopeWarning;
+    addTearDown(() => Quail.onEnvelopeWarning = saved);
+    Quail.onEnvelopeWarning = (subject, violations) {
       if (subject == 'QuailCode') {
         seen.add(violations);
       }

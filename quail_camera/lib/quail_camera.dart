@@ -3,5 +3,3 @@
 library;
 
 export 'src/camera_frame_source.dart' show CameraFrameSource;
-export 'src/camera_frames.dart' show deviceDegrees, frameOf, frameRotation;
-export 'src/camera_lenses.dart' show failureOf, lensOf, preferredCamera;
