@@ -27,7 +27,7 @@ llvm="${LLVM_BIN:-/opt/homebrew/opt/llvm/bin}"
 sdk="${ANDROID_HOME:-$HOME/Library/Android/sdk}"
 work="${QUAIL_BUILD:-$root/build}"
 zxing=quail/third_party/zxing-cpp
-dart_packages=(quail quail_cli)
+dart_packages=(quail quail_trust quail_cli)
 flutter_packages=(quail_web quail_flutter quail_camera quail_extension quail_gallery)
 
 step() { printf '\n== %s\n' "$*"; }

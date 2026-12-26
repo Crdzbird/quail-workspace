@@ -4,6 +4,7 @@ import 'package:quail_gallery/src/features/export_demo.dart';
 import 'package:quail_gallery/src/features/feature_section.dart';
 import 'package:quail_gallery/src/features/glyphs_demo.dart';
 import 'package:quail_gallery/src/features/placement_demo.dart';
+import 'package:quail_gallery/src/features/trust_demo.dart';
 
 /// Sections of the features about making codes your own, 17 on.
 List<Widget> makeSections() => [
@@ -38,5 +39,13 @@ List<Widget> makeSections() => [
         'code, at least the size a poster read from a distance needs, and '
         'says when the code needs a light plate.',
     placementDemo(),
+  ),
+  featureSection(
+    21,
+    'Signed codes',
+    'quail_trust signs payloads with Ed25519, as a link fragment or a last '
+        'line that ordinary scanners ignore, and tells a scanner who made a '
+        'code, or that it was changed or faked.',
+    trustDemo(),
   ),
 ];
