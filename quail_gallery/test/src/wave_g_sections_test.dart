@@ -18,8 +18,16 @@ void main() {
     expect(tester.takeException(), isNull);
     expect(find.textContaining('49. Paper backup'), findsOneWidget);
     expect(find.text('page 3, parity'), findsOneWidget);
-    await tester.tap(find.text('Lose page 2 and restore from the rest'));
+    final lose = find.text('Lose page 2 and restore from the rest');
+    await tester.ensureVisible(lose);
+    await tester.tap(lose);
     await tester.pumpAndSettle();
     expect(find.textContaining('file is identical'), findsOneWidget);
+    expect(find.textContaining('57. Sound twin'), findsOneWidget);
+    final decode = find.text('Decode a simulated noisy recording');
+    await tester.ensureVisible(decode);
+    await tester.tap(decode);
+    await tester.pumpAndSettle();
+    expect(find.textContaining('decoded "https://pub.dev'), findsOneWidget);
   });
 }
