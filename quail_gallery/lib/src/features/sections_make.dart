@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:quail_gallery/src/features/brand_demo.dart';
 import 'package:quail_gallery/src/features/export_demo.dart';
 import 'package:quail_gallery/src/features/feature_section.dart';
+import 'package:quail_gallery/src/features/gif_demo.dart';
 import 'package:quail_gallery/src/features/glyphs_demo.dart';
 import 'package:quail_gallery/src/features/maker_demo.dart';
 import 'package:quail_gallery/src/features/placement_demo.dart';
@@ -85,5 +86,13 @@ List<Widget> makeSections() => [
       '--template avery-l7160 --out stock.pdf',
       style: TextStyle(fontFamily: 'monospace', fontSize: 12),
     ),
+  ),
+  featureSection(
+    26,
+    'Motion exports',
+    'codeGif records the reveal or a morph exactly as QuailCode animates '
+        'it, as a looping GIF, and reads every frame back to say from '
+        'which one it scans.',
+    const GifDemo(),
   ),
 ];

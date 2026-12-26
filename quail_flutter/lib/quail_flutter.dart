@@ -42,6 +42,8 @@ export 'src/motion/qr_effect_order.dart' show QrEffectOrder;
 export 'src/motion/qr_effect_scannability.dart' show QrEffectScannability;
 export 'src/motion/qr_module_effect.dart' show QrModuleEffect;
 export 'src/motion/quail_motion.dart' show QuailMotion;
+export 'src/motion_export/code_gif.dart' show codeGif;
+export 'src/motion_export/qr_motion_gif.dart' show QrMotionGif;
 export 'src/presets/qr_preset.dart' show QrPreset;
 export 'src/presets/qr_presets.dart' show QrPresets;
 export 'src/random/quail_random_text.dart' show QuailRandomText;
