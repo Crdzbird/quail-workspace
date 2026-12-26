@@ -104,6 +104,7 @@ export 'src/shape/silhouette_from_path.dart' show silhouetteFromPath;
 export 'src/stream/quail_data_stream.dart' show QuailDataStream;
 export 'src/theme/quail_theme.dart' show QuailTheme;
 export 'src/theme/quail_theme_data.dart' show QuailThemeData;
+export 'src/watermark/quail_watermark_code.dart' show QuailWatermarkCode;
 export 'src/widget/quail_background.dart' show QuailBackground;
 export 'src/widget/quail_brushes.dart' show QuailBrushes;
 export 'src/widget/quail_code.dart' show QuailCode;

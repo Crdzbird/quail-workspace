@@ -7,7 +7,9 @@ void main() {
   testWidgets('the wave E sections build and their demos run', (tester) async {
     await tester.pumpWidget(
       MaterialApp(
-        home: Scaffold(body: ListView(children: waveESections())),
+        home: Scaffold(
+          body: SingleChildScrollView(child: Column(children: waveESections())),
+        ),
       ),
     );
     expect(tester.takeException(), isNull);
@@ -27,6 +29,8 @@ void main() {
       find.textContaining('a grey scanner reads: https://pub.dev'),
       findsOneWidget,
     );
+    await press('Read the hidden watermark');
+    expect(find.textContaining('finds the watermark "quail"'), findsOneWidget);
     await press('Send the file');
     await tester.pump(const Duration(seconds: 1));
     expect(find.byType(QuailDataStream), findsOneWidget);

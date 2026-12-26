@@ -166,3 +166,8 @@ export 'src/stream/qr_data_stream.dart' show QrDataStream;
 export 'src/stream/qr_stream_frame.dart' show QrStreamFrame;
 export 'src/stream/qr_stream_progress.dart' show QrStreamProgress;
 export 'src/stream/qr_stream_receiver.dart' show QrStreamReceiver;
+export 'src/watermark/qr_watermark.dart' show QrWatermark;
+export 'src/watermark/read_watermark.dart' show readWatermark;
+export 'src/watermark/watermark_code.dart'
+    show watermarkCapacity, watermarkCode, watermarkRepeats;
+export 'src/watermark/watermark_svg.dart' show watermarkSvg;
