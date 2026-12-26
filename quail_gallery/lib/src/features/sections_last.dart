@@ -12,4 +12,15 @@ List<Widget> lastSections() => [
         'the code after every change.',
     const QuailDesigner(data: 'https://pub.dev/packages/quail'),
   ),
+  featureSection(
+    28,
+    'Web component',
+    'quail_element brings the same WebAssembly core to any web page as a '
+        '<quail-code> element and a JavaScript API, with no framework.',
+    const SelectableText(
+      '<quail-code data="https://example.com" shape="circle" scale="0.9" '
+      'eye="squircle" color="#3b0d4c"></quail-code>',
+      style: TextStyle(fontFamily: 'monospace', fontSize: 12),
+    ),
+  ),
 ];

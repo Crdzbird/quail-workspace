@@ -62,6 +62,7 @@
 | [0058](0058-label-sheets.md) | Label sheets | Accepted |
 | [0059](0059-motion-exports.md) | Motion exports | Accepted |
 | [0060](0060-code-designer.md) | Code designer | Accepted |
+| [0061](0061-web-component.md) | Web component | Accepted |
 
 Measurements recorded so far (M0, release builds, QR-only reader, `-O3`):
 

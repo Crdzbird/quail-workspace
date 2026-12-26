@@ -141,6 +141,8 @@ web() {
   inside quail dart test -p chrome -c dart2wasm
   step "quail_web in Chrome"
   inside quail_web flutter test --no-pub --platform chrome
+  step "quail_element in Chrome"
+  quail_element/tool/test_element.sh
   step "web apps"
   inside quail_gallery flutter build web --release
   inside quail_gallery flutter build web --release --wasm
