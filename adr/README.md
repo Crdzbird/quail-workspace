@@ -63,6 +63,7 @@
 | [0059](0059-motion-exports.md) | Motion exports | Accepted |
 | [0060](0060-code-designer.md) | Code designer | Accepted |
 | [0061](0061-web-component.md) | Web component | Accepted |
+| [0062](0062-print-grading.md) | Print grading | Accepted |
 
 Measurements recorded so far (M0, release builds, QR-only reader, `-O3`):
 

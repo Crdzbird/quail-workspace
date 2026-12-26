@@ -2,6 +2,7 @@
 
 ## 1.0.0
 
+- Print grading: `gradePrint`, `QrPrintGrade` and `QrGrade` (ADR 0062).
 - Maker exports: `moduleOutlines`, `outlineSvg`, `outlineDxf`, `codeMesh`
   and `codeStl` (ADR 0057).
 - Split codes: `splitCodes` writes structured append sequences and
