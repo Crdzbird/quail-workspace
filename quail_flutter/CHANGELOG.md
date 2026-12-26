@@ -2,6 +2,7 @@
 
 ## 1.0.0
 
+- Display mode: `QuailDisplay`, `DisplayBrightness` and `codePng` (ADR 0035).
 - Words carved into codes: `QuailLogo.text` and `TextImage` (ADR 0034).
 - `fixContrast` and `fixBrushContrast` fix colours to a contrast ratio
   (ADR 0033).
