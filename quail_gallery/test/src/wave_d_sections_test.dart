@@ -17,6 +17,8 @@ void main() {
     expect(tester.takeException(), isNull);
     expect(find.textContaining('39. Scan doctor'), findsOneWidget);
     expect(find.textContaining('Healthy'), findsOneWidget);
+    expect(find.textContaining('40. Anchored overlays'), findsOneWidget);
+    expect(find.text('Pinned'), findsOneWidget);
   });
 
   test('the doctor demo photos are diagnosed as named', () {

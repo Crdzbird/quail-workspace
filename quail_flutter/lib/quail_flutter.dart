@@ -5,6 +5,9 @@ export 'package:quail/quail.dart';
 
 export 'src/analysis/analyze_scene.dart' show analyzeScene;
 export 'src/analysis/verify_scene.dart' show verifyScene;
+export 'src/anchor/anchor_matrix.dart' show anchorMatrix;
+export 'src/anchor/anchor_smoother.dart' show AnchorSmoother;
+export 'src/anchor/quail_anchor.dart' show QuailAnchor;
 export 'src/batch/scan_batch.dart' show ScanBatch;
 export 'src/brand/brand_from_logo.dart' show brandFromLogo;
 export 'src/brand/quail_brand.dart' show QuailBrand;
