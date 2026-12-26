@@ -8,7 +8,9 @@ void main() {
   ) async {
     await tester.pumpWidget(
       MaterialApp(
-        home: Scaffold(body: ListView(children: waveCSections())),
+        home: Scaffold(
+          body: SingleChildScrollView(child: Column(children: waveCSections())),
+        ),
       ),
     );
     for (var i = 0; i < 20; i++) {
@@ -21,5 +23,8 @@ void main() {
     expect(find.textContaining('37. Curved'), findsOneWidget);
     expect(find.textContaining('seen, pre-warped: reads'), findsNWidgets(2));
     expect(find.textContaining('seen, plain: fails'), findsNWidgets(2));
+    expect(find.textContaining('38. Nested'), findsOneWidget);
+    expect(find.text('far: quail'), findsOneWidget);
+    expect(find.text('close: quail_flutter'), findsOneWidget);
   });
 }

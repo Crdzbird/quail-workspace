@@ -134,6 +134,8 @@ export 'src/matter/matter_parser.dart' show MatterParser;
 export 'src/matter/matter_setup_content.dart' show MatterSetupContent;
 export 'src/micro/micro_encoder.dart' show encodeMicro;
 export 'src/micro/qr_micro_code.dart' show QrMicroCode;
+export 'src/nested/nest_codes.dart' show nestCodes;
+export 'src/nested/qr_nested_code.dart' show QrNestedCode;
 export 'src/optimize/qr_payload_optimizer.dart' show QrPayloadOptimizer;
 export 'src/optimize/qr_payload_suggestion.dart' show QrPayloadSuggestion;
 export 'src/payments/emv_codes.dart' show EmvCodes;

@@ -55,6 +55,7 @@ export 'src/motion/qr_module_effect.dart' show QrModuleEffect;
 export 'src/motion/quail_motion.dart' show QuailMotion;
 export 'src/motion_export/code_gif.dart' show codeGif;
 export 'src/motion_export/qr_motion_gif.dart' show QrMotionGif;
+export 'src/nested/quail_nested_code.dart' show QuailNestedCode;
 export 'src/picture/quail_picture_code.dart' show QuailPictureCode;
 export 'src/presets/qr_preset.dart' show QrPreset;
 export 'src/presets/qr_presets.dart' show QrPresets;
