@@ -22,7 +22,7 @@ Future<void> main() async {
     final look = _url.randomLook(seed: 42, logo: true);
     final code = QrEncoder(options: look.encodeOptions).encode(_url);
     final ir = QrRenderer(style: look.style).geometry(code).ir;
-    expect(fnv1a64(ir), '6e5a1b3ae1567966');
+    expect(fnv1a64(ir), '3c0b52a7e1e8cc9e');
     final unpadded = _url.randomLook(
       seed: 42,
       logo: true,
