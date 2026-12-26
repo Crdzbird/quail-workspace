@@ -2,6 +2,8 @@
 
 ## 1.0.0
 
+- Code designer: `QuailDesigner`, `QuailDesign` and `designVerdict` (ADR
+  0060).
 - Motion exports: `codeGif` and `QrMotionGif`, with every frame read back
   (ADR 0059).
 - `QuailSymbol` draws an already encoded `QrCode` (ADR 0056).
