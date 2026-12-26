@@ -1,5 +1,9 @@
 ## 1.0.0
 
+- Shared-secret codes: `shareSecret` splits a payload into n codes by
+  Shamir secret sharing over GF(256), any k of which restore it with
+  `combineShares` while fewer reveal nothing; checksums and a tag catch
+  damaged and forged shares (ADR 0084).
 - Copy detection: `copyProtect` fills a code's centre with noise seeded
   from a secret, and `checkCopy` scores a photo of it to tell an original
   print from a copy; tuned on simulation only (ADR 0079).

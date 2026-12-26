@@ -2,6 +2,13 @@
 
 ## 1.0.0
 
+- `QuailCodeDiff` draws a code with changed or mismatched modules
+  highlighted (ADR 0089).
+- `QuailXray` paints an annotated X-ray of a code with a legend, codeword
+  order and mask (ADR 0088).
+- `QuailScreenCode` alternates the frames of an invisible screen code on
+  every display refresh, only at 80 frames a second or more, and never
+  starts by itself (ADR 0086).
 - `StickerGuard` runs the sticker-swap check of ADR 0074 on a live
   scanner, once for each new payload it reads.
 - `QuailWatermarkCode` paints a watermarked code (ADR 0078).

@@ -2,6 +2,49 @@
 
 ## 1.0.0
 
+- Tiling patterns: `tilePattern` repeats one or more codes as a seamless
+  square or brick tiling; `tileSvg` writes an SVG pattern and `tileRaster`
+  draws any offset, turned crop of it (ADR 0091).
+- Sound twin: `QrSoundTwin` turns a payload into a short FSK sound with
+  Reed-Solomon and a CRC-16, written as WAV bytes for any player, and
+  `readSoundTwin` decodes recordings with noise, echo, a delayed start and
+  up to 6% speed error (ADR 0090).
+- Code diff: `QrCodeDiff` lists the modules changed between two codes, by
+  part; `checkProof` compares a photo of a printed proof with the expected
+  code and lists misprinted modules (ADR 0089).
+- X-ray view: `QrXray` classifies every module of a code: patterns, format
+  and version information, and data and error correction codewords with
+  block, order, bit and mask (ADR 0088).
+- Code restoration: `restoreCode` rebuilds a clean replacement from a
+  photo of a damaged code at the read version, level and mask, identical
+  module for module when the original's segments are among those tried
+  (ADR 0087).
+- Invisible screen codes, simulated only: `screenFrames` makes two frames
+  that average to the background, `screenLevels` refuses a luminance swing
+  of `maxScreenSwing` (0.1) or more, `QrScreenCamera` simulates a
+  rolling-shutter camera and `readScreenCode` reads its captures (ADR
+  0086).
+- Overlay codes: `overlayCode` splits a code into two transparent prints
+  by visual cryptography, each uniform noise alone; `overlaySvg` writes
+  them for film with alignment crosses, and `readOverlay` reads a stack
+  (ADR 0085).
+- Phone test card: `testCardSvg` and `testCardPdf` print an A4 chart of
+  codes that get smaller, fainter, more blurred and more styled;
+  `QrCardLimits` turns the payloads a phone read into its limits, and
+  `scanTestCard` simulates a phone (ADR 0083).
+- Paper backup: `QrPaperBackup` prints a file across pages of codes with
+  Reed-Solomon parity pages, and `QrBackupRestorer` rebuilds it from codes
+  read in any order, even with a whole page lost; every code carries a
+  header with a CRC-32 (ADR 0082).
+- Colour-in codes: `QrColorInPage` prints a light grid with the cells to
+  colour marked and the finder patterns pre-filled; `checkColoring` reads
+  a photo of the coloured page and names the cells still to colour and
+  those coloured by mistake (ADR 0081).
+- Craft patterns: `brickPlan` turns a code into toy brick plates with a
+  parts list, `stitchChart` into a cross-stitch chart with stitch count,
+  floss and finished size, and `blockCsv` and `blockJson` into a grid for
+  block games; each has a preview of the built piece that quail reads back
+  (ADR 0080).
 - Hidden watermark: `watermarkCode` hides a few bytes in corner notches on
   dark data modules, and `readWatermark` reads them back through the
   module grid, checked by CRC-16; standard decoding is unchanged (ADR

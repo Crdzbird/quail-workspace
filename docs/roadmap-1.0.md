@@ -76,18 +76,18 @@ wave and checked with it in one pull request.
 
 | # | Feature | What it is | Record |
 |---|---|---|---|
-| 47 | Craft patterns | LEGO, cross-stitch and pixel-block plans of a code with a parts list | Not yet |
-| 48 | Colour-in codes | A colouring page that becomes a working code once the marked cells are filled | Not yet |
-| 49 | Paper backup | A file printed across pages of codes with parity, restorable with a page lost | Not yet |
-| 50 | Phone test card | A printable chart that measures what a phone's camera can still read | Not yet |
-| 51 | Shared-secret codes | A payload split into n codes where any k read it and fewer reveal nothing | Not yet |
-| 52 | Overlay codes | Two transparent prints that look like noise alone and show a code stacked | Not yet |
-| 53 | Invisible screen codes | Two flickering frames that look grey to people while a camera reads the code | Not yet |
-| 54 | Code restoration | A clean, exact replacement rebuilt from a photo of a damaged code | Not yet |
-| 55 | X-ray view | An annotated picture of a code's structure | Not yet |
-| 56 | Code diff | Which modules changed between two versions of a code | Not yet |
-| 57 | Sound twin | The payload as a short sound played with the code | Not yet |
-| 58 | Tiling patterns | Seamless fabric or wallpaper patterns where every tile is a readable code | Not yet |
+| 47 | Craft patterns | LEGO, cross-stitch and pixel-block plans of a code with a parts list | [ADR 0080](../adr/0080-craft-patterns.md) |
+| 48 | Colour-in codes | A colouring page that becomes a working code once the marked cells are filled | [ADR 0081](../adr/0081-colour-in-codes.md) |
+| 49 | Paper backup | A file printed across pages of codes with parity, restorable with a page lost | [ADR 0082](../adr/0082-paper-backup.md) |
+| 50 | Phone test card | A printable chart that measures what a phone's camera can still read | [ADR 0083](../adr/0083-phone-test-card.md) |
+| 51 | Shared-secret codes | A payload split into n codes where any k read it and fewer reveal nothing | [ADR 0084](../adr/0084-shared-secret-codes.md) |
+| 52 | Overlay codes | Two transparent prints that look like noise alone and show a code stacked | [ADR 0085](../adr/0085-overlay-codes.md) |
+| 53 | Invisible screen codes | Two flickering frames that look grey to people while a camera reads the code | [ADR 0086](../adr/0086-invisible-screen-codes.md) |
+| 54 | Code restoration | A clean, exact replacement rebuilt from a photo of a damaged code | [ADR 0087](../adr/0087-code-restoration.md) |
+| 55 | X-ray view | An annotated picture of a code's structure | [ADR 0088](../adr/0088-x-ray-view.md) |
+| 56 | Code diff | Which modules changed between two versions of a code | [ADR 0089](../adr/0089-code-diff.md) |
+| 57 | Sound twin | The payload as a short sound played with the code | [ADR 0090](../adr/0090-sound-twin.md) |
+| 58 | Tiling patterns | Seamless fabric or wallpaper patterns where every tile is a readable code | [ADR 0091](../adr/0091-tiling-patterns.md) |
 
 ## Left for later
 

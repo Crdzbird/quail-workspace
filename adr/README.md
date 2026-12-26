@@ -81,6 +81,18 @@
 | [0077](0077-colour-layers.md) | Colour layers | Accepted |
 | [0078](0078-hidden-watermark.md) | Hidden watermark | Accepted |
 | [0079](0079-copy-detection.md) | Copy detection | Accepted |
+| [0080](0080-craft-patterns.md) | Craft patterns | Accepted |
+| [0081](0081-colour-in-codes.md) | Colour-in codes | Accepted |
+| [0082](0082-paper-backup.md) | Paper backup | Accepted |
+| [0083](0083-phone-test-card.md) | Phone test card | Accepted |
+| [0084](0084-shared-secret-codes.md) | Shared-secret codes | Accepted |
+| [0085](0085-overlay-codes.md) | Overlay codes | Accepted |
+| [0086](0086-invisible-screen-codes.md) | Invisible screen codes | Accepted |
+| [0087](0087-code-restoration.md) | Code restoration | Accepted |
+| [0088](0088-x-ray-view.md) | X-ray view | Accepted |
+| [0089](0089-code-diff.md) | Code diff | Accepted |
+| [0090](0090-sound-twin.md) | Sound twin | Accepted |
+| [0091](0091-tiling-patterns.md) | Tiling patterns | Accepted |
 
 Measurements recorded so far (M0, release builds, QR-only reader, `-O3`):
 
