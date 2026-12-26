@@ -40,8 +40,12 @@ shadow, or its edge cuts through the quiet zone.
   quarter module outward, with the doctor's module sampling (ADR 0072)
   giving the contrast. No code decoded means no evidence and risk 0.
 - The check runs on demand on a photo, like `QrLinkCheck` on a link,
-  not inside the live scanner on every frame; an app runs it on the frame
-  or picture it is about to act on.
+  not on every frame. For a live scanner, `StickerGuard.of(controller)`
+  in quail_flutter keeps the latest camera frame and runs the check once
+  for each new payload the scanner reads; its `check` holds the result.
+  A test drives it with a fake camera and the real reader: a sticker
+  composite is warned about, an honest print is not, and a payload read
+  again is not checked again.
 
 ## Verification
 

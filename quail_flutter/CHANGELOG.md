@@ -2,6 +2,8 @@
 
 ## 1.0.0
 
+- `StickerGuard` runs the sticker-swap check of ADR 0074 on a live
+  scanner, once for each new payload it reads.
 - `QuailWatermarkCode` paints a watermarked code (ADR 0078).
 - `QuailColorLayers` paints a colour-layered code (ADR 0077).
 - `QuailDataStream` shows the frames of a `QrDataStream` in a loop at a
