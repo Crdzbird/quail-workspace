@@ -52,6 +52,8 @@ export 'src/api/quail_exception.dart' show QuailException;
 export 'src/api/silhouette_fit.dart' show SilhouetteFit;
 export 'src/api/silhouette_kind.dart' show SilhouetteKind;
 export 'src/api/silhouette_placement.dart' show SilhouettePlacement;
+export 'src/batch/qr_batch.dart' show QrBatch;
+export 'src/batch/qr_batch_entry.dart' show QrBatchEntry;
 export 'src/content/contact_format.dart' show ContactFormat;
 export 'src/content/content_parser.dart' show ContentParser;
 export 'src/content/content_registry.dart'

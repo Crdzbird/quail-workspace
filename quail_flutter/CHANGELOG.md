@@ -2,6 +2,7 @@
 
 ## 1.0.0
 
+- Batch scanning: `ScanBatch` collects a scanner's codes (ADR 0044).
 - Preset library: `QrPresets` and `QrPreset`, 50 tested looks (ADR 0042).
 - Accessible scanner: hints are spoken for screen reader users,
   `ScannerFeedback.speakHints` (ADR 0041).

@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:quail_flutter/quail_flutter.dart';
+import 'package:quail_gallery/src/features/batch_demo.dart';
 import 'package:quail_gallery/src/features/display_demo.dart';
 import 'package:quail_gallery/src/features/feature_section.dart';
 import 'package:quail_gallery/src/features/presets_demo.dart';
@@ -81,6 +82,14 @@ Widget featuresPage() => ListView(
           'reads Data Matrix, Aztec and PDF417. compiledFormats() says what '
           'a build reads: ${compiledFormats().map((f) => f.label).join(', ')}.',
       const SizedBox.shrink(),
+    ),
+    featureSection(
+      11,
+      'Batch scanning',
+      'QrBatch keeps each code once with a count and times, and exports '
+          'CSV that is safe to open in a spreadsheet; ScanBatch fills one '
+          'from the scanner.',
+      const BatchDemo(),
     ),
   ],
 );

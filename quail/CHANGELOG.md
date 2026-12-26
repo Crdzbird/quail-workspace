@@ -2,6 +2,8 @@
 
 ## 1.0.0
 
+- Batch scanning: `QrBatch` and `QrBatchEntry`, with CSV export safe for
+  spreadsheets (ADR 0044).
 - More symbologies: `compiledFormats()`, `QrReadOptions.withFormats` and
   `QrReadPipeline.withFormats` (ADR 0043).
 - Smaller codes: `QrPayloadOptimizer` and `QrPayloadSuggestion` (ADR 0039).
