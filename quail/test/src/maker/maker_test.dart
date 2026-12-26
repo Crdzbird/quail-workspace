@@ -25,8 +25,8 @@ int diagonalCorners(QrCode code) {
 
 void main() {
   setUpAll(useCore);
-  final code = const QrEncoder().encode('https://example.com/maker');
-  final dark = code.modules.where((m) => m == 1).length;
+  late final code = const QrEncoder().encode('https://example.com/maker');
+  late final dark = code.modules.where((m) => m == 1).length;
 
   test('outlines cover exactly the dark modules', () {
     final loops = moduleOutlines(code, quietZone: 0);
