@@ -21,7 +21,7 @@ QuailCode roundBadge(String data, ImageProvider logo) => QuailCode(
     decoration: DecorationPattern.rings,
   ),
   brushes: const QuailBrushes(foreground: SolidBrush(Color(0xFFFFFFFF))),
-  background: const QrBackground(brush: SolidBrush(Color(0xFF333333))),
+  background: const QuailBackground(brush: SolidBrush(Color(0xFF333333))),
   logo: QuailLogo(
     image: logo,
     spec: const QrLogo.share(0.25, shape: LogoShape.circle),

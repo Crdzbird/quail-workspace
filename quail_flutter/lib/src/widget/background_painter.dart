@@ -2,7 +2,7 @@ import 'dart:ui' as ui;
 
 import 'package:flutter/rendering.dart';
 import 'package:quail_flutter/src/scene/quail_scene.dart';
-import 'package:quail_flutter/src/widget/qr_background.dart';
+import 'package:quail_flutter/src/widget/quail_background.dart';
 import 'package:quail_flutter/src/widget/scene_painting.dart';
 
 /// Paints the background of a scene in its own layer, so it is kept while
@@ -20,7 +20,7 @@ final class BackgroundPainter extends CustomPainter {
   final QuailScene scene;
 
   /// Background configuration.
-  final QrBackground background;
+  final QuailBackground background;
 
   /// Decoded background image, if any.
   final ui.Image? image;

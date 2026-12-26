@@ -1,12 +1,12 @@
 import 'dart:typed_data';
 
-import 'package:meta/meta.dart';
+import 'package:quail/src/api/keyed_value.dart';
 import 'package:quail/src/reader/qr_binarizer.dart';
 import 'package:quail/src/reader/qr_format.dart';
+import 'package:quail/src/reader/qr_read_options_key.dart';
 
 /// Settings of one reader pass, mapped onto zxing-cpp v3.2.2 (R15).
-@immutable
-final class QrReadOptions {
+final class QrReadOptions with KeyedValue, QrReadOptionsValue {
   /// Creates options.
   const factory({
     Set<QrFormat> formats,
@@ -21,7 +21,7 @@ final class QrReadOptions {
     int downscaleFactor,
     int maxSymbols,
     bool secondChance,
-    Uint8List? hiddenModules,
+    Uint8List? hidden,
   }) = QrReadOptions._;
 
   const new _({
@@ -37,7 +37,7 @@ final class QrReadOptions {
     this.downscaleFactor = 3,
     this.maxSymbols = 1,
     this.secondChance = true,
-    this.hiddenModules,
+    this.hidden,
   });
 
   /// Formats to look for.
@@ -78,7 +78,7 @@ final class QrReadOptions {
   final bool secondChance;
 
   /// A style hint: one byte per module, non-zero where a logo hides it.
-  final Uint8List? hiddenModules;
+  final Uint8List? hidden;
 
   /// A copy with [returnErrors] set, for adaptive escalation.
   QrReadOptions withErrors() => QrReadOptions(
@@ -94,6 +94,6 @@ final class QrReadOptions {
     downscaleFactor: downscaleFactor,
     maxSymbols: maxSymbols,
     secondChance: secondChance,
-    hiddenModules: hiddenModules,
+    hidden: hidden,
   );
 }

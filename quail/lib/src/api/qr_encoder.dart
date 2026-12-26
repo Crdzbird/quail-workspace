@@ -48,5 +48,5 @@ final class QrEncoder {
   static bool get _fallback => Quail.backend == QuailBackend.dartFallback;
 
   /// Encodes [text] on a short-lived isolate (use for large payloads).
-  Future<QrCode> encodeInIsolate(String text) => runOff(() => encode(text));
+  Future<QrCode> encodeInBackground(String text) => runOff(() => encode(text));
 }

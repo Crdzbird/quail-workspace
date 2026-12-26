@@ -9,7 +9,7 @@ environment:
   sdk: ^3.13.0
 
 dependencies:
-  quail: ^0.1.0-dev.2
+  quail: ^1.0.0
 
 dev_dependencies:
   test: ^1.34.0

@@ -24,7 +24,7 @@ void main() {
             foreground: LinearGradientBrush(
               colors: [Color(0xFF1A237E), Color(0xFF000000)],
             ),
-            layers: {
+            fills: {
               LayerRole.finderFrame: RadialGradientBrush(
                 colors: [Color(0xFFB71C1C), Color(0xFF000000)],
               ),

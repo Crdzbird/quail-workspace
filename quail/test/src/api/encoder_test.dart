@@ -37,7 +37,7 @@ Future<void> main() async {
       const encoder = QrEncoder();
       final text = 'isolate ' * 200;
       final local = encoder.encode(text);
-      final remote = await encoder.encodeInIsolate(text);
+      final remote = await encoder.encodeInBackground(text);
       expect(remote.version, local.version);
       expect(remote.modules, local.modules);
     });

@@ -6,7 +6,7 @@ import 'package:quail_flutter/src/brush/palette_brush.dart';
 import 'package:quail_flutter/src/scene/quail_scene.dart';
 import 'package:quail_flutter/src/widget/draw_layer.dart';
 import 'package:quail_flutter/src/widget/painter_parts.dart';
-import 'package:quail_flutter/src/widget/qr_background.dart';
+import 'package:quail_flutter/src/widget/quail_background.dart';
 import 'package:quail_flutter/src/widget/quail_brushes.dart';
 
 const Set<LayerRole> _underLogo = {
@@ -21,7 +21,7 @@ typedef LayerStrokes = List<(Path, Paint)>;
 
 LayerStrokes _strokes(QuailScene scene, QuailBrushes brushes, int i) {
   final (role, path) = scene.layers[i];
-  final brush = brushes.of(role);
+  final brush = brushes.fillOf(role);
   final slots = i < scene.slots.length ? scene.slots[i] : const <Path>[];
   if (brush is! PaletteBrush || slots.isEmpty) {
     return [(path, brush.toPaint(scene.bounds))];
@@ -40,7 +40,7 @@ void paintBackground(
   Canvas canvas,
   Size size,
   QuailScene scene,
-  QrBackground background,
+  QuailBackground background,
   Paint fill,
   ui.Image? image,
   double veil,

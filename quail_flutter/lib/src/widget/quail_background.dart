@@ -6,7 +6,7 @@ import 'package:quail_flutter/src/brush/solid_brush.dart';
 
 /// What sits behind the code (R4).
 @immutable
-final class QrBackground {
+final class QuailBackground {
   /// Creates a background. [cornerRadius] is in modules.
   const factory({
     QrBrush brush,
@@ -16,7 +16,7 @@ final class QrBackground {
     BlendMode blendMode,
     double cornerRadius,
     QrBackgroundShape shape,
-  }) = QrBackground._;
+  }) = QuailBackground._;
 
   const new _({
     this.brush = const SolidBrush(Color(0xFFFFFFFF)),
@@ -52,7 +52,7 @@ final class QrBackground {
 
   @override
   bool operator ==(Object other) =>
-      other is QrBackground &&
+      other is QuailBackground &&
       other.brush == brush &&
       other.image == image &&
       other.fit == fit &&

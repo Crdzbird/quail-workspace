@@ -75,7 +75,7 @@ QuailCode labCode(LabModel m, String data) => QuailCode(
   data: data,
   style: labStyle(m),
   brushes: labBrushes(m.colours),
-  background: QrBackground(
+  background: QuailBackground(
     brush: SolidBrush(
       m.colours == LabColours.darkPage
           ? const Color(0xFF212121)

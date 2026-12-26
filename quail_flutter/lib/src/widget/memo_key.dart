@@ -4,8 +4,8 @@ import 'package:quail_flutter/src/widget/quail_code.dart';
 
 /// The scene key of [widget] drawn with [logo], and the same key without
 /// the logo's measured artwork (ADR 0031).
-({String key, String base}) memoKeys(QuailCode widget, QrLogo? logo) {
-  String keyOf(QrLogo? l) => sceneKey(
+({Object key, Object base}) memoKeys(QuailCode widget, QrLogo? logo) {
+  Object keyOf(QrLogo? l) => sceneKey(
     data: widget.data,
     options: widget.encodeOptions,
     style: widget.style,

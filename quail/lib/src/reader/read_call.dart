@@ -32,7 +32,7 @@ ReadCall writeReadCall(
     ..setI32('downscale_factor', o.downscaleFactor)
     ..setI32('max_symbols', o.maxSymbols)
     ..setI32('second_chance', _flag(o.secondChance));
-  final hint = o.hiddenModules;
+  final hint = o.hidden;
   if (hint != null && hint.isNotEmpty) {
     options
       ..setPointer('hint_hidden', arena.bytes(hint))

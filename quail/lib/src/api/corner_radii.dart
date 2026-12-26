@@ -1,5 +1,7 @@
+import 'package:quail/src/api/keyed_value.dart';
+
 /// Per-corner radii in modules, given for the top-left finder.
-final class CornerRadii {
+final class CornerRadii with KeyedValue {
   /// Creates radii for each corner.
   const factory({
     double topLeft,
@@ -40,4 +42,7 @@ final class CornerRadii {
 
   /// The radii in order top left, top right, bottom right, bottom left.
   List<double> get values => [topLeft, topRight, bottomRight, bottomLeft];
+
+  @override
+  Object get valueKey => (topLeft, topRight, bottomRight, bottomLeft);
 }

@@ -5,7 +5,7 @@ bool _reported = false;
 
 /// Prints once that codes are drawn as plain squares because the core is
 /// unavailable ([error]). Returns true, so it can run inside an `assert`.
-bool debugReportFallback(CoreUnavailable error) {
+bool debugReportFallback(CoreUnavailableException error) {
   if (!_reported) {
     _reported = true;
     debugPrint(

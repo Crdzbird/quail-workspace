@@ -1,6 +1,6 @@
 # ADR 0028: Findings from ojo
 
-Status: Proposed (2026-11-24)
+Status: Accepted (2026-12-27; proposed 2026-11-24, shipped in 0.0.10 to 0.1.0, confirmed for 1.0 by ADR 0032)
 
 ## Context
 

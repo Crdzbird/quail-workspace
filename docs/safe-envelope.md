@@ -46,7 +46,7 @@ given; a logo needs the code it sits on.
 In debug builds `QrRenderer.geometry` reports a style outside the envelope,
 and `QuailCode` reports what its logo, colours and brushes add. Each
 distinct style and set of reasons is reported once through
-`quailDebugEnvelope`, which prints by default; replace it to route the
+`Quail.onEnvelopeWarning`, which prints by default; replace it to route the
 warnings elsewhere or to silence them. Release builds never check.
 
 ## Beyond the envelope

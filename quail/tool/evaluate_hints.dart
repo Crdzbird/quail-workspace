@@ -2,6 +2,7 @@ import 'dart:io';
 import 'dart:typed_data';
 
 import 'package:quail/quail.dart';
+import 'package:quail/src/reader/code_geometry.dart';
 import 'package:quail/src/reader/frame_hints.dart';
 
 FrameView _pgm(Uint8List bytes) {

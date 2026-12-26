@@ -1,5 +1,7 @@
+import 'package:quail/src/api/keyed_value.dart';
+
 /// An sRGB colour packed as 0xAARRGGBB.
-final class QrColor {
+final class QrColor with KeyedValue {
   /// Creates a colour from a packed 0xAARRGGBB value.
   const factory(int argb) = QrColor._;
 
@@ -28,4 +30,7 @@ final class QrColor {
 
   /// Blue, 0 to 255.
   int get b => argb & 0xFF;
+
+  @override
+  Object get valueKey => argb;
 }

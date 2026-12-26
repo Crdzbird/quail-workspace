@@ -41,7 +41,7 @@ void main() {
             child: QuailCode(
               data: _data,
               style: style,
-              background: const QrBackground(
+              background: const QuailBackground(
                 brush: RadialGradientBrush(
                   colors: [Color(0xFFFFFFFF), Color(0xFFE0F2F1)],
                 ),

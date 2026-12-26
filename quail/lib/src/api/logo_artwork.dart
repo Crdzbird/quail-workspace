@@ -22,12 +22,12 @@ final class LogoArtwork {
     return LogoArtwork._(width: width, height: height, cells: cells);
   }
 
-  /// Cells from RGBA pixels, [width] by [height]: visible where the alpha
+  /// Cells from [rgba] pixels, [width] by [height]: visible where the alpha
   /// is at least [threshold] (0 to 255).
   factory fromRgba(
-    Uint8List rgba,
-    int width,
-    int height, {
+    Uint8List rgba, {
+    required int width,
+    required int height,
     int threshold = 24,
   }) => LogoArtwork(
     width: width,

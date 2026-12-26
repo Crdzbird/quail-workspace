@@ -1,9 +1,9 @@
 part of 'scanner_failure.dart';
 
 /// The device has no camera the source can use.
-final class NoCamera extends ScannerFailure {
+final class CameraMissing extends ScannerFailure {
   /// Creates the failure.
-  const factory() = NoCamera._;
+  const factory() = CameraMissing._;
 
   const new _();
 }

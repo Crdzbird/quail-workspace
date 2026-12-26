@@ -1,7 +1,9 @@
+import 'package:quail/src/api/keyed_value.dart';
+import 'package:quail/src/api/qr_style_key.dart';
 import 'package:quail/src/api/style_types.dart';
 
 /// Everything that shapes the geometry of a code (R3).
-final class QrStyle {
+final class QrStyle with KeyedValue, QrStyleValue {
   /// Creates a style.
   const factory({
     int quietZone,

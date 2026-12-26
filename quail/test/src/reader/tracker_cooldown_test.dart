@@ -71,21 +71,26 @@ Future<void> main() async {
   await useCore();
   test('a code back after the cooldown appears again; once mode', () {
     var clock = Duration.zero;
-    final t = ScanTracker(const QrScanPolicy(lostAfter: 1), now: () => clock);
+    final t = ScanTracker(
+      policy: const QrScanPolicy(lostAfter: 1),
+      now: () => clock,
+    );
     expect(_names(t.add(_frame([_code('a')]))), ['appeared a']);
     expect(_names(t.add(_frame([]))), ['lost a']);
     clock = const Duration(seconds: 5);
     expect(_names(t.add(_frame([_code('a')]))), ['appeared a']);
-    final once = ScanTracker(const QrScanPolicy(once: true));
+    final once = ScanTracker(policy: const QrScanPolicy(once: true));
     expect(_names(once.add(_frame([_code('a'), _code('b')]))), ['appeared a']);
     expect(_names(once.add(_frame([_code('b')]))), isEmpty);
     once.reset();
     expect(_names(once.add(_frame([_code('b')]))), ['appeared b']);
-    final fresh = ScanTracker(const QrScanPolicy());
+    final fresh = ScanTracker(policy: const QrScanPolicy(lostAfter: 1));
     final events = fresh.add(_frame([_code('c')]));
     final code = (events[1] as CodeAppeared).code;
     expect(code.fresh, isTrue);
-    fresh.add(_frame([]));
-    expect(code.fresh, isFalse);
+    final lost = fresh.add(_frame([]));
+    expect(code.fresh, isTrue, reason: 'a snapshot never changes');
+    expect((lost[1] as CodeLost).code.fresh, isFalse);
+    expect((lost[1] as CodeLost).code.key, code.key);
   });
 }

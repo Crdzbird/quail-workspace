@@ -25,7 +25,11 @@ Future<LogoArtwork> artworkCells(
   picture.dispose();
   final bytes = await small.toByteData();
   small.dispose();
-  return LogoArtwork.fromRgba(bytes!.buffer.asUint8List(), across, down);
+  return LogoArtwork.fromRgba(
+    bytes!.buffer.asUint8List(),
+    width: across,
+    height: down,
+  );
 }
 
 /// The height of [logo]'s box as a share of its width.

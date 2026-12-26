@@ -20,6 +20,7 @@ Widget codeView({
 }) {
   Widget painted = Builder(
     builder: (context) => Stack(
+      alignment: Alignment.topLeft,
       fit: StackFit.expand,
       children: [
         RepaintBoundary(
@@ -58,17 +59,40 @@ Widget codeView({
       child: painted,
     );
   }
-  return Semantics(
-    label: widget.label,
-    image: true,
-    container: true,
-    excludeSemantics: true,
-    child: AspectRatio(aspectRatio: scene.width / scene.height, child: painted),
+  return Builder(
+    builder: (context) => Semantics(
+      label: widget.label,
+      textDirection: Directionality.maybeOf(context) ?? TextDirection.ltr,
+      image: true,
+      container: true,
+      excludeSemantics: true,
+      child: AspectRatio(
+        aspectRatio: scene.width / scene.height,
+        child: painted,
+      ),
+    ),
   );
 }
 
+final Expando<bool> _told = Expando('quail error reported');
+
 /// What a [QuailCode] shows without a scene: its error builder's widget
-/// for [error], or nothing.
-Widget emptyView(BuildContext context, QuailCode widget, Object? error) =>
-    (error == null ? null : widget.errorBuilder?.call(context, error)) ??
-    const SizedBox.shrink();
+/// for [error], or nothing. Without an error builder, debug builds print
+/// the error once.
+Widget emptyView(BuildContext context, QuailCode widget, Object? error) {
+  final builder = widget.errorBuilder;
+  if (error == null) {
+    return const SizedBox.shrink();
+  }
+  if (builder != null) {
+    return builder(context, error);
+  }
+  assert(() {
+    if (_told[error] == null) {
+      _told[error] = true;
+      debugPrint('quail: QuailCode could not draw its data: $error');
+    }
+    return true;
+  }(), 'reports the error once');
+  return const SizedBox.shrink();
+}

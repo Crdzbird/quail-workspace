@@ -27,21 +27,21 @@ Future<void> main() async {
     expect(geometry.widthModules, code.size + 8);
   });
 
-  test('shapes, logos and exports report CoreUnavailable', () {
+  test('shapes, logos and exports report CoreUnavailableException', () {
     final code = const QrEncoder().encode('https://example.com/fallback');
     expect(
       () =>
           const QrRenderer(style: QrStyle(silhouette: QrSilhouette.circle))
               .geometry(code),
-      throwsA(isA<CoreUnavailable>()),
+      throwsA(isA<CoreUnavailableException>()),
     );
     expect(
       () => solveLogo(code, const QrLogo(width: 5, height: 5)),
-      throwsA(isA<CoreUnavailable>()),
+      throwsA(isA<CoreUnavailableException>()),
     );
     expect(
       () => const QrRenderer().geometry(code).toSvg(),
-      throwsA(isA<CoreUnavailable>()),
+      throwsA(isA<CoreUnavailableException>()),
     );
   });
 }

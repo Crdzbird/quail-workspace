@@ -13,7 +13,7 @@ Future<void> main() async {
         style: QrStyle(silhouette: QrSilhouette.circle),
       );
       final local = renderer.geometry(code);
-      final remote = await renderer.geometryInIsolate(code);
+      final remote = await renderer.geometryInBackground(code);
       expect(remote.ir, local.ir);
       expect(remote.layers, hasLength(local.layers.length));
     });

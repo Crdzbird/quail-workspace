@@ -22,5 +22,5 @@ QuailCode spiroglyph(String data) => QuailCode(
     silhouetteFit: SilhouetteFit.seamless,
   ),
   brushes: const QuailBrushes(foreground: SolidBrush(Color(0xFF1B2A49))),
-  background: const QrBackground(brush: SolidBrush(Color(0xFFF7F1E3))),
+  background: const QuailBackground(brush: SolidBrush(Color(0xFFF7F1E3))),
 );

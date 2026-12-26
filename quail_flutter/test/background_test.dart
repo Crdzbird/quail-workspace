@@ -32,7 +32,7 @@ void main() {
       frame(
         QuailCode(
           data: _data,
-          background: QrBackground(
+          background: QuailBackground(
             image: await _image(tester, 0xFF202020),
             cornerRadius: 2,
           ),
@@ -55,7 +55,7 @@ void main() {
       frame(
         QuailCode(
           data: _data,
-          background: QrBackground(image: await _image(tester, 0xFF202020)),
+          background: QuailBackground(image: await _image(tester, 0xFF202020)),
           contrast: QrContrastGuard(adjust: false, onReport: (r) => report = r),
         ),
       ),

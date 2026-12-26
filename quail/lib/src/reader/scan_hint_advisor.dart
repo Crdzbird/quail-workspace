@@ -17,13 +17,15 @@ final class ScanHintAdvisor {
 
   final Map<ScanHint, int> _streak = {};
 
+  double? _zoom;
+
   /// The zoom factor suggested by the latest frame, if any.
-  double? zoom;
+  double? get zoom => _zoom;
 
   /// The hints active after [frame].
   Set<ScanHint> add(QrScanFrame frame) {
     final now = frameHints(frame, policy);
-    zoom = now.zoom;
+    _zoom = now.zoom;
     for (final hint in ScanHint.values) {
       _streak[hint] = now.hints.contains(hint) ? (_streak[hint] ?? 0) + 1 : 0;
     }

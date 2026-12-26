@@ -15,5 +15,5 @@ default level M; geometry uses liquid modules.
 
 Isolate overhead is about 70 to 250 us. Guidance in the API docs: call
 `encode` and `geometry` synchronously up to about version 20 (well under
-1 ms on desktop) and use `encodeInIsolate` and `geometryInIsolate` above that
+1 ms on desktop) and use `encodeInBackground` and `geometryInBackground` above that
 or on slower devices. Phone numbers are not measured yet (M11).

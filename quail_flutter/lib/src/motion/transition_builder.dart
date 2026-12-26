@@ -40,9 +40,9 @@ SceneTransition buildTransition({
         to: to.layer(role),
         fromPaint: from == null
             ? null
-            : FadePaint(fromBrushes.of(role), from.bounds),
+            : FadePaint(fromBrushes.fillOf(role), from.bounds),
         toPaint: FadePaint(
-          toBrushes.of(role),
+          toBrushes.fillOf(role),
           to.bounds,
           blendMode: BlendMode.plus,
         ),
@@ -52,11 +52,11 @@ SceneTransition buildTransition({
             role != LayerRole.decoration &&
             role != LayerRole.decorationEdge &&
             sameStyle(role) &&
-            fromBrushes.of(role) == toBrushes.of(role),
+            fromBrushes.fillOf(role) == toBrushes.fillOf(role),
       ),
   };
-  final oldBrush = fromBrushes.of(LayerRole.data);
-  final newBrush = toBrushes.of(LayerRole.data);
+  final oldBrush = fromBrushes.fillOf(LayerRole.data);
+  final newBrush = toBrushes.fillOf(LayerRole.data);
   return SceneTransition(
     from: from,
     to: to,

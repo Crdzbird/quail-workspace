@@ -21,7 +21,7 @@ CoreCalls platformCore() {
   }
   final failure = _failure;
   if (failure != null) {
-    throw CoreUnavailable(failure);
+    throw CoreUnavailableException(failure);
   }
   throw StateError('Call Quail.initialize() before using quail on the web.');
 }
@@ -36,20 +36,25 @@ Future<QuailBackend> _load(Uri scriptUrl, Uri? wasmUrl) async {
   }
 }
 
-/// Loads the module once; later calls return the first result.
+/// Loads the module once; later calls with the same URLs return the first
+/// result, and calls with other URLs throw a [StateError].
 Future<QuailBackend> initializePlatform({
   Uri? scriptUrl,
   Uri? wasmUrl,
   Uri? workerUrl,
 }) {
   final script = Uri.base.resolveUri(scriptUrl ?? Uri.parse('quail.js'));
-  _urls ??= (
+  final urls = (
     script: script,
     wasm: Uri.base.resolveUri(wasmUrl ?? script.resolve('quail.wasm')),
     worker: Uri.base.resolveUri(
       workerUrl ?? script.resolve('quail_reader_worker.js'),
     ),
   );
+  if (_urls != null && _urls != urls) {
+    throw StateError('quail is already initialized with other URLs: $_urls');
+  }
+  _urls = urls;
   return _loading ??= _load(script, wasmUrl);
 }
 

@@ -37,7 +37,7 @@ Future<void> main() async {
     final frame = _styled(const QrStyle(), 'hinted');
     final code = const QrEncoder().encode('hinted');
     final hint = QrReadPipeline([
-      QrReadOptions(hiddenModules: Uint8List(code.size * code.size)),
+      QrReadOptions(hidden: Uint8List(code.size * code.size)),
     ]);
     expect(decodeFrame(frame, pipeline: hint).results.single.text, 'hinted');
     final q = measureFrame(frame);

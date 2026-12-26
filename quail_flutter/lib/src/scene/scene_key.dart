@@ -16,34 +16,16 @@ String _pattern(QrPattern? p) => p == null
 String _eye(EyeStyle e) =>
     '${e.shape.index},${e.radii.values.join('/')},${e.mirror}';
 
-/// A stable text key for every input that changes a scene, so widgets
-/// rebuild geometry only when something relevant changes (R9).
-String sceneKey({
+/// A key for every input that changes a scene, equal exactly when two
+/// scenes would be equal, so widgets rebuild geometry only when something
+/// relevant changes (R9).
+Object sceneKey({
   required String data,
   required EncodeOptions options,
   required QrStyle style,
   required QrLogo? logo,
   required bool autoRaiseEcc,
-}) {
-  final o = options;
-  final s = style;
-  final encode =
-      '${o.ecc.index}|${o.minVersion}|${o.maxVersion}|${o.mask}|'
-      '${o.boostEcc}|${o.eci.index}';
-  final look =
-      '${s.quietZone}|${_module(s.data)}|${s.timingAsData}|'
-      '${_module(s.timing)}|${_eye(s.finderFrame)}|${_eye(s.finderBall)}|'
-      '${_eye(s.alignmentFrame)}|${_eye(s.alignmentBall)}|'
-      '${_shape(s)}|${s.decorationSeed}';
-  final l = logo;
-  final mark = l == null
-      ? '-'
-      : '${l.share}|${l.width}|${l.height}|${l.shape.index}|'
-            '${l.cornerRadius}|'
-            '${l.padding}|${l.centerX}|${l.centerY}|${l.budget}|'
-            '${l.keepAlignment}|$autoRaiseEcc|${l.artwork?.hashCode}';
-  return '$encode#$look#$mark#$data';
-}
+}) => (data, options, style, logo, autoRaiseEcc);
 
 /// A key for the style of one layer, equal when two scenes of the same
 /// version draw that layer identically.

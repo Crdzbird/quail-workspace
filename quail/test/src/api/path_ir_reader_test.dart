@@ -1,6 +1,7 @@
 import 'dart:typed_data';
 
 import 'package:quail/quail.dart';
+import 'package:quail/src/api/qr_geometry.dart';
 import 'package:test/test.dart';
 
 import '../../helpers/core_setup.dart';

@@ -1,8 +1,9 @@
+import 'package:quail/src/api/keyed_value.dart';
 import 'package:quail/src/guard/guard_code.dart';
 import 'package:quail/src/guard/guard_severity.dart';
 
 /// One advisory finding of `ContentGuard`.
-final class GuardFinding {
+final class GuardFinding with KeyedValue {
   /// Creates a finding for [code] with a short [detail].
   const factory(GuardCode code, String detail) = GuardFinding._;
 
@@ -19,4 +20,7 @@ final class GuardFinding {
 
   @override
   String toString() => 'GuardFinding(${code.name}, $detail)';
+
+  @override
+  Object get valueKey => (code, detail);
 }

@@ -15,7 +15,7 @@ const _breathing = QrModuleEffect(
   order: QrEffectOrder.radial,
   look: QrEffectLook.scale,
   spread: 0.5,
-  floor: scannableFloor,
+  floor: QrEffectScannability.scannableFloor,
 );
 
 const _shapes = [
@@ -57,7 +57,10 @@ final class MotionPageState extends State<MotionPage>
     return codeGrid([
       for (final MapEntry(key: name, value: effect) in _effects.entries)
         labelledCode('$name (hold to settle)', _reveal(effect)),
-      labelledCode('breathing, floor $scannableFloor', _reveal(_breathing)),
+      labelledCode(
+        'breathing, floor ${QrEffectScannability.scannableFloor}',
+        _reveal(_breathing),
+      ),
       labelledCode(
         'morph: tap to change',
         QuailCode(

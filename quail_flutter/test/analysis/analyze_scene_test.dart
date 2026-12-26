@@ -2,6 +2,7 @@ import 'dart:ui';
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:quail_flutter/quail_flutter.dart';
+import 'package:quail_flutter/src/analysis/analyze_scene.dart';
 
 void main() {
   final scene = buildScene(data: 'https://example.com/scene');
@@ -34,7 +35,7 @@ void main() {
       scene,
       size: const Size(300, 300),
       brushes: const QuailBrushes(foreground: SolidBrush(Color(0xFFFFFFFF))),
-      background: const QrBackground(brush: SolidBrush(Color(0xFF000000))),
+      background: const QuailBackground(brush: SolidBrush(Color(0xFF000000))),
     );
     expect(report.flags, contains(QrScanFlag.inverted));
   });

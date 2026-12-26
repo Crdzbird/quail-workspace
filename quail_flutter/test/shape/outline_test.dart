@@ -18,7 +18,7 @@ void main() {
             child: QuailCode(
               data: 'shape',
               style: const QrStyle(silhouette: QrSilhouette.circle),
-              background: QrBackground(shape: shape),
+              background: QuailBackground(shape: shape),
             ),
           ),
         ),
@@ -30,8 +30,8 @@ void main() {
     expect(await corner(QrBackgroundShape.outline), lessThan(30));
     expect(await corner(QrBackgroundShape.rectangle), greaterThan(225));
     expect(
-      const QrBackground(shape: QrBackgroundShape.rectangle),
-      isNot(const QrBackground()),
+      const QuailBackground(shape: QrBackgroundShape.rectangle),
+      isNot(const QuailBackground()),
     );
   });
 

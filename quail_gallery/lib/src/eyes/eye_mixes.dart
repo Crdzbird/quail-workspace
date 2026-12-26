@@ -47,7 +47,7 @@ List<(String, QrStyle, QuailBrushes)> eyeMixes() => [
       finderBall: leafEye(1),
     ),
     const QuailBrushes(
-      layers: {
+      fills: {
         LayerRole.finderFrame: SolidBrush(Color(0xFFC62828)),
         LayerRole.finderBall: SolidBrush(Color(0xFF283593)),
       },

@@ -1,5 +1,33 @@
 # Changelog
 
+## 1.0.0
+
+- First stable version. The public API holds until 2.0 (ADR 0032).
+- Breaking:
+  - `TrackedCode` is an immutable snapshot, and `ScanHintAdvisor.zoom` is
+    read only.
+  - `QrContent` is an `abstract base class` apps may extend; a `switch`
+    over it needs a default case.
+  - Moved out of the public API: `readGeometry` (use `QrGeometry.fromIr`),
+    `moduleRoles`, `QrRoles`, `ModuleRole`, the `quailAbi*` functions (use
+    `Quail.abiVersion` and `Quail.hasReader`), `quailDebugEnvelope` (use
+    `Quail.onEnvelopeWarning`), `debugReportEnvelope`, `moduleSize`,
+    `perspectiveRatio`, `sideLengths`, the `result*` helpers,
+    `selectResults`, `QrHomography`, `validIban`, `validBic` and
+    `validBech32`. `CornerSmoother` and `OneEuroFilter` are gone.
+  - Renamed: `SilhouettePlacement.center`, `CoreUnavailableException`,
+    `QrReadOptions.hidden`, `QrEnvelopeWarning`, and `geometryInBackground`,
+    `analyzeInBackground`, `verifyInBackground` and `encodeInBackground`.
+  - `ScanTracker`, `QrRandomizer` and `LogoArtwork.fromRgba` take named
+    parameters; `QrSelection` has no kind constructor.
+- Value equality on style, option and policy types, `QrCode` and
+  `QrContent`.
+- `Quail.initialize` throws a `StateError` when called again with other
+  URLs. SVG and PDF export fill decoration edges like the widget does.
+- Linux: the build hook no longer builds a separate static C library, so
+  it needs no `llvm-ar`; Flutter's standard Linux setup is enough. Tested
+  on arm64 Ubuntu 24.04.
+
 ## 0.1.0-dev.2
 
 - Logos the code wraps (ADR 0031): `QrLogo.artwork`, a `LogoArtwork` of

@@ -1,3 +1,4 @@
+import 'package:quail/internal.dart';
 import 'package:quail/quail.dart';
 import 'package:test/test.dart';
 

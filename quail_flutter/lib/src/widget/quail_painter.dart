@@ -2,7 +2,7 @@ import 'dart:ui' as ui;
 
 import 'package:flutter/rendering.dart';
 import 'package:quail_flutter/src/scene/quail_scene.dart';
-import 'package:quail_flutter/src/widget/qr_background.dart';
+import 'package:quail_flutter/src/widget/quail_background.dart';
 import 'package:quail_flutter/src/widget/quail_brushes.dart';
 import 'package:quail_flutter/src/widget/scene_painting.dart';
 
@@ -29,7 +29,7 @@ final class QuailPainter extends CustomPainter {
   final QuailBrushes brushes;
 
   /// Background configuration.
-  final QrBackground background;
+  final QuailBackground background;
 
   /// Decoded background image, if any.
   final ui.Image? backgroundImage;

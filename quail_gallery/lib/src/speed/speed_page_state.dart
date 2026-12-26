@@ -31,7 +31,7 @@ final class SpeedPageState extends State<SpeedPage> {
     if (results == null) {
       return const Center(child: CircularProgressIndicator());
     }
-    final abi = quailAbiVersion();
+    final abi = Quail.abiVersion;
     return ListView(
       padding: const EdgeInsets.all(16),
       children: [

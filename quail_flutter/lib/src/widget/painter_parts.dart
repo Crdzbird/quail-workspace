@@ -2,14 +2,14 @@ import 'dart:ui' as ui;
 
 import 'package:flutter/rendering.dart';
 import 'package:quail_flutter/src/scene/quail_scene.dart';
-import 'package:quail_flutter/src/widget/qr_background.dart';
+import 'package:quail_flutter/src/widget/quail_background.dart';
 
 /// Paints the background [image] inside [shape], then the contrast [veil].
 void paintBackgroundImage(
   Canvas canvas,
   Path shape,
   QuailScene scene,
-  QrBackground background,
+  QuailBackground background,
   ui.Image? image,
   double veil,
 ) {

@@ -29,10 +29,11 @@
 | [0025](0025-figures-bars-chains-palettes.md) | Codes inside figures, bar and chain modules, palette colours | Accepted |
 | [0026](0026-ring-decoration.md) | Ring decoration around the symbol | Accepted |
 | [0027](0027-random-looks-and-extensions.md) | Random looks, Dart extensions and a browser extension | Accepted |
-| [0028](0028-ojo-findings.md) | Findings from ojo: rings inside the outline, gradients in SVG, padding and seeds of random looks, one return per shader | Proposed |
+| [0028](0028-ojo-findings.md) | Findings from ojo: rings inside the outline, gradients in SVG, padding and seeds of random looks, one return per shader | Accepted |
 | [0029](0029-pattern-styles.md) | Pattern styles: spiroglyphic and related line art over the modules | Accepted |
 | [0030](0030-finder-eye-shapes.md) | Finder eye shapes: squircle, flower, petals, dotted frames and leaf radii | Accepted |
 | [0031](0031-embedded-logos.md) | Logos the code wraps | Accepted |
+| [0032](0032-api-for-1-0.md) | The public API for 1.0 | Accepted |
 
 Measurements recorded so far (M0, release builds, QR-only reader, `-O3`):
 

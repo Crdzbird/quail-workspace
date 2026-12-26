@@ -4,7 +4,6 @@ import 'package:native_toolchain_c/native_toolchain_c.dart';
 import 'package:quail/src/build_hook/build_options.dart';
 import 'package:quail/src/build_hook/platform_flags.dart';
 import 'package:quail/src/build_hook/quail_sources.dart';
-import 'package:quail/src/build_hook/zxing_c_library.dart';
 import 'package:quail/src/build_hook/zxing_manifest.dart';
 
 /// Builds the quail native library from the package sources.
@@ -27,21 +26,14 @@ final class QuailNativeBuild {
     final zxingSources = [
       if (options.reader)
         for (final source in manifest.sourcesFor(options.formats))
-          '${_zxing}src/$source',
+          if (!source.endsWith('.c')) '${_zxing}src/$source',
     ];
     final defines = {
       'QUAIL_WITH_READER': options.reader ? '1' : '0',
       if (options.reader) 'ZXING_INTERNAL': null,
       if (options.reader) ...ZxingManifest.definesFor(options.formats),
+      if (options.reader && !options.cjkCharsets) 'QUAIL_ZUECI_NO_CJK': null,
     };
-    final cSources = ZxingCLibrary.sourcesOf(zxingSources);
-    if (cSources.isNotEmpty) {
-      await ZxingCLibrary(
-        sources: cSources,
-        includes: ['${_zxing}src/libzueci'],
-        defines: {if (!options.cjkCharsets) 'QUAIL_ZUECI_NO_CJK': null},
-      ).run(input, output);
-    }
     final flags = PlatformFlags(os: os, root: input.packageRoot);
     final builder = CBuilder.library(
       name: 'quail',
@@ -49,20 +41,19 @@ final class QuailNativeBuild {
       sources: uniqueNames([
         ...coreSources(input.packageRoot),
         if (options.reader) ...sourcesIn(input.packageRoot, 'reader'),
-        ...zxingSources.where((s) => !s.endsWith('.c')),
+        if (options.reader) ...sourcesIn(input.packageRoot, 'zueci'),
+        ...zxingSources,
       ]),
       includes: [
         'src/c_api',
         'src',
         if (options.reader) '${_zxing}quail',
         if (options.reader) '${_zxing}src',
+        if (options.reader) '${_zxing}src/libzueci',
       ],
       defines: defines,
       flags: [...flags.compile(cpp: true), ...flags.link],
-      libraries: [
-        if (cSources.isNotEmpty) ZxingCLibrary.name,
-        if (os == OS.android || os == OS.linux) 'm',
-      ],
+      libraries: [if (os == OS.android || os == OS.linux) 'm'],
       frameworks: const [],
       std: 'c++20',
       language: Language.cpp,

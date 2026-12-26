@@ -1,7 +1,8 @@
 import 'package:camera/camera.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:quail_camera/quail_camera.dart';
+import 'package:quail_camera/src/camera_frames.dart';
+import 'package:quail_camera/src/camera_lenses.dart';
 import 'package:quail_flutter/quail_flutter.dart';
 
 const _back = CameraDescription(
@@ -100,11 +101,11 @@ void main() {
     );
     expect(
       failureOf(CameraException('CameraAccessDenied', null)),
-      isA<PermissionDenied>(),
+      isA<CameraPermissionDenied>(),
     );
     expect(
       (failureOf(CameraException('CameraAccessDeniedWithoutPrompt', null))!
-              as PermissionDenied)
+              as CameraPermissionDenied)
           .canAsk,
       isFalse,
     );

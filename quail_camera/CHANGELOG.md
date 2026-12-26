@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.0.0
+
+- First stable version.
+- Breaking: only `CameraFrameSource` is exported; the frame and lens helper
+  functions are gone from the public API.
+
 ## 0.1.0-dev.2
 
 - Depends on quail and quail_flutter 0.1.0-dev.2. No change of its own.

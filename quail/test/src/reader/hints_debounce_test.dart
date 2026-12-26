@@ -2,6 +2,7 @@ import 'dart:convert';
 import 'dart:typed_data';
 
 import 'package:quail/quail.dart';
+import 'package:quail/src/reader/code_geometry.dart';
 import 'package:test/test.dart';
 
 import '../../helpers/core_setup.dart';

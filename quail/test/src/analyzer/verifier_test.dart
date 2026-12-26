@@ -42,7 +42,7 @@ Future<void> main() async {
 
   test('verifies on an isolate', () async {
     final geometry = const QrRenderer().geometry(code);
-    final result = await const QrVerifier().verifyInIsolate(
+    final result = await const QrVerifier().verifyInBackground(
       geometry,
       utf8.encode(text),
     );

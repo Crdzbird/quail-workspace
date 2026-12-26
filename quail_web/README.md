@@ -7,8 +7,8 @@ keeps the QR reader off the UI thread.
 
 ```yaml
 dependencies:
-  quail_flutter: ^0.1.0-dev.2
-  quail_web: ^0.1.0-dev.2
+  quail_flutter: ^1.0.0
+  quail_web: ^1.0.0
 ```
 
 Load it once, before the first code is drawn:

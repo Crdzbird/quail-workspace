@@ -36,11 +36,15 @@ Future<void> main() async {
     );
     await run(
       '  encode isolate',
-      () => const QrEncoder().encodeInIsolate(payload),
+      () => const QrEncoder().encodeInBackground(payload),
       100,
     );
     await run('  geometry sync', () async => liquid.geometry(code), 300);
-    await run('  geometry isolate', () => liquid.geometryInIsolate(code), 100);
+    await run(
+      '  geometry isolate',
+      () => liquid.geometryInBackground(code),
+      100,
+    );
     final geometry = liquid.geometry(code);
     await run('  svg sync', () async => geometry.toSvg(), 300);
   }

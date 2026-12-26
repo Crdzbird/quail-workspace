@@ -31,7 +31,7 @@ void main() {
     expect(placed.symbol, isNotNull);
     final centred = QrRenderer(
       style: QrStyle(
-        silhouette: style.silhouette.withPlacement(SilhouettePlacement.centre),
+        silhouette: style.silhouette.withPlacement(SilhouettePlacement.center),
         silhouetteFit: SilhouetteFit.seamless,
       ),
     ).geometry(code);

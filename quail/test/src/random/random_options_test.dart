@@ -20,7 +20,7 @@ Future<void> main() async {
       ),
     );
     for (var s = 0; s < 12; s++) {
-      final look = QrRandomizer(options).look('pins $s', seed: s);
+      final look = QrRandomizer(options: options).look('pins $s', seed: s);
       expect(look.style.data.shape, ModuleShape.chain);
       expect(look.style.finderFrame.shape, EyeShape.rounded);
       expect(look.style.silhouette, QrSilhouette.heart);
@@ -36,7 +36,8 @@ Future<void> main() async {
       logoShare: (min: 0.2, max: 0.2),
       logoShapes: [LogoShape.circle],
     );
-    final look = const QrRandomizer(options).look('hues', seed: 3, logo: true);
+    final look = const QrRandomizer(options: options)
+        .look('hues', seed: 3, logo: true);
     expect(look.logo?.share, 0.2);
     expect(look.logo?.shape, LogoShape.circle);
     final fill = look.colors.fills.first;
@@ -48,7 +49,8 @@ Future<void> main() async {
     var outside = 0;
     var inverted = 0;
     for (var s = 0; s < 40; s++) {
-      final look = const QrRandomizer(anything).look('any $s', seed: s);
+      final look = const QrRandomizer(options: anything)
+          .look('any $s', seed: s);
       expect(look.seed, s);
       outside += look.inside ? 0 : 1;
       inverted += look.colors.inverted ? 1 : 0;

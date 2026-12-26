@@ -2,13 +2,8 @@
 /// tracking, quality hints and overlay geometry. Also exported by `package:quail/quail.dart`.
 library;
 
-export 'src/geometry/corner_smoother.dart' show CornerSmoother;
-export 'src/geometry/one_euro_filter.dart' show OneEuroFilter;
 export 'src/geometry/qr_fit.dart' show QrFit;
-export 'src/geometry/qr_homography.dart' show QrHomography;
 export 'src/geometry/qr_viewport.dart' show QrViewport;
-export 'src/reader/code_geometry.dart'
-    show moduleSize, perspectiveRatio, sideLengths;
 export 'src/reader/frame_decoder.dart' show decodeFrame;
 export 'src/reader/frame_view.dart' show FrameView;
 export 'src/reader/measure_frame.dart' show measureFrame;
@@ -38,8 +33,6 @@ export 'src/reader/scan_events.dart' show scanEvents;
 export 'src/reader/scan_hint.dart' show ScanHint;
 export 'src/reader/scan_hint_advisor.dart' show ScanHintAdvisor;
 export 'src/reader/scan_tracker.dart' show ScanTracker;
-export 'src/reader/select_results.dart'
-    show resultArea, resultCenter, resultKey, selectResults;
 export 'src/reader/tracked_code.dart' show TrackedCode;
 export 'src/source/focus_control.dart' show FocusControl;
 export 'src/source/frame_source.dart' show FrameSource;

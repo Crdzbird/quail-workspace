@@ -73,7 +73,7 @@ final class QrVerifier {
       verify(geometry, utf8.encode(text));
 
   /// Runs [verify] on a short-lived isolate.
-  Future<QrVerification> verifyInIsolate(
+  Future<QrVerification> verifyInBackground(
     QrGeometry geometry,
     List<int> expected,
   ) => runOff(() => verify(geometry, expected));

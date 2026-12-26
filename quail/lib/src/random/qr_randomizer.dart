@@ -7,9 +7,9 @@ import 'package:quail/src/random/roll_look.dart';
 /// Makes random looks for codes, limited by [options] (ADR 0027).
 final class QrRandomizer {
   /// Creates a randomizer.
-  const factory([QrRandomOptions options]) = QrRandomizer._;
+  const factory({QrRandomOptions options}) = QrRandomizer._;
 
-  const new _([this.options = const QrRandomOptions()]);
+  const new _({this.options = const QrRandomOptions()});
 
   /// What the looks may pick.
   final QrRandomOptions options;

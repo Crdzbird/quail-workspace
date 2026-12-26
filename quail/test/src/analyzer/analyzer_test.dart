@@ -82,7 +82,7 @@ Future<void> main() async {
   });
 
   test('analyzes on an isolate', () async {
-    final report = await const QrAnalyzer().analyzeInIsolate(code);
+    final report = await const QrAnalyzer().analyzeInBackground(code);
     expect(report.score, 100);
   });
 }

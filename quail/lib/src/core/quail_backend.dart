@@ -7,6 +7,6 @@ enum QuailBackend {
   wasm,
 
   /// The module could not load: the encoder runs the pure-Dart reference
-  /// encoder and everything else reports `CoreUnavailable`.
+  /// encoder and everything else reports `CoreUnavailableException`.
   dartFallback,
 }

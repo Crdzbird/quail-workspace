@@ -2,7 +2,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:quail_flutter/quail_flutter.dart';
 import 'package:quail_gallery/src/showcase/labelled_code.dart';
 
-const QrBackground _paper = QrBackground(
+const QuailBackground _paper = QuailBackground(
   brush: RadialGradientBrush(colors: [Color(0xFFFFFFFF), Color(0xFFE0F2F1)]),
 );
 

@@ -68,7 +68,7 @@ final class QrModuleEffect {
   /// Share of the transition each module takes, in (0, 1].
   final double spread;
 
-  /// Opacity or scale of a module at the start, in [0, 1].
+  /// Opacity or scale of a module at the start, from 0 to 1.
   final double floor;
 
   /// Easing of each module's progress.

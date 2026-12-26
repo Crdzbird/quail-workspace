@@ -72,7 +72,7 @@ Future<void> main() async {
   test('confirms after consecutive frames and survives jitter', () {
     var clock = Duration.zero;
     final t = ScanTracker(
-      const QrScanPolicy(requireConsecutive: 3, lostAfter: 3),
+      policy: const QrScanPolicy(requireConsecutive: 3, lostAfter: 3),
       now: () => clock,
     );
     final log = <String>[];

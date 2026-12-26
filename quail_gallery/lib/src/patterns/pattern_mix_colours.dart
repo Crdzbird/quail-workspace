@@ -8,7 +8,7 @@ QuailCode _code(
   String name,
   QrStyle style, {
   QuailBrushes brushes = const QuailBrushes(),
-  QrBackground background = const QrBackground(),
+  QuailBackground background = const QuailBackground(),
   bool logo = false,
 }) => QuailCode(
   data: 'https://example.com/mix/${Uri.encodeComponent(name)}',
@@ -69,7 +69,7 @@ List<(String, QuailCode)> patternColourMixes() => [
       'per role',
       _pattern(QrPatternStyle.mandala),
       brushes: const QuailBrushes(
-        layers: {
+        fills: {
           LayerRole.finderFrame: SolidBrush(Color(0xFFC62828)),
           LayerRole.finderBall: SolidBrush(Color(0xFF283593)),
         },
@@ -91,7 +91,7 @@ List<(String, QuailCode)> patternColourMixes() => [
       'dark page',
       _pattern(QrPatternStyle.opArt),
       brushes: const QuailBrushes(foreground: SolidBrush(Color(0xFFFFFFFF))),
-      background: const QrBackground(brush: SolidBrush(Color(0xFF212121))),
+      background: const QuailBackground(brush: SolidBrush(Color(0xFF212121))),
     ),
   ),
   ('spiral, logo', _code('logo', _pattern(QrPatternStyle.spiral), logo: true)),

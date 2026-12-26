@@ -8,8 +8,8 @@ plugin (Android and iOS). `CameraFrameSource` is a `PreviewSource` for
 
 ```yaml
 dependencies:
-  quail_camera: ^0.1.0-dev.2
-  quail_flutter: ^0.1.0-dev.2
+  quail_camera: ^1.0.0
+  quail_flutter: ^1.0.0
 ```
 
 ```dart
@@ -50,7 +50,7 @@ devices without a camera, add to `android/app/src/main/AndroidManifest.xml`:
 ```
 
 The plugin asks for the camera permission when the scanner starts. A
-refusal shows `QuailScanner`'s permission view (`PermissionDenied`).
+refusal shows `QuailScanner`'s permission view (`CameraPermissionDenied`).
 
 iOS: add `NSCameraUsageDescription` to `ios/Runner/Info.plist`. No
 microphone key is needed.

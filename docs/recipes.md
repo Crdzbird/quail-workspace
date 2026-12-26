@@ -77,7 +77,7 @@ QuailCode barsOnGradient(String data, ImageProvider logo) => QuailCode(
     alignmentBall: EyeStyle(shape: EyeShape.circle, mirror: false),
   ),
   brushes: const QuailBrushes(foreground: SolidBrush(Color(0xFFFFFFFF))),
-  background: const QrBackground(
+  background: const QuailBackground(
     brush: LinearGradientBrush(
       colors: [Color(0xFF7B1FA2), Color(0xFFD81B60), Color(0xFFF57C00)],
     ),
@@ -127,14 +127,14 @@ QuailCode goldDots(String data) => QuailCode(
       Color(0xFFFB8C00),
       Color(0xFFFFE0B2),
     ]),
-    layers: {
+    fills: {
       LayerRole.finderFrame: _gold,
       LayerRole.finderBall: _gold,
       LayerRole.alignmentFrame: _gold,
       LayerRole.alignmentBall: _gold,
     },
   ),
-  background: const QrBackground(brush: SolidBrush(Color(0xFF1A1A2E))),
+  background: const QuailBackground(brush: SolidBrush(Color(0xFF1A1A2E))),
 );
 ```
 
@@ -172,7 +172,7 @@ QuailCode roundBadge(String data, ImageProvider logo) => QuailCode(
     decoration: DecorationPattern.rings,
   ),
   brushes: const QuailBrushes(foreground: SolidBrush(Color(0xFFFFFFFF))),
-  background: const QrBackground(brush: SolidBrush(Color(0xFF333333))),
+  background: const QuailBackground(brush: SolidBrush(Color(0xFF333333))),
   logo: QuailLogo(
     image: logo,
     spec: const QrLogo.share(0.25, shape: LogoShape.circle),
@@ -216,7 +216,7 @@ QuailCode spiroglyph(String data) => QuailCode(
     silhouetteFit: SilhouetteFit.seamless,
   ),
   brushes: const QuailBrushes(foreground: SolidBrush(Color(0xFF1B2A49))),
-  background: const QrBackground(brush: SolidBrush(Color(0xFFF7F1E3))),
+  background: const QuailBackground(brush: SolidBrush(Color(0xFFF7F1E3))),
 );
 ```
 

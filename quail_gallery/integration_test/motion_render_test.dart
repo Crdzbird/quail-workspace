@@ -53,7 +53,7 @@ void main() {
                         order: QrEffectOrder.radial,
                         look: QrEffectLook.fadeScale,
                         spread: 0.4,
-                        floor: scannableFloor,
+                        floor: QrEffectScannability.scannableFloor,
                       ),
                       driver: AlwaysStoppedAnimation(t),
                     ),

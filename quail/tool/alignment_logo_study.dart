@@ -2,6 +2,7 @@ import 'dart:io';
 import 'dart:math';
 import 'dart:typed_data';
 
+import 'package:quail/internal.dart';
 import 'package:quail/quail.dart';
 
 const _ppm = 6;

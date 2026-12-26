@@ -23,7 +23,7 @@ final class ScannerSession {
   final StreamController<ScanEvent> events;
 
   /// Turns frames into events.
-  ScanTracker tracker = ScanTracker(const QrScanPolicy());
+  ScanTracker tracker = ScanTracker();
 
   /// Debounces hints.
   ScanHintAdvisor advisor = ScanHintAdvisor();

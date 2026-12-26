@@ -35,8 +35,10 @@ CameraDescription preferredCamera(
 /// The scanner failure for a camera error (ADR 0019), or null when the
 /// error is not about access.
 ScannerFailure? failureOf(CameraException error) => switch (error.code) {
-  'CameraAccessDenied' => const PermissionDenied(),
-  'CameraAccessDeniedWithoutPrompt' => const PermissionDenied(canAsk: false),
+  'CameraAccessDenied' => const CameraPermissionDenied(),
+  'CameraAccessDeniedWithoutPrompt' => const CameraPermissionDenied(
+    canAsk: false,
+  ),
   'CameraAccessRestricted' => const CameraRestricted(),
   _ => null,
 };

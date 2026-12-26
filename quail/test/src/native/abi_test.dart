@@ -1,5 +1,5 @@
-import 'package:quail/quail.dart';
 import 'package:quail/src/api/native_status.dart';
+import 'package:quail/src/native/abi.dart';
 import 'package:test/test.dart';
 
 import '../../helpers/core_setup.dart';

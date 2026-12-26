@@ -9,8 +9,8 @@ import 'package:quail/src/core/native/native_core.dart'
 const int quailAbiMajor = 0;
 
 /// The platform's core. On the web it throws a `StateError` until
-/// `Quail.initialize` has loaded the module, and a `CoreUnavailable` when
-/// the module could not load.
+/// `Quail.initialize` has loaded the module, and a
+/// `CoreUnavailableException` when the module could not load.
 CoreCalls get core => platform.platformCore();
 
 /// Throws a [StateError] when the packed [version] has another ABI major

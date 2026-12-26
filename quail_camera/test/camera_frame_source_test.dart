@@ -81,7 +81,7 @@ void main() {
       ..failCode = 'CameraAccessDeniedWithoutPrompt'
       ..failures = 1;
     final denied = CameraFrameSource(cameras: () async => _cams);
-    await expectLater(denied.start(), throwsA(isA<PermissionDenied>()));
+    await expectLater(denied.start(), throwsA(isA<CameraPermissionDenied>()));
     platform
       ..failCode = 'Other'
       ..failures = 1;
@@ -93,6 +93,6 @@ void main() {
     expect(denied.camera, isNotNull);
     await denied.dispose();
     final none = CameraFrameSource(cameras: () async => const []);
-    await expectLater(none.start(), throwsA(isA<NoCamera>()));
+    await expectLater(none.start(), throwsA(isA<CameraMissing>()));
   });
 }

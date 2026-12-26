@@ -23,13 +23,13 @@ Future<void> main() async {
         outlines: [QrSilhouette.circle],
         outerPadding: padding,
       );
-      final look = QrRandomizer(options).look(_payload, seed: 9);
+      final look = QrRandomizer(options: options).look(_payload, seed: 9);
       expect(look.style.outerPadding, padding);
     }
     for (final padding in [-1, 17]) {
       expect(
         () =>
-            QrRandomizer(QrRandomOptions(outerPadding: padding))
+            QrRandomizer(options: QrRandomOptions(outerPadding: padding))
                 .look(_payload, seed: 9),
         throwsArgumentError,
       );
@@ -48,7 +48,7 @@ Future<void> main() async {
       (388, true),
       for (var s = 0; s < 60; s++) (s * 7919, s.isOdd),
     ]) {
-      final look = const QrRandomizer(options)
+      final look = const QrRandomizer(options: options)
           .look(_payload, seed: seed, logo: logo);
       final code = QrEncoder(options: look.encodeOptions).encode(_payload);
       final g = QrRenderer(style: look.style).geometry(code);

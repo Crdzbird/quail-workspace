@@ -4,7 +4,7 @@ import 'dart:ui';
 import 'package:quail/quail.dart';
 import 'package:quail_flutter/src/analysis/scene_contrast.dart';
 import 'package:quail_flutter/src/scene/quail_scene.dart';
-import 'package:quail_flutter/src/widget/qr_background.dart';
+import 'package:quail_flutter/src/widget/quail_background.dart';
 import 'package:quail_flutter/src/widget/quail_brushes.dart';
 
 /// Device pixels per module when [scene] is drawn at [size] logical pixels
@@ -28,7 +28,7 @@ QrScannabilityReport analyzeScene(
   required Size size,
   double devicePixelRatio = 1,
   QuailBrushes brushes = const QuailBrushes(),
-  QrBackground background = const QrBackground(),
+  QuailBackground background = const QuailBackground(),
   double? imageContrast,
 }) {
   final c = sceneContrast(brushes, background);

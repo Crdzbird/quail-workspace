@@ -1,7 +1,9 @@
+import 'package:quail/src/analyzer/envelope_warning.dart';
 import 'package:quail/src/core/native/native_core.dart'
     if (dart.library.js_interop) 'package:quail/src/core/web/web_core.dart'
     as platform;
 import 'package:quail/src/core/quail_backend.dart';
+import 'package:quail/src/native/abi.dart';
 
 /// Loading the core (ADR 0023).
 abstract final class Quail {
@@ -14,7 +16,8 @@ abstract final class Quail {
   /// Flutter apps call `QuailWeb.ensureInitialized` from `quail_web`
   /// instead, which passes the package's asset URLs. Completes with
   /// [QuailBackend.dartFallback] when the module cannot load; later calls
-  /// return the first result.
+  /// with the same URLs return the first result, and a call with other URLs
+  /// throws a [StateError].
   static Future<QuailBackend> initialize({
     Uri? scriptUrl,
     Uri? wasmUrl,
@@ -27,4 +30,18 @@ abstract final class Quail {
 
   /// The backend in use, or null on the web before [initialize] completes.
   static QuailBackend? get backend => platform.platformBackend();
+
+  /// The packed `(major << 16) | minor` C ABI version of the loaded core.
+  static int get abiVersion => quailAbiVersion();
+
+  /// Whether the loaded core contains the reader; false in apps built with
+  /// the `reader: false` hook option.
+  static bool get hasReader => quailHasReader();
+
+  /// Called in debug builds for each distinct style outside the safe
+  /// envelope (ADR 0022). Replace it to route the warnings elsewhere or to
+  /// silence them; release builds never call it.
+  static QrEnvelopeWarning get onEnvelopeWarning => envelopeWarning;
+
+  static set onEnvelopeWarning(QrEnvelopeWarning to) => envelopeWarning = to;
 }

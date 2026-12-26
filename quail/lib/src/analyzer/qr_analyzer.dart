@@ -56,7 +56,7 @@ final class QrAnalyzer {
   }
 
   /// Runs [analyze] on a short-lived isolate.
-  Future<QrScannabilityReport> analyzeInIsolate(
+  Future<QrScannabilityReport> analyzeInBackground(
     QrCode code, {
     Uint8List? hidden,
     double? contrast,

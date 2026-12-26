@@ -9,5 +9,5 @@ extension QrRandomText on String {
     int seed = 0,
     QrRandomOptions options = const QrRandomOptions(),
     bool logo = false,
-  }) => QrRandomizer(options).look(this, seed: seed, logo: logo);
+  }) => QrRandomizer(options: options).look(this, seed: seed, logo: logo);
 }

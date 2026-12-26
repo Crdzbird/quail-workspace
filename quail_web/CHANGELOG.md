@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.0.0
+
+- First stable version, built from quail 1.0.0.
+
 ## 0.1.0-dev.2
 
 - The module is built from quail 0.1.0-dev.2 (C ABI 0.17, logos that

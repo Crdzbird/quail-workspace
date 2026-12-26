@@ -1,4 +1,5 @@
 import 'package:quail/quail.dart';
+import 'package:quail/src/guard/checksums.dart';
 import 'package:test/test.dart';
 
 void main() {

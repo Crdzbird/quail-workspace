@@ -1,8 +1,10 @@
+import 'package:quail/src/api/keyed_value.dart';
 import 'package:quail/src/api/logo_artwork.dart';
 import 'package:quail/src/api/logo_shape.dart';
+import 'package:quail/src/api/qr_logo_key.dart';
 
 /// A logo placed on a code; sizes in modules (ADR 0015).
-final class QrLogo {
+final class QrLogo with KeyedValue, QrLogoValue {
   /// Creates a logo. A null centre means the centre of the symbol.
   /// [budget] is the share of each block's correction capacity the logo may
   /// use, 0 to 1 (default one half).
@@ -63,10 +65,12 @@ final class QrLogo {
   /// Share of the symbol's width, or null when sized in modules.
   final double? share;
 
-  /// Logo width in modules (1 for a [share] logo, see `forSymbol`).
+  /// Logo width in modules; 1 for a [share] logo, whose size in modules
+  /// comes from `forSymbol`.
   final double width;
 
-  /// Logo height in modules.
+  /// Logo height in modules; for a [share] logo, the height as a share of
+  /// the width.
   final double height;
 
   /// Outline of the logo and its excavation.

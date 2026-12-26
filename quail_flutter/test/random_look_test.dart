@@ -15,7 +15,7 @@ void main() {
         options: QrRandomOptions(colors: QrRandomColors(modes: [mode])),
       );
       expect(look.fill.runtimeType, type);
-      expect(look.brushes.layers[LayerRole.finderFrame], isA<SolidBrush>());
+      expect(look.brushes.fills[LayerRole.finderFrame], isA<SolidBrush>());
     }
   });
 
