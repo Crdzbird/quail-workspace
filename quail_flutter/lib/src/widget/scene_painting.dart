@@ -63,14 +63,15 @@ void paintBackground(
 }
 
 /// Paints the layers of [scene] with [paints] and the [logo] between the
-/// data and the patterns.
+/// data and the patterns, in [tint] when given.
 void paintCode(
   Canvas canvas,
   Size size,
   QuailScene scene,
   List<LayerStrokes> paints,
-  ui.Image? logo,
-) {
+  ui.Image? logo, {
+  Paint? tint,
+}) {
   canvas
     ..save()
     ..scale(size.width / scene.width, size.height / scene.height);
@@ -84,7 +85,7 @@ void paintCode(
       }
     }
     if (under) {
-      paintLogo(canvas, scene, logo);
+      paintLogo(canvas, scene, logo, tint: tint);
     }
   }
   canvas.restore();

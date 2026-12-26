@@ -1,3 +1,4 @@
+import 'package:quail/src/api/logo_artwork.dart';
 import 'package:quail/src/api/logo_shape.dart';
 
 /// A logo placed on a code; sizes in modules (ADR 0015).
@@ -15,6 +16,7 @@ final class QrLogo {
     double? centerY,
     double budget,
     bool keepAlignment,
+    LogoArtwork? artwork,
   }) = QrLogo._;
 
   /// A centred logo [share] of the symbol's width wide (above 0, at most
@@ -28,6 +30,7 @@ final class QrLogo {
     double padding,
     double budget,
     bool keepAlignment,
+    LogoArtwork? artwork,
   }) = QrLogo._share;
 
   const new _({
@@ -40,6 +43,7 @@ final class QrLogo {
     this.centerY,
     this.budget = 0.5,
     this.keepAlignment = true,
+    this.artwork,
   }) : share = null;
 
   const new _share(
@@ -50,6 +54,7 @@ final class QrLogo {
     this.padding = 0.5,
     this.budget = 0.5,
     this.keepAlignment = true,
+    this.artwork,
   }) : width = 1,
        height = aspect,
        centerX = null,
@@ -84,4 +89,8 @@ final class QrLogo {
 
   /// Keep alignment patterns visible under the logo.
   final bool keepAlignment;
+
+  /// Where the artwork shows inside the shape (ADR 0031), or null to
+  /// excavate the whole shape. `QuailLogo` measures it from the image.
+  final LogoArtwork? artwork;
 }

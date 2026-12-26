@@ -30,6 +30,9 @@ extern "C" int32_t qr_logo_solve(int32_t version, int32_t ecc,
         .budget_numerator = options->budget_numerator,
         .budget_denominator = options->budget_denominator,
         .keep_alignment = options->keep_alignment == 1,
+        .artwork = options->artwork,
+        .artwork_width = options->artwork_width,
+        .artwork_height = options->artwork_height,
     };
     quail::solver::LogoSolution solution = quail::solver::SolveLogo(
         version, static_cast<quail::encoder::EccLevel>(ecc), request);

@@ -3,11 +3,37 @@ import 'package:quail_flutter/quail_flutter.dart';
 import 'package:quail_gallery/src/showcase/labelled_code.dart';
 
 const _shares = [0.15, 0.2, 0.25, 0.28];
+const _mark = AssetImage('assets/mark.png');
 
-/// Logos sized as a share of the code's width (R5, ADR 0015): the widget
-/// picks the smallest version and level where each one fits.
+QuailCode _embedded(String name, {bool follow = true, bool tint = false}) =>
+    QuailCode(
+      data: 'https://example.com/logo/$name',
+      style: const QrStyle(
+        data: ModuleStyle(shape: ModuleShape.rounded, scale: 0.9),
+        finderFrame: EyeStyle(shape: EyeShape.squircle),
+        finderBall: EyeStyle(shape: EyeShape.squircle),
+      ),
+      brushes: const QuailBrushes(
+        foreground: LinearGradientBrush(
+          colors: [Color(0xFF22303C), Color(0xFFC4572A)],
+        ),
+      ),
+      logo: QuailLogo(
+        image: _mark,
+        spec: const QrLogo.share(0.3),
+        followArtwork: follow,
+        tint: tint,
+      ),
+    );
+
+/// Logos sized as a share of the code's width (R5, ADR 0015), and logos
+/// the code wraps (ADR 0031): the modules follow the visible artwork, and
+/// a tinted logo takes the code's gradient.
 Widget logoPage() {
   return codeGrid([
+    labelledCode('wraps the artwork', _embedded('wrap')),
+    labelledCode('tinted', _embedded('tint', tint: true)),
+    labelledCode('whole box cleared', _embedded('box', follow: false)),
     for (final share in _shares)
       for (final shape in LogoShape.values)
         labelledCode(

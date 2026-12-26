@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.1.0-dev.2
+
+- Depends on quail and quail_flutter 0.1.0-dev.2. No change of its own.
+
 ## 0.1.0-dev.1
 
 - First version for pub.dev: an example and topics. Depends on `quail` and

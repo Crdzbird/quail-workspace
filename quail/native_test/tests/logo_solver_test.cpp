@@ -101,6 +101,90 @@ TEST(LogoSolver, RefusesFunctionPatternsBudgetAndBadInput) {
             LogoVerdict::kInvalid);
 }
 
+int Count(const std::vector<uint8_t>& mask) {
+  int n = 0;
+  for (const uint8_t m : mask) {
+    n += m;
+  }
+  return n;
+}
+
+bool Within(const std::vector<uint8_t>& inner,
+            const std::vector<uint8_t>& outer) {
+  for (std::size_t i = 0; i < inner.size(); ++i) {
+    if (inner[i] != 0 && outer[i] == 0) {
+      return false;
+    }
+  }
+  return true;
+}
+
+TEST(LogoSolver, OpaqueArtworkExcavatesTheShapeAndNoMore) {
+  const std::vector<uint8_t> opaque(16 * 16, 1);
+  for (const auto shape :
+       {LogoShape::kRect, LogoShape::kRoundedRect, LogoShape::kCircle}) {
+    const LogoRequest plain = Centered(6, 9 * kUnit, shape);
+    LogoRequest art = plain;
+    art.artwork = opaque.data();
+    art.artwork_width = art.artwork_height = 16;
+    LogoRequest bare = plain;
+    bare.padding = 0;
+    const auto with_art = SolveLogo(6, EccLevel::kHigh, art);
+    const auto shape_only = SolveLogo(6, EccLevel::kHigh, plain);
+    const auto unpadded = SolveLogo(6, EccLevel::kHigh, bare);
+    ASSERT_EQ(with_art.verdict, LogoVerdict::kFits);
+    EXPECT_TRUE(Within(with_art.excavated, shape_only.excavated));
+    EXPECT_TRUE(Within(unpadded.excavated, with_art.excavated));
+  }
+}
+
+TEST(LogoSolver, ArtworkWithGapsExcavatesOnlyAroundWhatShows) {
+  const int32_t side = 11 * kUnit;
+  std::vector<uint8_t> half(16 * 16, 0);
+  for (int y = 0; y < 16; ++y) {
+    for (int x = 0; x < 8; ++x) {
+      half[static_cast<std::size_t>((y * 16) + x)] = 1;
+    }
+  }
+  LogoRequest art = Centered(10, side, LogoShape::kRect);
+  art.artwork = half.data();
+  art.artwork_width = art.artwork_height = 16;
+  const auto box =
+      SolveLogo(10, EccLevel::kHigh, Centered(10, side, LogoShape::kRect));
+  const auto left = SolveLogo(10, EccLevel::kHigh, art);
+  ASSERT_EQ(left.verdict, LogoVerdict::kFits);
+  EXPECT_LT(Count(left.excavated), Count(box.excavated));
+  const int size = encoder::SymbolSize(10);
+  const int64_t edge = art.center_x + art.padding;
+  for (int y = 0; y < size; ++y) {
+    for (int x = 0; x < size; ++x) {
+      if (left.excavated[static_cast<std::size_t>((y * size) + x)] != 0) {
+        EXPECT_LT(int64_t{x} * kUnit, edge) << x << "," << y;
+      }
+    }
+  }
+  EXPECT_GT(left.max_width, box.max_width);
+}
+
+TEST(LogoSolver, ArtworkSizesAreChecked) {
+  const std::vector<uint8_t> one(1, 1);
+  LogoRequest missing = Centered(5, 3 * kUnit, LogoShape::kRect);
+  missing.artwork_width = missing.artwork_height = 4;
+  EXPECT_EQ(SolveLogo(5, EccLevel::kHigh, missing).verdict,
+            LogoVerdict::kInvalid);
+  LogoRequest empty = Centered(5, 3 * kUnit, LogoShape::kRect);
+  empty.artwork = one.data();
+  EXPECT_EQ(SolveLogo(5, EccLevel::kHigh, empty).verdict,
+            LogoVerdict::kInvalid);
+  LogoRequest huge = empty;
+  huge.artwork_width = 513;
+  huge.artwork_height = 1;
+  EXPECT_EQ(SolveLogo(5, EccLevel::kHigh, huge).verdict, LogoVerdict::kInvalid);
+  LogoRequest dot = empty;
+  dot.artwork_width = dot.artwork_height = 1;
+  EXPECT_EQ(SolveLogo(5, EccLevel::kHigh, dot).verdict, LogoVerdict::kFits);
+}
+
 TEST(LogoSolver, ReportedMaximumFitsAndSlightlyLargerDoesNot) {
   for (const auto shape :
        {LogoShape::kRect, LogoShape::kRoundedRect, LogoShape::kCircle}) {

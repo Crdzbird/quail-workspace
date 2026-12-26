@@ -2,14 +2,14 @@ import 'dart:ui' as ui;
 
 import 'package:flutter/widgets.dart';
 import 'package:quail_flutter/src/motion/motion_driver.dart';
+import 'package:quail_flutter/src/widget/artwork_resolver.dart';
 import 'package:quail_flutter/src/widget/code_view.dart';
 import 'package:quail_flutter/src/widget/contrast_check.dart';
 import 'package:quail_flutter/src/widget/image_resolver.dart';
 import 'package:quail_flutter/src/widget/quail_code.dart';
 import 'package:quail_flutter/src/widget/scene_memo.dart';
 
-/// State of [QuailCode]: caches the scene, resolves images and runs the
-/// motion.
+/// State of [QuailCode]: caches the scene, resolves images, runs motion.
 final class QuailCodeState extends State<QuailCode>
     with SingleTickerProviderStateMixin {
   /// The scene cache.
@@ -25,9 +25,12 @@ final class QuailCodeState extends State<QuailCode>
   /// The pending image contrast measurement, if any.
   Future<void>? contrast;
 
-  late final ImageResolver _logoResolver = ImageResolver(
-    (image) => setState(() => _logo = image),
-  );
+  /// The logo's measured artwork (ADR 0031).
+  late final ArtworkResolver artwork = ArtworkResolver(_ready);
+  late final ImageResolver _logoResolver = ImageResolver((image) {
+    setState(() => _logo = image);
+    artwork.measure(image, widget.logo);
+  });
   late final ImageResolver _backgroundResolver = ImageResolver((image) {
     setState(() => _background = image);
     contrast = applyImageContrast(
@@ -54,6 +57,7 @@ final class QuailCodeState extends State<QuailCode>
   void _resolve() {
     final config = createLocalImageConfiguration(context);
     _logoResolver.resolve(widget.logo?.image, config);
+    artwork.measure(_logo, widget.logo);
     _backgroundResolver.resolve(widget.background.image, config);
   }
 
@@ -65,29 +69,25 @@ final class QuailCodeState extends State<QuailCode>
 
   @override
   Widget build(BuildContext context) {
-    memo.update(widget, _ready);
+    memo.update(widget, _ready, logo: artwork.specOf(widget.logo));
     final scene = memo.scene;
     motion.sync(
       widget.motion,
       scene,
       widget.brushes,
       reduced: MediaQuery.maybeDisableAnimationsOf(context) ?? false,
+      quiet: memo.quiet,
     );
-    final error = memo.error;
-    if (scene == null) {
-      return (error == null
-              ? null
-              : widget.errorBuilder?.call(context, error)) ??
-          const SizedBox.shrink();
-    }
-    return codeView(
-      widget: widget,
-      scene: scene,
-      motion: motion,
-      background: _background,
-      logo: _logo,
-      veil: _veil,
-    );
+    return scene == null
+        ? emptyView(context, widget, memo.error)
+        : codeView(
+            widget: widget,
+            scene: scene,
+            motion: motion,
+            background: _background,
+            logo: _logo,
+            veil: _veil,
+          );
   }
 
   @override

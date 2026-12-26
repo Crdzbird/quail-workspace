@@ -61,6 +61,9 @@ const CStruct logoOptionsStruct = CStruct('qr_logo_options', [
   CField('budget_numerator', CType.i32),
   CField('budget_denominator', CType.i32),
   CField('keep_alignment', CType.i32),
+  CField('artwork', CType.pointer),
+  CField('artwork_width', CType.i32),
+  CField('artwork_height', CType.i32),
 ]);
 
 /// `qr_logo_result`.

@@ -29,17 +29,23 @@ final class MotionDriver {
   Future<void>? shaders;
 
   /// Applies [motion] and [reduced] motion, then starts a transition when
-  /// [scene] or [brushes] changed.
+  /// [scene] or [brushes] changed. A [quiet] change (a logo's measured
+  /// artwork, ADR 0031) replaces the scene without a transition.
   void sync(
     QuailMotion? motion,
     QuailScene? scene,
     QuailBrushes brushes, {
     required bool reduced,
+    bool quiet = false,
   }) {
     if (motion != null) {
       shaders ??= loadModuleProgram();
     }
     clock.configure(motion, reduced: reduced);
+    if (quiet && scene != null && brushes == _shownBrushes) {
+      _shown = scene;
+      return;
+    }
     update(scene, brushes);
   }
 

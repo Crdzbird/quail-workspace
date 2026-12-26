@@ -95,6 +95,10 @@ extern "C" int LLVMFuzzerTestOneInput(const uint8_t* data, std::size_t size) {
   logo.struct_size = sizeof(logo);
   logo.shape = static_cast<int32_t>(static_cast<uint32_t>(logo.shape) % 3U);
   logo.keep_alignment = pick & 1U;
+  const auto art = Take<std::array<uint8_t, 64>>(data, size);
+  logo.artwork = (pick & 2U) != 0 ? art.data() : nullptr;
+  logo.artwork_width = logo.artwork == nullptr ? 0 : 1 + ((pick >> 3) % 8U);
+  logo.artwork_height = logo.artwork == nullptr ? 0 : 1 + ((pick >> 6) % 8U);
   qr_logo_result result{};
   result.struct_size = sizeof(result);
   qr_buffer* hidden = nullptr;

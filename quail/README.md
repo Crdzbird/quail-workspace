@@ -13,7 +13,7 @@ For widgets and the camera scanner, use
 
 ```yaml
 dependencies:
-  quail: ^0.1.0-dev.1
+  quail: ^0.1.0-dev.2
 ```
 
 The core is compiled from source when your app is built, so the machine
@@ -44,7 +44,9 @@ void main() {
 `toSvg`, `toPdf` and `rasterize` export the code; `QrAnalyzer` says whether
 the styled code should still scan. Styles cover dots, liquid, bar and chain
 modules, line patterns, shaped eyes, outlines from circles to any figure,
-palettes and logos placed from the error correction budget.
+palettes and logos placed from the error correction budget. With
+`QrLogo.artwork` the code wraps the visible part of a logo instead of
+leaving a box around it.
 
 ## Read
 

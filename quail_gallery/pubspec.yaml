@@ -11,10 +11,10 @@ dependencies:
   flutter:
     sdk: flutter
   material_ui: ^1.14.0
-  quail: ^0.1.0-dev.1
-  quail_camera: ^0.1.0-dev.1
-  quail_flutter: ^0.1.0-dev.1
-  quail_web: ^0.1.0-dev.1
+  quail: ^0.1.0-dev.2
+  quail_camera: ^0.1.0-dev.2
+  quail_flutter: ^0.1.0-dev.2
+  quail_web: ^0.1.0-dev.2
 
 dev_dependencies:
   flutter_driver:
@@ -29,3 +29,4 @@ flutter:
   uses-material-design: true
   assets:
     - assets/logo.png
+    - assets/mark.png

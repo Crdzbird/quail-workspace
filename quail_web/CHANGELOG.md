@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.1.0-dev.2
+
+- The module is built from quail 0.1.0-dev.2 (C ABI 0.17, logos that
+  follow their artwork).
+
 ## 0.1.0-dev.1
 
 - First version for pub.dev: a README and an example, with the built
