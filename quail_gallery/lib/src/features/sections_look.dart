@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:quail_gallery/src/features/display_demo.dart';
+import 'package:quail_gallery/src/features/export_demo.dart';
 import 'package:quail_gallery/src/features/feature_section.dart';
 import 'package:quail_gallery/src/features/glyphs_demo.dart';
 import 'package:quail_gallery/src/features/presets_demo.dart';
@@ -78,5 +79,13 @@ List<Widget> lookSections() => [
         'or a Flutter Path; check() says whether each keeps enough ink, a '
         'filled centre and its cell, and glyphSvg exports the result.',
     glyphsDemo(),
+  ),
+  featureSection(
+    18,
+    'Full exports',
+    'codeSvg and codePdf write what QuailCode draws: background, every '
+        'layer in its brush with gradients as real gradients, and the logo '
+        'embedded with its clip and tint.',
+    const ExportDemo(),
   ),
 ];

@@ -2,6 +2,8 @@
 
 ## 1.0.0
 
+- Full exports: `codeSvg` and `codePdf` with gradients and the logo
+  (ADR 0051).
 - Custom shapes: `QuailGlyphCode` and `glyphFromPath` (ADR 0050).
 - `QuailLogo.swissCross` and `QrIcon.swissCross` for Swiss QR-bills
   (ADR 0049).
