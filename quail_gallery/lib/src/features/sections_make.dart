@@ -1,0 +1,33 @@
+import 'package:material_ui/material_ui.dart';
+import 'package:quail_gallery/src/features/brand_demo.dart';
+import 'package:quail_gallery/src/features/export_demo.dart';
+import 'package:quail_gallery/src/features/feature_section.dart';
+import 'package:quail_gallery/src/features/glyphs_demo.dart';
+
+/// Sections of the features about making codes your own, 17 on.
+List<Widget> makeSections() => [
+  featureSection(
+    17,
+    'Custom shapes',
+    'QrGlyph takes your own module and finder ball shapes, from polygons '
+        'or a Flutter Path; check() says whether each keeps enough ink, a '
+        'filled centre and its cell, and glyphSvg exports the result.',
+    glyphsDemo(),
+  ),
+  featureSection(
+    18,
+    'Full exports',
+    'codeSvg and codePdf write what QuailCode draws: background, every '
+        'layer in its brush with gradients as real gradients, and the logo '
+        'embedded with its clip and tint.',
+    const ExportDemo(),
+  ),
+  featureSection(
+    19,
+    'Brand kit',
+    'brandFromLogo reads a logo once and returns a whole look: its colours '
+        'as a gradient fixed to 4.5:1, shapes that echo its outline, a '
+        'tinted ground and the logo wrapped by the code.',
+    brandDemo(),
+  ),
+];

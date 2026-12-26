@@ -2,6 +2,7 @@
 
 ## 1.0.0
 
+- Brand kit: `brandFromLogo` and `QuailBrand` (ADR 0052).
 - Full exports: `codeSvg` and `codePdf` with gradients and the logo
   (ADR 0051).
 - Custom shapes: `QuailGlyphCode` and `glyphFromPath` (ADR 0050).

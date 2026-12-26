@@ -6,6 +6,8 @@ export 'package:quail/quail.dart';
 export 'src/analysis/analyze_scene.dart' show analyzeScene;
 export 'src/analysis/verify_scene.dart' show verifyScene;
 export 'src/batch/scan_batch.dart' show ScanBatch;
+export 'src/brand/brand_from_logo.dart' show brandFromLogo;
+export 'src/brand/quail_brand.dart' show QuailBrand;
 export 'src/brush/image_brush.dart' show ImageBrush;
 export 'src/brush/linear_gradient_brush.dart' show LinearGradientBrush;
 export 'src/brush/palette_brush.dart' show PaletteBrush;

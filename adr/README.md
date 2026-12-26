@@ -53,6 +53,7 @@
 | [0049](0049-payment-and-device-codes.md) | Payment and device codes | Accepted |
 | [0050](0050-custom-shapes.md) | Custom shapes | Accepted |
 | [0051](0051-full-exports.md) | Full exports | Accepted |
+| [0052](0052-brand-kit.md) | Brand kit | Accepted |
 
 Measurements recorded so far (M0, release builds, QR-only reader, `-O3`):
 
