@@ -83,6 +83,8 @@ export 'src/guard/content_guard.dart' show ContentGuard;
 export 'src/guard/guard_code.dart' show GuardCode;
 export 'src/guard/guard_finding.dart' show GuardFinding;
 export 'src/guard/guard_severity.dart' show GuardSeverity;
+export 'src/optimize/qr_payload_optimizer.dart' show QrPayloadOptimizer;
+export 'src/optimize/qr_payload_suggestion.dart' show QrPayloadSuggestion;
 export 'src/random/qr_color_scheme.dart' show QrColorScheme;
 export 'src/random/qr_fill_mode.dart' show QrFillMode;
 export 'src/random/qr_random_colors.dart' show QrRandomColors;

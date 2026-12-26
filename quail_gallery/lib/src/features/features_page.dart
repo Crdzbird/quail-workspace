@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:quail_gallery/src/features/display_demo.dart';
 import 'package:quail_gallery/src/features/feature_section.dart';
+import 'package:quail_gallery/src/features/smaller_demo.dart';
 import 'package:quail_gallery/src/features/strings_demo.dart';
 import 'package:quail_gallery/src/features/vision_demo.dart';
 
@@ -38,6 +39,14 @@ Widget featuresPage() => ListView(
           'in on small codes and lights dim ones by itself. Try it on the '
           'Scanner tab, which turns both on.',
       const SizedBox.shrink(),
+    ),
+    featureSection(
+      6,
+      'Smaller codes',
+      'QrPayloadOptimizer writes a payload the cheapest way with the same '
+          'meaning, so the code needs fewer modules or holds more error '
+          'correction.',
+      smallerDemo(),
     ),
   ],
 );

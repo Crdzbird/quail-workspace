@@ -40,6 +40,7 @@
 | [0036](0036-localized-scanner.md) | Localized scanner | Accepted |
 | [0037](0037-colour-blind-checks.md) | Colour-blind checks | Accepted |
 | [0038](0038-auto-zoom-and-torch.md) | Auto zoom and torch | Accepted |
+| [0039](0039-smaller-codes.md) | Smaller codes | Accepted |
 
 Measurements recorded so far (M0, release builds, QR-only reader, `-O3`):
 

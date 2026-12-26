@@ -2,6 +2,7 @@
 
 ## 1.0.0
 
+- Smaller codes: `QrPayloadOptimizer` and `QrPayloadSuggestion` (ADR 0039).
 - `QrHintPolicy.autoZoom` and `autoTorch` (ADR 0038).
 - `QrStyleFixer` fixes a risky style with the smallest changes it finds,
   until the analyzer says ok, and lists them (ADR 0033).
