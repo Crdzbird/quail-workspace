@@ -1,0 +1,16 @@
+import 'package:material_ui/material_ui.dart';
+import 'package:quail_gallery/src/features/feature_section.dart';
+import 'package:quail_gallery/src/features/shares_demo.dart';
+
+/// Sections of the final round's features 51 to 53.
+List<Widget> waveISections() => [
+  featureSection(
+    51,
+    'Shared-secret codes',
+    'shareSecret splits a payload into codes by Shamir secret sharing over '
+        'GF(256): any threshold of them restore it with combineShares, '
+        'fewer reveal nothing, and a checksum and a tag catch a damaged or '
+        'forged share.',
+    const SharesDemo(),
+  ),
+];
