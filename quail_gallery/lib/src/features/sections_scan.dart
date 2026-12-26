@@ -3,6 +3,7 @@ import 'package:quail_flutter/quail_flutter.dart';
 import 'package:quail_gallery/src/features/actions_demo.dart';
 import 'package:quail_gallery/src/features/anywhere_demo.dart';
 import 'package:quail_gallery/src/features/batch_demo.dart';
+import 'package:quail_gallery/src/features/damage_demo.dart';
 import 'package:quail_gallery/src/features/feature_section.dart';
 
 /// Sections of the features about scanning and content, 10 on.
@@ -38,5 +39,13 @@ List<Widget> scanSections() => [
         'join Wi-Fi, save a vCard or an iCalendar event. Links come with '
         'a safety preview that flags common phishing tricks.',
     actionsDemo(),
+  ),
+  featureSection(
+    14,
+    'Damage map',
+    'QrDamageMap weighs every module: finders most, data by the share of '
+        "its block's correction it uses. scratchTest blots a rendered code "
+        'until it stops reading.',
+    damageDemo(),
   ),
 ];
