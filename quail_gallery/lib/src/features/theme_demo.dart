@@ -18,12 +18,19 @@ Widget _themed(String name, Color surface) => ColoredBox(
   color: surface,
   child: Padding(
     padding: const EdgeInsets.all(12),
-    child: QuailTheme(
-      data: QuailThemeData.fromColors(
-        primary: const Color(0xFF3D7BFD),
-        surface: surface,
+    child: DefaultTextStyle.merge(
+      style: TextStyle(
+        color: surface.computeLuminance() < 0.3
+            ? const Color(0xFFF1F3F5)
+            : const Color(0xFF1B1F24),
       ),
-      child: labelledCode(name, const QuailCode(data: 'https://example.com')),
+      child: QuailTheme(
+        data: QuailThemeData.fromColors(
+          primary: const Color(0xFF3D7BFD),
+          surface: surface,
+        ),
+        child: labelledCode(name, const QuailCode(data: 'https://example.com')),
+      ),
     ),
   ),
 );
