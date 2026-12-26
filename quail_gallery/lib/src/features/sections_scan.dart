@@ -1,0 +1,42 @@
+import 'package:material_ui/material_ui.dart';
+import 'package:quail_flutter/quail_flutter.dart';
+import 'package:quail_gallery/src/features/actions_demo.dart';
+import 'package:quail_gallery/src/features/anywhere_demo.dart';
+import 'package:quail_gallery/src/features/batch_demo.dart';
+import 'package:quail_gallery/src/features/feature_section.dart';
+
+/// Sections of the features about scanning and content, 10 on.
+List<Widget> scanSections() => [
+  featureSection(
+    10,
+    'More symbologies',
+    'This gallery is built with the formats define, so its scanner also '
+        'reads Data Matrix, Aztec and PDF417. compiledFormats() says what '
+        'a build reads: ${compiledFormats().map((f) => f.label).join(', ')}.',
+    const SizedBox.shrink(),
+  ),
+  featureSection(
+    11,
+    'Batch scanning',
+    'QrBatch keeps each code once with a count and times, and exports '
+        'CSV that is safe to open in a spreadsheet; ScanBatch fills one '
+        'from the scanner.',
+    const BatchDemo(),
+  ),
+  featureSection(
+    12,
+    'Scan from anywhere',
+    'scanImage reads any encoded image: a file, a drop, the clipboard or '
+        'the share sheet. On the web, QuailWeb.pageImages() hands over '
+        'images pasted into or dropped onto the page.',
+    const AnywhereDemo(),
+  ),
+  featureSection(
+    13,
+    'Content actions',
+    'actionsFor turns a scanned code into what to offer: open, call, '
+        'join Wi-Fi, save a vCard or an iCalendar event. Links come with '
+        'a safety preview that flags common phishing tricks.',
+    actionsDemo(),
+  ),
+];

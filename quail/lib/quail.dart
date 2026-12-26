@@ -4,6 +4,11 @@
 library;
 
 export 'reader.dart';
+export 'src/actions/qr_action.dart' show QrAction;
+export 'src/actions/qr_action_kind.dart' show QrActionKind;
+export 'src/actions/qr_actions.dart' show actionsFor;
+export 'src/actions/qr_link_check.dart' show QrLinkCheck;
+export 'src/actions/qr_link_risk.dart' show QrLinkRisk;
 export 'src/analyzer/envelope_warning.dart' show QrEnvelopeWarning;
 export 'src/analyzer/qr_analyzer.dart' show QrAnalyzer;
 export 'src/analyzer/qr_camera.dart' show QrCamera;

@@ -2,6 +2,8 @@
 
 ## 1.0.0
 
+- Content actions: `actionsFor`, `QrAction`, and `QrLinkCheck` link safety
+  previews (ADR 0046).
 - Batch scanning: `QrBatch` and `QrBatchEntry`, with CSV export safe for
   spreadsheets (ADR 0044).
 - More symbologies: `compiledFormats()`, `QrReadOptions.withFormats` and

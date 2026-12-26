@@ -47,6 +47,7 @@
 | [0043](0043-more-symbologies.md) | More symbologies | Accepted |
 | [0044](0044-batch-scanning.md) | Batch scanning | Accepted |
 | [0045](0045-scan-from-anywhere.md) | Scan from anywhere | Accepted |
+| [0046](0046-content-actions.md) | Content actions | Accepted |
 
 Measurements recorded so far (M0, release builds, QR-only reader, `-O3`):
 
