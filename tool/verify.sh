@@ -159,12 +159,14 @@ check_apk() {
 
 android() {
   [ -f quail_web/assets/quail.wasm ] || tool/build_wasm.sh
-  step "Android release with the reader"
+  cp quail_gallery/pubspec.yaml "$work/pubspec.keep"
+  trap 'cp "$work/pubspec.keep" quail_gallery/pubspec.yaml' EXIT
+  step "Android release with the reader, default formats"
+  sed -i.bak 's/^      formats: .*/      formats: []/' quail_gallery/pubspec.yaml
+  rm quail_gallery/pubspec.yaml.bak
   inside quail_gallery flutter build apk --release
   check_apk reader
   step "Android release without the reader"
-  cp quail_gallery/pubspec.yaml "$work/pubspec.keep"
-  trap 'cp "$work/pubspec.keep" quail_gallery/pubspec.yaml' EXIT
   sed -i.bak 's/^      formats: .*/      reader: false/' quail_gallery/pubspec.yaml
   rm quail_gallery/pubspec.yaml.bak
   grep -q '^      reader: false' quail_gallery/pubspec.yaml
