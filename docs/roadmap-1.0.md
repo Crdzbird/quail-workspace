@@ -68,6 +68,27 @@ order, smaller first, built on one branch in the same way as the first
 | 45 | Hidden watermark | A second, invisible message in the module shapes that only quail reads | [ADR 0078](../adr/0078-hidden-watermark.md) |
 | 46 | Copy detection | A fine noise patch that tells an original print from a photocopy | [ADR 0079](../adr/0079-copy-detection.md) |
 
+## Final round
+
+Also on 2026-12-26 the owner chose a final 12, again aimed at things QR
+libraries do not usually offer, built on the same branch as the second
+wave and checked with it in one pull request.
+
+| # | Feature | What it is | Record |
+|---|---|---|---|
+| 47 | Craft patterns | LEGO, cross-stitch and pixel-block plans of a code with a parts list | Not yet |
+| 48 | Colour-in codes | A colouring page that becomes a working code once the marked cells are filled | Not yet |
+| 49 | Paper backup | A file printed across pages of codes with parity, restorable with a page lost | Not yet |
+| 50 | Phone test card | A printable chart that measures what a phone's camera can still read | Not yet |
+| 51 | Shared-secret codes | A payload split into n codes where any k read it and fewer reveal nothing | Not yet |
+| 52 | Overlay codes | Two transparent prints that look like noise alone and show a code stacked | Not yet |
+| 53 | Invisible screen codes | Two flickering frames that look grey to people while a camera reads the code | Not yet |
+| 54 | Code restoration | A clean, exact replacement rebuilt from a photo of a damaged code | Not yet |
+| 55 | X-ray view | An annotated picture of a code's structure | Not yet |
+| 56 | Code diff | Which modules changed between two versions of a code | Not yet |
+| 57 | Sound twin | The payload as a short sound played with the code | Not yet |
+| 58 | Tiling patterns | Seamless fabric or wallpaper patterns where every tile is a readable code | Not yet |
+
 ## Left for later
 
 - Animated SVG and Lottie exports (ADR 0059): the shader's per-module
