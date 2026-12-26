@@ -3,9 +3,16 @@
 /// forgery (ADR 0054); `QrRotatingCode` makes codes that expire every few
 /// seconds (ADR 0055); `QrSealer` seals a payload so only one
 /// `QrRecipient` can open it (ADR 0069); `QrHandshake` lets two phones
-/// exchange payloads offline by scanning each other's codes (ADR 0075).
+/// exchange payloads offline by scanning each other's codes (ADR 0075);
+/// `copyProtect` and `checkCopy` tell an original print from a copy
+/// (ADR 0079).
 library;
 
+export 'src/check_copy.dart' show checkCopy;
+export 'src/copy_protect.dart' show copyProtect;
+export 'src/qr_copy_check.dart' show QrCopyCheck;
+export 'src/qr_copy_code.dart' show QrCopyCode;
+export 'src/qr_copy_verdict.dart' show QrCopyVerdict;
 export 'src/qr_handshake.dart' show QrHandshake;
 export 'src/qr_handshake_failure.dart' show QrHandshakeFailure;
 export 'src/qr_handshake_step.dart' show QrHandshakeStep;

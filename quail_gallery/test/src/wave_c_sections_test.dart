@@ -26,5 +26,8 @@ void main() {
     expect(find.textContaining('38. Nested'), findsOneWidget);
     expect(find.text('far: quail'), findsOneWidget);
     expect(find.text('close: quail_flutter'), findsOneWidget);
+    expect(find.textContaining('46. Copy'), findsOneWidget);
+    expect(find.textContaining('patch, print: original'), findsOneWidget);
+    expect(find.textContaining('patch, copy: copy'), findsOneWidget);
   });
 }
