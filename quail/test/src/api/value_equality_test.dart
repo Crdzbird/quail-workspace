@@ -3,6 +3,8 @@ import 'dart:typed_data';
 import 'package:quail/quail.dart';
 import 'package:test/test.dart';
 
+import '../../helpers/core_setup.dart';
+
 void _same(Object a, Object b) {
   expect(a, b);
   expect(a.hashCode, b.hashCode);
@@ -14,7 +16,8 @@ void _each<T extends Object>(T base, List<T> changed) {
   }
 }
 
-void main() {
+Future<void> main() async {
+  await useCore();
   test('equal values are equal and hash alike', () {
     _same(const QrColor(0xFF112233), const QrColor(0xFF112233));
     _same(const QrStyle(), const QrStyle());

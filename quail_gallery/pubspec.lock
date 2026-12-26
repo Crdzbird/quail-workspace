@@ -330,28 +330,28 @@ packages:
       path: "../quail"
       relative: true
     source: path
-    version: "0.1.0-dev.2"
+    version: "1.0.0"
   quail_camera:
     dependency: "direct main"
     description:
       path: "../quail_camera"
       relative: true
     source: path
-    version: "0.1.0-dev.2"
+    version: "1.0.0"
   quail_flutter:
     dependency: "direct main"
     description:
       path: "../quail_flutter"
       relative: true
     source: path
-    version: "0.1.0-dev.2"
+    version: "1.0.0"
   quail_web:
     dependency: "direct main"
     description:
       path: "../quail_web"
       relative: true
     source: path
-    version: "0.1.0-dev.2"
+    version: "1.0.0"
   record_use:
     dependency: transitive
     description:
