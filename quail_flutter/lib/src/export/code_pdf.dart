@@ -2,12 +2,12 @@ import 'dart:convert';
 import 'dart:typed_data';
 
 import 'package:flutter/painting.dart';
+import 'package:quail/internal.dart';
 import 'package:quail/quail.dart';
 import 'package:quail_flutter/src/brush/palette_brush.dart';
 import 'package:quail_flutter/src/brush/solid_brush.dart';
 import 'package:quail_flutter/src/export/export_plan.dart';
 import 'package:quail_flutter/src/export/pdf_logo.dart';
-import 'package:quail_flutter/src/export/pdf_objects.dart';
 import 'package:quail_flutter/src/export/pdf_paints.dart';
 import 'package:quail_flutter/src/export/pdf_path.dart';
 import 'package:quail_flutter/src/widget/quail_code.dart';

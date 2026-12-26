@@ -1,10 +1,10 @@
 import 'dart:typed_data';
 import 'dart:ui' as ui;
 
+import 'package:quail/internal.dart';
 import 'package:quail/quail.dart';
 import 'package:quail_flutter/src/export/export_plan.dart';
 import 'package:quail_flutter/src/export/logo_mask.dart';
-import 'package:quail_flutter/src/export/pdf_objects.dart';
 import 'package:quail_flutter/src/export/pdf_path.dart';
 
 String _shape(QrLogo spec, ui.Rect r) => switch (spec.shape) {

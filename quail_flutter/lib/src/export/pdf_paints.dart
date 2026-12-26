@@ -1,10 +1,10 @@
 import 'package:flutter/painting.dart';
+import 'package:quail/internal.dart';
 import 'package:quail_flutter/src/brush/even_stops.dart';
 import 'package:quail_flutter/src/brush/linear_gradient_brush.dart';
 import 'package:quail_flutter/src/brush/qr_brush.dart';
 import 'package:quail_flutter/src/brush/radial_gradient_brush.dart';
 import 'package:quail_flutter/src/brush/solid_brush.dart';
-import 'package:quail_flutter/src/export/pdf_objects.dart';
 
 String _rgb(Color c) =>
     '${c.r.toStringAsFixed(3)} ${c.g.toStringAsFixed(3)} '

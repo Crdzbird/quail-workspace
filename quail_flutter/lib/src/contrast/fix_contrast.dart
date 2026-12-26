@@ -19,11 +19,9 @@ Color fixContrast(Color color, Color background, {double minimum = 4.5}) {
   for (var i = 0; i < 24; i++) {
     final mid = (low + high) / 2;
     final mixed = Color.lerp(color, target, mid)!;
-    if (contrastRatio(mixed, background) >= minimum) {
-      high = mid;
-    } else {
-      low = mid;
-    }
+    (low, high) = contrastRatio(mixed, background) >= minimum
+        ? (low, mid)
+        : (mid, high);
   }
   return Color.lerp(color, target, high)!;
 }

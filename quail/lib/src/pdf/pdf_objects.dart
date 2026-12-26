@@ -1,8 +1,9 @@
 import 'dart:convert';
 import 'dart:typed_data';
 
-/// A minimal PDF 1.4 file builder (ADR 0051): numbered objects, optional
-/// uncompressed streams, a cross-reference table and a trailer.
+/// A minimal PDF 1.4 file builder (ADR 0051, ADR 0058): numbered
+/// objects, optional uncompressed streams, a cross-reference table and a
+/// trailer.
 final class PdfObjects {
   /// Creates an empty file.
   factory() = PdfObjects._;
