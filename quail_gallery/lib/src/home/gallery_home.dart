@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:quail_gallery/src/eyes/eyes_page.dart';
+import 'package:quail_gallery/src/fix/fix_page.dart';
 import 'package:quail_gallery/src/lab/pattern_lab.dart';
 import 'package:quail_gallery/src/patterns/pattern_mix_page.dart';
 import 'package:quail_gallery/src/patterns/patterns_page.dart';
@@ -11,8 +12,7 @@ import 'package:quail_gallery/src/speed/speed_page.dart';
 
 /// Tabs for recipes, random looks, patterns and their combinations, the
 /// pattern lab, eye shapes, the shape matrix, fills, outlines, decoration,
-/// logos, motion, the scanner and a speed
-/// test.
+/// logos, fixes and print sizes, motion, the scanner and a speed test.
 final class GalleryHome extends StatelessWidget {
   /// Creates the home screen.
   const factory({Key? key}) = GalleryHome._;
@@ -22,7 +22,7 @@ final class GalleryHome extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return DefaultTabController(
-      length: 14,
+      length: 15,
       child: Scaffold(
         appBar: AppBar(
           title: const Text('quail gallery'),
@@ -40,6 +40,7 @@ final class GalleryHome extends StatelessWidget {
               Tab(text: 'Outlines'),
               Tab(text: 'Decoration'),
               Tab(text: 'Logo'),
+              Tab(text: 'Fix'),
               Tab(text: 'Motion'),
               Tab(text: 'Scanner'),
               Tab(text: 'Speed'),
@@ -59,6 +60,7 @@ final class GalleryHome extends StatelessWidget {
             outlinesPage(),
             decorationPage(),
             logoPage(),
+            fixPage(),
             motionPage(),
             scannerPage(),
             const SpeedPage(),

@@ -182,6 +182,11 @@ device() {
     inside quail_gallery flutter test "integration_test/${t}_test.dart" \
       -d "$QUAIL_DEVICE"
   done
+  if xcrun simctl list devices 2>/dev/null | grep -q "$QUAIL_DEVICE"; then
+    inside quail_gallery flutter test integration_test/motion_perf_test.dart \
+      -d "$QUAIL_DEVICE"
+    return
+  fi
   inside quail_gallery flutter drive --profile --no-dds \
     --driver=test_driver/perf_driver.dart \
     --target=integration_test/motion_perf_test.dart -d "$QUAIL_DEVICE"
