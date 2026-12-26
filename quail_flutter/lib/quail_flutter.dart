@@ -105,6 +105,7 @@ export 'src/scanner/strings/scanner_strings.dart' show ScannerStrings;
 export 'src/scanner/window_shape.dart' show WindowShape;
 export 'src/scene/quail_scene.dart' show QuailScene;
 export 'src/scene/scene_builder.dart' show buildScene, buildSceneInBackground;
+export 'src/screen/quail_screen_code.dart' show QuailScreenCode;
 export 'src/shape/silhouette_from_path.dart' show silhouetteFromPath;
 export 'src/sticker/sticker_guard.dart' show StickerGuard;
 export 'src/stream/quail_data_stream.dart' show QuailDataStream;

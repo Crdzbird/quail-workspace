@@ -25,6 +25,19 @@ void main() {
     expect(find.text('half a subpixel off: nothing reads'), findsOneWidget);
     expect(find.textContaining('51. Shared-secret codes'), findsOneWidget);
     expect(find.textContaining('reveal nothing'), findsWidgets);
+    expect(find.textContaining('53. Invisible screen codes'), findsOneWidget);
+    await tester.ensureVisible(find.text('Simulate a camera'));
+    await tester.tap(find.text('Simulate a camera'));
+    await tester.pump();
+    expect(find.textContaining('0 levels of residue'), findsOneWidget);
+    expect(find.textContaining('90 Hz screen, reads: https://pub'), findsOne);
+    expect(find.textContaining('120 Hz screen, reads: nothing'), findsOne);
+    await tester.tap(find.text('Start flicker'));
+    await tester.pump(const Duration(microseconds: 8333));
+    await tester.pump(const Duration(microseconds: 8333));
+    expect(tester.takeException(), isNull);
+    await tester.tap(find.text('Stop flicker'));
+    await tester.pump();
     for (final i in [5, 2, 4]) {
       await tester.ensureVisible(find.text('Share $i of 5'));
       await tester.tap(find.text('Share $i of 5'));
