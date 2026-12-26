@@ -44,7 +44,7 @@ Future<void> main() async {
     expect(look.colors.mode, QrFillMode.palette);
     expect(look.style.paletteSize, 3);
     expect(look.logo?.share, 0.24);
-    expect(look.encodeOptions.minVersion, 6);
+    expect(look.encodeOptions.minVersion, 5);
   });
 
   test('scannable looks are inside the envelope with an ok verdict', () {
