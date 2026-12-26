@@ -15,5 +15,6 @@ void main() {
     await tester.pumpAndSettle();
     expect(tester.takeException(), isNull);
     expect(find.textContaining('32. Eco codes'), findsOneWidget);
+    expect(find.textContaining('33. Fingerprint art'), findsOneWidget);
   });
 }
