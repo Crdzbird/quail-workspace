@@ -74,6 +74,7 @@ final class ScannerController with WidgetsBindingObserver {
       _commands.session.advisor = ScanHintAdvisor(policy: policy);
 
   /// Reads only inside [crop] (frame pixels) and keeps what [keep] accepts.
+  /// `QuailScanner` sets this from its window on every build.
   void setWindow(QrRect? crop, {bool Function(QrReadResult result)? keep}) =>
       _commands.session
         ..crop = crop

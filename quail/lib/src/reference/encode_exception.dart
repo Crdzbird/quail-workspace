@@ -1,6 +1,7 @@
 import 'package:quail/src/reference/encode_error_code.dart';
 
-/// Thrown by the reference encoder when it cannot encode an input.
+/// Thrown when an input cannot be encoded, by `QrEncoder` and by the
+/// reference encoder.
 final class EncodeException implements Exception {
   /// Creates an exception. The bit counts are set for
   /// [EncodeErrorCode.capacityExceeded].

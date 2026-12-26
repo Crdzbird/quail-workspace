@@ -16,7 +16,8 @@ abstract final class Quail {
   /// Flutter apps call `QuailWeb.ensureInitialized` from `quail_web`
   /// instead, which passes the package's asset URLs. Completes with
   /// [QuailBackend.dartFallback] when the module cannot load; later calls
-  /// return the first result.
+  /// with the same URLs return the first result, and a call with other URLs
+  /// throws a [StateError].
   static Future<QuailBackend> initialize({
     Uri? scriptUrl,
     Uri? wasmUrl,

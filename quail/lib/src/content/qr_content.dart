@@ -1,3 +1,4 @@
+import 'package:quail/src/api/keyed_value.dart';
 import 'package:quail/src/content/contact_format.dart';
 import 'package:quail/src/content/field_codec.dart';
 import 'package:quail/src/content/malformed_reason.dart';
@@ -25,12 +26,16 @@ part 'wifi_content.dart';
 /// Apps may add their own kinds by extending this class and registering a
 /// `ContentParser` for them. New built-in kinds may come in minor versions,
 /// so a `switch` over contents needs a default case (ADR 0032).
-abstract base class QrContent {
+abstract base class QrContent with KeyedValue {
   /// Lets subclasses be constant.
   const new();
 
   /// The payload text, escaped for the format.
   String toPayload();
+
+  /// Two contents of the same type are equal when their payloads are.
+  @override
+  Object get valueKey => toPayload();
 }
 
 String _query(Map<String, String?> params) {

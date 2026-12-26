@@ -1,9 +1,8 @@
-import 'package:meta/meta.dart';
+import 'package:quail/src/api/keyed_value.dart';
 
 /// Thresholds and debouncing of scan hints (R18). Defaults come from the
 /// generated corpus (benchmarks/reader-m7.md).
-@immutable
-final class QrHintPolicy {
+final class QrHintPolicy with KeyedValue {
   /// Creates a policy.
   const factory({
     double minModulePixels,
@@ -56,4 +55,17 @@ final class QrHintPolicy {
 
   /// Frames a condition must hold before its hint shows.
   final int holdFrames;
+
+  @override
+  Object get valueKey => (
+    minModulePixels,
+    targetModulePixels,
+    maxCodeShare,
+    maxPerspective,
+    minBrightness,
+    minContrast,
+    maxGlare,
+    minSharpness,
+    holdFrames,
+  );
 }

@@ -1,7 +1,8 @@
+import 'package:quail/src/api/keyed_value.dart';
 import 'package:quail/src/api/module_shape.dart';
 
 /// Style of a module layer. Sizes are in modules.
-final class ModuleStyle {
+final class ModuleStyle with KeyedValue {
   /// Creates a style; [scale] is 0 (exclusive) to 1 and [radius] 0 to 0.5.
   const factory({ModuleShape shape, double scale, double radius}) =
       ModuleStyle._;
@@ -20,4 +21,7 @@ final class ModuleStyle {
 
   /// Corner radius in modules.
   final double radius;
+
+  @override
+  Object get valueKey => (shape, scale, radius);
 }

@@ -1,12 +1,12 @@
 import 'dart:typed_data';
 
-import 'package:meta/meta.dart';
+import 'package:quail/src/api/keyed_value.dart';
 import 'package:quail/src/reader/qr_binarizer.dart';
 import 'package:quail/src/reader/qr_format.dart';
+import 'package:quail/src/reader/qr_read_options_key.dart';
 
 /// Settings of one reader pass, mapped onto zxing-cpp v3.2.2 (R15).
-@immutable
-final class QrReadOptions {
+final class QrReadOptions with KeyedValue, QrReadOptionsValue {
   /// Creates options.
   const factory({
     Set<QrFormat> formats,

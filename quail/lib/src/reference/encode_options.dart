@@ -1,8 +1,9 @@
+import 'package:quail/src/api/keyed_value.dart';
 import 'package:quail/src/reference/ecc_level.dart';
 import 'package:quail/src/reference/eci_policy.dart';
 
 /// Options for the reference encoder; the same fields as the C++ core.
-final class EncodeOptions {
+final class EncodeOptions with KeyedValue {
   /// Creates options; defaults match the C++ `EncodeOptions`.
   const factory({
     EccLevel ecc,
@@ -47,4 +48,7 @@ final class EncodeOptions {
       minVersion <= maxVersion &&
       mask >= -1 &&
       mask <= 7;
+
+  @override
+  Object get valueKey => (ecc, minVersion, maxVersion, mask, boostEcc, eci);
 }

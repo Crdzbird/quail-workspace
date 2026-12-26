@@ -1,10 +1,12 @@
+import 'package:quail/src/api/items_key.dart';
+import 'package:quail/src/api/keyed_value.dart';
 import 'package:quail/src/api/layer_role.dart';
 import 'package:quail/src/api/qr_background_shape.dart';
 import 'package:quail/src/api/qr_color.dart';
 import 'package:quail/src/api/qr_linear_gradient.dart';
 
 /// Colours and metadata for SVG and PDF export (R7, R12).
-final class QrExportOptions {
+final class QrExportOptions with KeyedValue {
   /// Creates options. Layers missing from [fills] use [foreground].
   const factory({
     QrColor foreground,
@@ -62,7 +64,10 @@ final class QrExportOptions {
   final String description;
 
   /// The fill of [role].
-  QrColor fillOf(LayerRole role) => fills[role] ?? foreground;
+  QrColor fillOf(LayerRole role) =>
+      fills[role] ??
+      (role == LayerRole.decorationEdge ? fills[LayerRole.decoration] : null) ??
+      foreground;
 
   /// Palette colours (ADR 0025), up to 16: layers built with a palette
   /// colour each module with entry `slot % length`; empty keeps [fills].
@@ -73,4 +78,19 @@ final class QrExportOptions {
   /// set. The SVG draws the gradient; the PDF fills those layers with its
   /// first colour.
   final QrLinearGradient? gradient;
+
+  @override
+  Object get valueKey => (
+    foreground,
+    ItemsKey(fills.entries.map((e) => (e.key, e.value)), unordered: true),
+    background,
+    backgroundRadius,
+    backgroundShape,
+    widthPx,
+    modulePoints,
+    title,
+    description,
+    ItemsKey(palette),
+    gradient,
+  );
 }

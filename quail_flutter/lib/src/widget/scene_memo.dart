@@ -16,8 +16,8 @@ final class SceneMemo {
 
   new _();
 
-  String? _key;
-  String? _base;
+  Object? _key;
+  Object? _base;
   QrLogo? _logo;
 
   /// The scene, or null after an error or before a first background build.
@@ -63,7 +63,7 @@ final class SceneMemo {
     }
   }
 
-  Future<void> _later(QuailCode w, String key, VoidCallback onReady) async {
+  Future<void> _later(QuailCode w, Object key, VoidCallback onReady) async {
     building++;
     try {
       _set(key, w, await _run(w, buildSceneInBackground));
@@ -82,7 +82,7 @@ final class SceneMemo {
     autoRaiseEcc: w.logo?.autoRaiseEcc ?? true,
   );
 
-  void _set(String key, QuailCode widget, QuailScene? built, [Object? e]) {
+  void _set(Object key, QuailCode widget, QuailScene? built, [Object? e]) {
     if (key != _key) {
       return;
     }

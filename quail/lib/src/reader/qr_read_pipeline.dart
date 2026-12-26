@@ -1,4 +1,5 @@
-import 'package:meta/meta.dart';
+import 'package:quail/src/api/items_key.dart';
+import 'package:quail/src/api/keyed_value.dart';
 import 'package:quail/src/reader/qr_binarizer.dart';
 import 'package:quail/src/reader/qr_read_options.dart';
 
@@ -14,8 +15,7 @@ const QrReadOptions _quick = QrReadOptions(
 /// With [escalateOnDetection], a later pass runs only when an earlier pass
 /// saw a symbol it could not decode, and only while the frame has spent
 /// less than [budget].
-@immutable
-final class QrReadPipeline {
+final class QrReadPipeline with KeyedValue {
   /// Creates a pipeline.
   const factory(
     List<QrReadOptions> passes, {
@@ -71,4 +71,8 @@ final class QrReadPipeline {
 
   /// Measure frame quality for scan hints (R18).
   final bool measureQuality;
+
+  @override
+  Object get valueKey =>
+      (ItemsKey(passes), budget, escalateOnDetection, measureQuality);
 }

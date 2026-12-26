@@ -1,10 +1,12 @@
 import 'dart:typed_data';
 
+import 'package:quail/src/api/items_key.dart';
+import 'package:quail/src/api/keyed_value.dart';
 import 'package:quail/src/reference/ecc_level.dart';
 
 /// An encoded QR code: one byte per module, 1 for dark, row-major. A plain
 /// value with no native resources; safe to send between isolates.
-final class QrCode {
+final class QrCode with KeyedValue {
   /// Creates a symbol.
   const factory({
     required int version,
@@ -37,4 +39,7 @@ final class QrCode {
 
   /// Whether the module at column [x], row [y] is dark.
   bool isDark(int x, int y) => modules[y * size + x] != 0;
+
+  @override
+  Object get valueKey => (version, ecc, mask, ItemsKey(modules));
 }

@@ -1,9 +1,8 @@
-import 'package:meta/meta.dart';
+import 'package:quail/src/api/keyed_value.dart';
 import 'package:quail/src/reader/qr_selection.dart';
 
 /// Cross-frame rules for a scan (R16).
-@immutable
-final class QrScanPolicy {
+final class QrScanPolicy with KeyedValue {
   /// Creates a policy.
   const factory({
     QrSelection selection,
@@ -37,4 +36,8 @@ final class QrScanPolicy {
 
   /// Report only the first code, until the tracker is reset.
   final bool once;
+
+  @override
+  Object get valueKey =>
+      (selection, requireConsecutive, lostAfter, cooldown, once);
 }
