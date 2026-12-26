@@ -171,6 +171,10 @@ export 'src/nested/nest_codes.dart' show nestCodes;
 export 'src/nested/qr_nested_code.dart' show QrNestedCode;
 export 'src/optimize/qr_payload_optimizer.dart' show QrPayloadOptimizer;
 export 'src/optimize/qr_payload_suggestion.dart' show QrPayloadSuggestion;
+export 'src/overlay/overlay_code.dart' show overlayCode;
+export 'src/overlay/overlay_svg.dart' show overlaySvg;
+export 'src/overlay/qr_overlay_code.dart' show QrOverlayCode;
+export 'src/overlay/read_overlay.dart' show readOverlay;
 export 'src/payments/emv_codes.dart' show EmvCodes;
 export 'src/payments/emv_merchant_content.dart'
     show EmvMerchantContent, pixGui, promptPayAid;
