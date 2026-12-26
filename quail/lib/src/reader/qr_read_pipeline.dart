@@ -1,6 +1,7 @@
 import 'package:quail/src/api/items_key.dart';
 import 'package:quail/src/api/keyed_value.dart';
 import 'package:quail/src/reader/qr_binarizer.dart';
+import 'package:quail/src/reader/qr_format.dart';
 import 'package:quail/src/reader/qr_read_options.dart';
 
 const QrReadOptions _quick = QrReadOptions(
@@ -71,6 +72,15 @@ final class QrReadPipeline with KeyedValue {
 
   /// Measure frame quality for scan hints (R18).
   final bool measureQuality;
+
+  /// A copy whose passes read [formats], such as
+  /// `{QrFormat.qrCode, QrFormat.dataMatrix}` (ADR 0043).
+  QrReadPipeline withFormats(Set<QrFormat> formats) => QrReadPipeline(
+    [for (final p in passes) p.withFormats(formats)],
+    budget: budget,
+    escalateOnDetection: escalateOnDetection,
+    measureQuality: measureQuality,
+  );
 
   @override
   Object get valueKey =>

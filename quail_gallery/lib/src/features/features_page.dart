@@ -1,4 +1,5 @@
 import 'package:material_ui/material_ui.dart';
+import 'package:quail_flutter/quail_flutter.dart';
 import 'package:quail_gallery/src/features/display_demo.dart';
 import 'package:quail_gallery/src/features/feature_section.dart';
 import 'package:quail_gallery/src/features/presets_demo.dart';
@@ -72,6 +73,14 @@ Widget featuresPage() => ListView(
       'QrPresets: ten shapes in five palettes, each inside the safe envelope '
           'with at least 4.5:1 contrast and read back by the tests.',
       presetsDemo(),
+    ),
+    featureSection(
+      10,
+      'More symbologies',
+      'This gallery is built with the formats define, so its scanner also '
+          'reads Data Matrix, Aztec and PDF417. compiledFormats() says what '
+          'a build reads: ${compiledFormats().map((f) => f.label).join(', ')}.',
+      const SizedBox.shrink(),
     ),
   ],
 );

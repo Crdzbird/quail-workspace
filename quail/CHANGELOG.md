@@ -2,6 +2,8 @@
 
 ## 1.0.0
 
+- More symbologies: `compiledFormats()`, `QrReadOptions.withFormats` and
+  `QrReadPipeline.withFormats` (ADR 0043).
 - Smaller codes: `QrPayloadOptimizer` and `QrPayloadSuggestion` (ADR 0039).
 - `QrHintPolicy.autoZoom` and `autoTorch` (ADR 0038).
 - `QrStyleFixer` fixes a risky style with the smallest changes it finds,

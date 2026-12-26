@@ -9,11 +9,12 @@ import 'package:quail_gallery/src/scanner/variant_view.dart';
 
 /// State of [ScannerDemo]: one camera controller shared by the variants.
 final class ScannerDemoState extends State<ScannerDemo> {
-  final ScannerController _controller = ScannerController(
-    source: CameraFrameSource(),
-  )..setHintPolicy(const QrHintPolicy(autoZoom: true, autoTorch: true));
+  final ScannerController _controller =
+      ScannerController(source: CameraFrameSource())
+        ..setHintPolicy(const QrHintPolicy(autoZoom: true, autoTorch: true))
+        ..setPipeline(QrReadPipeline.styled.withFormats(compiledFormats()));
   ScannerVariant _variant = ScannerVariant.defaults;
-  String _last = 'Point the camera at a QR code.';
+  String _last = 'Point the camera at a QR, Data Matrix, Aztec or PDF417.';
 
   void _found(TrackedCode code) =>
       setState(() => _last = code.result.text ?? 'Binary payload');

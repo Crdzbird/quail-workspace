@@ -89,6 +89,24 @@ hooks:
       reader: false
 ```
 
+## Read other barcodes
+
+quail reads QR codes by default. Data Matrix, Aztec, PDF417, MaxiCode and
+linear barcodes are compiled in only when asked, to keep apps small:
+
+```yaml
+hooks:
+  user_defines:
+    quail:
+      formats: [datamatrix, aztec, pdf417]
+```
+
+Then read them with a pipeline that asks for them:
+
+```dart
+final pipeline = QrReadPipeline.styled.withFormats(compiledFormats());
+```
+
 ## Platforms
 
 | Platform | State |
