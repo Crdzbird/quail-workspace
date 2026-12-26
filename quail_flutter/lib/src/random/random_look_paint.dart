@@ -6,7 +6,7 @@ import 'package:quail_flutter/src/brush/linear_gradient_brush.dart';
 import 'package:quail_flutter/src/brush/palette_brush.dart';
 import 'package:quail_flutter/src/brush/qr_brush.dart';
 import 'package:quail_flutter/src/brush/solid_brush.dart';
-import 'package:quail_flutter/src/widget/qr_background.dart';
+import 'package:quail_flutter/src/widget/quail_background.dart';
 import 'package:quail_flutter/src/widget/quail_brushes.dart';
 import 'package:quail_flutter/src/widget/quail_code.dart';
 import 'package:quail_flutter/src/widget/quail_logo.dart';
@@ -36,7 +36,7 @@ extension QrRandomLookPaint on QrRandomLook {
     final eyes = SolidBrush(_color(colors.eyes));
     return QuailBrushes(
       foreground: fill,
-      layers: {
+      fills: {
         LayerRole.finderFrame: eyes,
         LayerRole.finderBall: eyes,
         LayerRole.alignmentFrame: eyes,
@@ -46,8 +46,8 @@ extension QrRandomLookPaint on QrRandomLook {
   }
 
   /// The background, filling the outline.
-  QrBackground get background =>
-      QrBackground(brush: SolidBrush(_color(colors.background)));
+  QuailBackground get background =>
+      QuailBackground(brush: SolidBrush(_color(colors.background)));
 
   /// A widget drawing [data] with this look; [logo] fills the logo spec
   /// when the look has one.

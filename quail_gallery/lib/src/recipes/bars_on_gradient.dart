@@ -17,7 +17,7 @@ QuailCode barsOnGradient(String data, ImageProvider logo) => QuailCode(
     alignmentBall: EyeStyle(shape: EyeShape.circle, mirror: false),
   ),
   brushes: const QuailBrushes(foreground: SolidBrush(Color(0xFFFFFFFF))),
-  background: const QrBackground(
+  background: const QuailBackground(
     brush: LinearGradientBrush(
       colors: [Color(0xFF7B1FA2), Color(0xFFD81B60), Color(0xFFF57C00)],
     ),

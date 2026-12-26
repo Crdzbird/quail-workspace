@@ -70,7 +70,7 @@ String labSnippet(LabModel m, String data) {
     '  ),',
     '  brushes: QuailBrushes(foreground: ${_brushes(m.colours)}),',
     if (m.colours == LabColours.darkPage)
-      '  background: QrBackground(brush: SolidBrush(Color(0xFF212121))),',
+      '  background: QuailBackground(brush: SolidBrush(Color(0xFF212121))),',
     if (m.logo) _logo,
     ')',
   ].join('\n');

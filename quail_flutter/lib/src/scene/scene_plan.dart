@@ -24,7 +24,7 @@ ScenePlan planScene({
     final geometry = QrRenderer(style: style)
         .geometry(fit.code, hidden: fit.solution?.hidden);
     return (fit: fit, geometry: geometry);
-  } on CoreUnavailable catch (e) {
+  } on CoreUnavailableException catch (e) {
     assert(debugReportFallback(e), 'reports the plain fallback once');
     final fit = fitLogo(data, encodeOptions, null, autoRaiseEcc: false);
     final plain = QrRenderer(style: QrStyle(quietZone: style.quietZone));

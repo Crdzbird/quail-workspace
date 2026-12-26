@@ -3,7 +3,7 @@ import 'dart:ui' as ui;
 import 'package:quail/quail.dart';
 import 'package:quail_flutter/src/scene/quail_scene.dart';
 import 'package:quail_flutter/src/scene/run_off.dart';
-import 'package:quail_flutter/src/widget/qr_background.dart';
+import 'package:quail_flutter/src/widget/quail_background.dart';
 import 'package:quail_flutter/src/widget/quail_brushes.dart';
 import 'package:quail_flutter/src/widget/quail_painter.dart';
 
@@ -40,7 +40,7 @@ Future<QrVerification> verifyScene(
   List<int> expected, {
   double width = 400,
   QuailBrushes brushes = const QuailBrushes(),
-  QrBackground background = const QrBackground(),
+  QuailBackground background = const QuailBackground(),
   ui.Image? backgroundImage,
   ui.Image? logoImage,
   ui.Color page = const ui.Color(0xFFFFFFFF),

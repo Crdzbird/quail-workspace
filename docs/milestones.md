@@ -174,7 +174,7 @@ scanner UI (M8), EIP-55 and Base58Check address checksums.
 - Without the module (a Content Security Policy without
   `'wasm-unsafe-eval'`) encoding falls back to the pure-Dart encoder and
   codes are drawn as plain squares; shapes, logos and exports report
-  `CoreUnavailable`.
+  `CoreUnavailableException`.
 - The gallery runs in a browser with dart2js and dart2wasm.
 - Not yet: camera scanning on the web, and automated Flutter web tests.
 - Details: [benchmarks/web-m10.md](../benchmarks/web-m10.md).

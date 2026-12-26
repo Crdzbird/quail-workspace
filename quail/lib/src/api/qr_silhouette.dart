@@ -41,7 +41,7 @@ final class QrSilhouette {
     this.kind = SilhouetteKind.polygon,
     this.param = 0,
     this.points = const [],
-    this.placement = SilhouettePlacement.centre,
+    this.placement = SilhouettePlacement.center,
   });
 
   /// The square symbol and quiet zone (no outline).

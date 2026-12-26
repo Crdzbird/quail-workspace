@@ -21,7 +21,7 @@ CoreCalls platformCore() {
   }
   final failure = _failure;
   if (failure != null) {
-    throw CoreUnavailable(failure);
+    throw CoreUnavailableException(failure);
   }
   throw StateError('Call Quail.initialize() before using quail on the web.');
 }

@@ -93,7 +93,7 @@ void main() {
       const QrReadOptions(downscaleFactor: 2),
       const QrReadOptions(maxSymbols: 2),
       const QrReadOptions(secondChance: false),
-      QrReadOptions(hiddenModules: Uint8List(4)),
+      QrReadOptions(hidden: Uint8List(4)),
     ]);
   });
 }

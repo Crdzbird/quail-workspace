@@ -70,7 +70,9 @@ Future<void> main() async {
   test('random looks never put a shape where it cannot go', () {
     const anything = QrRandomOptions(safety: QrRandomSafety.anything);
     for (var s = 0; s < 200; s++) {
-      final style = const QrRandomizer(anything).look('eyes $s', seed: s).style;
+      final style = const QrRandomizer(options: anything)
+          .look('eyes $s', seed: s)
+          .style;
       expect(style.finderFrame.shape, isNot(EyeShape.flower));
       expect(style.finderFrame.shape, isNot(EyeShape.petals));
       expect(style.finderFrame.shape, isNot(EyeShape.diamond));

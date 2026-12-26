@@ -33,7 +33,7 @@ void main() {
   testWidgets('denied access explains and retries', (t) async {
     final source = FakeFrameSource(
       _g,
-      failure: const PermissionDenied(canAsk: false),
+      failure: const CameraPermissionDenied(canAsk: false),
     );
     final c = await _show(t, source, pick: true);
     expect(find.textContaining('Turn it on in Settings'), findsOneWidget);
@@ -47,9 +47,9 @@ void main() {
 
   testWidgets('each failure has its own message', (t) async {
     for (final (failure, text) in [
-      (const PermissionDenied(), 'Camera access is needed'),
+      (const CameraPermissionDenied(), 'Camera access is needed'),
       (const CameraRestricted(), 'restricted'),
-      (const NoCamera(), 'No camera'),
+      (const CameraMissing(), 'No camera'),
       (Exception('x'), 'could not start'),
     ]) {
       final c = await _show(t, FakeFrameSource(_g, failure: failure));
@@ -73,7 +73,7 @@ void main() {
     await disposeWhilePumping(t, c);
     final d = await _show(
       t,
-      FakeFrameSource(_g, failure: const NoCamera()),
+      FakeFrameSource(_g, failure: const CameraMissing()),
       builder: (context, state) => const Text('mine'),
     );
     expect(find.text('mine'), findsOneWidget);

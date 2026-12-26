@@ -2,7 +2,7 @@ import 'package:flutter/widgets.dart';
 import 'package:quail/quail.dart';
 import 'package:quail_flutter/src/contrast/qr_contrast_guard.dart';
 import 'package:quail_flutter/src/motion/quail_motion.dart';
-import 'package:quail_flutter/src/widget/qr_background.dart';
+import 'package:quail_flutter/src/widget/quail_background.dart';
 import 'package:quail_flutter/src/widget/quail_brushes.dart';
 import 'package:quail_flutter/src/widget/quail_code_state.dart';
 import 'package:quail_flutter/src/widget/quail_logo.dart';
@@ -19,7 +19,7 @@ final class QuailCode extends StatefulWidget {
     EncodeOptions encodeOptions,
     QrStyle style,
     QuailBrushes brushes,
-    QrBackground background,
+    QuailBackground background,
     QuailLogo? logo,
     QuailMotion? motion,
     String? semanticsLabel,
@@ -35,7 +35,7 @@ final class QuailCode extends StatefulWidget {
     this.encodeOptions = const EncodeOptions(),
     this.style = const QrStyle(),
     this.brushes = const QuailBrushes(),
-    this.background = const QrBackground(),
+    this.background = const QuailBackground(),
     this.logo,
     this.motion,
     this.semanticsLabel,
@@ -58,7 +58,7 @@ final class QuailCode extends StatefulWidget {
   final QuailBrushes brushes;
 
   /// What sits behind the code.
-  final QrBackground background;
+  final QuailBackground background;
 
   /// Optional logo placed by the error correction budget.
   final QuailLogo? logo;

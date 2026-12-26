@@ -25,11 +25,17 @@ Future<void> main() async {
 
   test('cells come from the alpha of RGBA pixels', () {
     final rgba = Uint8List.fromList([0, 0, 0, 0, 9, 9, 9, 30, 1, 1, 1, 23]);
-    final art = LogoArtwork.fromRgba(rgba, 3, 1);
+    final art = LogoArtwork.fromRgba(rgba, width: 3, height: 1);
     expect(art.cells, [0, 1, 0]);
-    expect(LogoArtwork.fromRgba(rgba, 3, 1, threshold: 20).cells, [0, 1, 1]);
-    expect(art, LogoArtwork.fromRgba(rgba, 3, 1));
-    expect(art.hashCode, LogoArtwork.fromRgba(rgba, 3, 1).hashCode);
+    expect(
+      LogoArtwork.fromRgba(rgba, width: 3, height: 1, threshold: 20).cells,
+      [0, 1, 1],
+    );
+    expect(art, LogoArtwork.fromRgba(rgba, width: 3, height: 1));
+    expect(
+      art.hashCode,
+      LogoArtwork.fromRgba(rgba, width: 3, height: 1).hashCode,
+    );
     expect(
       () => LogoArtwork(width: 0, height: 1, cells: Uint8List(0)),
       throwsArgumentError,

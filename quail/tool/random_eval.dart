@@ -15,7 +15,7 @@ const List<String> _payloads = [
 /// `dart run tool/random_eval.dart` (ADR 0027).
 void main() {
   for (final safety in QrRandomSafety.values) {
-    final randomizer = QrRandomizer(QrRandomOptions(safety: safety));
+    final randomizer = QrRandomizer(options: QrRandomOptions(safety: safety));
     final rerolls = <int, int>{};
     var good = 0;
     var reads = 0;

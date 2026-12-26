@@ -149,7 +149,7 @@ geometry is rasterized at 8 pixels per module, binarized against a local
 mean and measured both sharp and blurred. Measured through `QrAnalyzer`
 on an Apple M3 Max (p50 of 21 runs, geometry prebuilt): 1.7 ms at version
 2, 6.8 ms at 10, 81 ms at 25 and 53 ms at 40, so apps should analyze off
-the UI isolate (`QrAnalyzer.analyzeInIsolate`).
+the UI isolate (`QrAnalyzer.analyzeInBackground`).
 
 `qr_envelope_check` takes `qr_geometry_options` and a `qr_envelope_input`
 (logo fit, contrast and module pixels times 1000, inverted, unmeasured

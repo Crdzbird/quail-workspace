@@ -71,7 +71,7 @@ export 'src/content/qr_content.dart'
         UrlContent,
         WifiContent;
 export 'src/content/wifi_security.dart' show WifiSecurity;
-export 'src/core/core_unavailable.dart' show CoreUnavailable;
+export 'src/core/core_unavailable.dart' show CoreUnavailableException;
 export 'src/core/quail.dart' show Quail;
 export 'src/core/quail_backend.dart' show QuailBackend;
 export 'src/guard/content_guard.dart' show ContentGuard;

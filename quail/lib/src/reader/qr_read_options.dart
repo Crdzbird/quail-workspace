@@ -21,7 +21,7 @@ final class QrReadOptions with KeyedValue, QrReadOptionsValue {
     int downscaleFactor,
     int maxSymbols,
     bool secondChance,
-    Uint8List? hiddenModules,
+    Uint8List? hidden,
   }) = QrReadOptions._;
 
   const new _({
@@ -37,7 +37,7 @@ final class QrReadOptions with KeyedValue, QrReadOptionsValue {
     this.downscaleFactor = 3,
     this.maxSymbols = 1,
     this.secondChance = true,
-    this.hiddenModules,
+    this.hidden,
   });
 
   /// Formats to look for.
@@ -78,7 +78,7 @@ final class QrReadOptions with KeyedValue, QrReadOptionsValue {
   final bool secondChance;
 
   /// A style hint: one byte per module, non-zero where a logo hides it.
-  final Uint8List? hiddenModules;
+  final Uint8List? hidden;
 
   /// A copy with [returnErrors] set, for adaptive escalation.
   QrReadOptions withErrors() => QrReadOptions(
@@ -94,6 +94,6 @@ final class QrReadOptions with KeyedValue, QrReadOptionsValue {
     downscaleFactor: downscaleFactor,
     maxSymbols: maxSymbols,
     secondChance: secondChance,
-    hiddenModules: hiddenModules,
+    hidden: hidden,
   );
 }

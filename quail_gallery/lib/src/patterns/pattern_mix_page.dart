@@ -26,7 +26,7 @@ QuailCode allTogether() => const QuailCode(
       Color(0xFF00695C),
     ]),
   ),
-  background: QrBackground(
+  background: QuailBackground(
     brush: RadialGradientBrush(colors: [Color(0xFFFFFFFF), Color(0xFFE0F2F1)]),
   ),
   logo: QuailLogo(

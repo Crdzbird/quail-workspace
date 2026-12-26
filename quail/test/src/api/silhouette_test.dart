@@ -61,7 +61,7 @@ Future<void> main() async {
     expect(() => QrSilhouette.squircle(5), throwsArgumentError);
     expect(() => QrSilhouette.polygon(2), throwsArgumentError);
     final corner = QrSilhouette.custom(const [(0, 0), (0.1, 0), (0, 0.1)]);
-    final centred = corner.withPlacement(SilhouettePlacement.centre);
+    final centred = corner.withPlacement(SilhouettePlacement.center);
     expect(
       () => QrRenderer(style: QrStyle(silhouette: centred)).geometry(code),
       throwsA(isA<QuailException>()),

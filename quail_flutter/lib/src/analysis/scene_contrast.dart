@@ -1,6 +1,6 @@
 import 'package:quail_flutter/src/brush/qr_brush.dart';
 import 'package:quail_flutter/src/contrast/contrast_guard.dart';
-import 'package:quail_flutter/src/widget/qr_background.dart';
+import 'package:quail_flutter/src/widget/quail_background.dart';
 import 'package:quail_flutter/src/widget/quail_brushes.dart';
 
 /// The worst contrast between a code's fills and its background brush,
@@ -13,12 +13,12 @@ double _luminance(QrBrush brush) =>
     brush.colors.length;
 
 /// Measures [brushes] against [background]'s brush.
-SceneContrast sceneContrast(QuailBrushes brushes, QrBackground background) {
+SceneContrast sceneContrast(QuailBrushes brushes, QuailBackground background) {
   final back = background.brush;
   double? worst;
   var unmeasured = back.colors.isEmpty;
   var inverted = false;
-  for (final fill in [brushes.foreground, ...brushes.layers.values]) {
+  for (final fill in [brushes.foreground, ...brushes.fills.values]) {
     final report = brushContrast(fill, back);
     unmeasured = unmeasured || report == null;
     if (report != null && (worst == null || report.ratio < worst)) {

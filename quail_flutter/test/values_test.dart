@@ -48,19 +48,19 @@ void main() {
 
   test('brush sets and backgrounds compare by value', () {
     final a = QuailBrushes(
-      layers: {
+      fills: {
         LayerRole.finderBall: SolidBrush(Color(0xFF00FF00 + _zero().toInt())),
       },
     );
     const b = QuailBrushes(
-      layers: {LayerRole.finderBall: SolidBrush(Color(0xFF00FF00))},
+      fills: {LayerRole.finderBall: SolidBrush(Color(0xFF00FF00))},
     );
     expect(a, b);
     expect(a.hashCode, b.hashCode);
     expect(a == const QuailBrushes(), isFalse);
-    final bg = QrBackground(opacity: 1 + _zero(), fit: BoxFit.contain);
-    expect(bg, const QrBackground(fit: BoxFit.contain));
-    expect(bg.hashCode, const QrBackground(fit: BoxFit.contain).hashCode);
+    final bg = QuailBackground(opacity: 1 + _zero(), fit: BoxFit.contain);
+    expect(bg, const QuailBackground(fit: BoxFit.contain));
+    expect(bg.hashCode, const QuailBackground(fit: BoxFit.contain).hashCode);
   });
 
   test('QuailPainter paints a whole scene on its own canvas', () async {
@@ -68,7 +68,7 @@ void main() {
     final painter = QuailPainter(
       scene: scene,
       brushes: const QuailBrushes(),
-      background: const QrBackground(),
+      background: const QuailBackground(),
     );
     final recorder = PictureRecorder();
     painter.paint(Canvas(recorder), const Size(100, 100));
@@ -79,7 +79,7 @@ void main() {
     final other = QuailPainter(
       scene: scene,
       brushes: const QuailBrushes(),
-      background: const QrBackground(),
+      background: const QuailBackground(),
       veil: 0.5,
     );
     expect(other.shouldRepaint(painter), isTrue);

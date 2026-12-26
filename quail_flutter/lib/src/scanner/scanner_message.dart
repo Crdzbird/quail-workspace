@@ -28,13 +28,13 @@ final class ScannerMessage extends StatelessWidget {
 
   static String? _text(ScannerState state) => switch (state) {
     ScannerIdle() => 'The camera is off.',
-    ScannerFailed(failure: PermissionDenied(canAsk: true)) =>
+    ScannerFailed(failure: CameraPermissionDenied(canAsk: true)) =>
       'Camera access is needed to scan codes.',
-    ScannerFailed(failure: PermissionDenied()) =>
+    ScannerFailed(failure: CameraPermissionDenied()) =>
       'Camera access is off. Turn it on in Settings, then try again.',
     ScannerFailed(failure: CameraRestricted()) =>
       'Camera access is restricted on this device.',
-    ScannerFailed(failure: NoCamera()) => 'No camera was found.',
+    ScannerFailed(failure: CameraMissing()) => 'No camera was found.',
     ScannerFailed(failure: SourceFailed()) => 'The camera could not start.',
     ScannerStarting() || ScannerRunning() || ScannerPaused() => null,
   };
@@ -52,7 +52,7 @@ final class ScannerMessage extends StatelessWidget {
     }
     final pick = onPick;
     final retry = switch (state) {
-      ScannerFailed(failure: CameraRestricted() || NoCamera()) => false,
+      ScannerFailed(failure: CameraRestricted() || CameraMissing()) => false,
       _ => true,
     };
     return Center(

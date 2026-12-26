@@ -50,7 +50,7 @@ devices without a camera, add to `android/app/src/main/AndroidManifest.xml`:
 ```
 
 The plugin asks for the camera permission when the scanner starts. A
-refusal shows `QuailScanner`'s permission view (`PermissionDenied`).
+refusal shows `QuailScanner`'s permission view (`CameraPermissionDenied`).
 
 iOS: add `NSCameraUsageDescription` to `ios/Runner/Info.plist`. No
 microphone key is needed.

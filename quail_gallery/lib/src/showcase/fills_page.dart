@@ -26,7 +26,7 @@ const _fills = <String, QuailBrushes>{
     ),
   ),
   'per role': QuailBrushes(
-    layers: {
+    fills: {
       LayerRole.finderFrame: SolidBrush(Color(0xFFC62828)),
       LayerRole.finderBall: SolidBrush(Color(0xFF283593)),
     },
@@ -53,7 +53,7 @@ Widget fillsPage() {
           data: ModuleStyle(shape: ModuleShape.connected, radius: 0.5),
           silhouette: QrSilhouette.circle,
         ),
-        background: QrBackground(brush: SolidBrush(Color(0xFFE8EAF6))),
+        background: QuailBackground(brush: SolidBrush(Color(0xFFE8EAF6))),
       ),
     ),
   ]);

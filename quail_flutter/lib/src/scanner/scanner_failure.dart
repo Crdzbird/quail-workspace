@@ -1,6 +1,6 @@
 part 'camera_restricted.dart';
-part 'no_camera.dart';
-part 'permission_denied.dart';
+part 'camera_missing.dart';
+part 'camera_permission_denied.dart';
 part 'source_failed.dart';
 
 /// Why a scanner cannot run (ADR 0019). Sources throw these from `start`;

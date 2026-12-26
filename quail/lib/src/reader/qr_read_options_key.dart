@@ -16,7 +16,7 @@ Object qrReadOptionsKey(QrReadOptions o) => (
   o.downscaleFactor,
   o.maxSymbols,
   o.secondChance,
-  switch (o.hiddenModules) {
+  switch (o.hidden) {
     null => null,
     final h => ItemsKey(h),
   },

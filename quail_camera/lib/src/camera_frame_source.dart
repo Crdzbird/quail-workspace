@@ -74,7 +74,7 @@ final class CameraFrameSource
     if (_link.camera != null) return;
     _all = await cameras();
     if (_all.isEmpty) {
-      throw const NoCamera();
+      throw const CameraMissing();
     }
     final chosen = _current ??= preferredCamera(_all, facing);
     await _link.open(chosen, resolution, fps: fps);

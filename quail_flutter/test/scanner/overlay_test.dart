@@ -101,8 +101,8 @@ void main() {
   test('constructors also run outside constant contexts', () {
     final made = <Object Function()>[
       CameraRestricted.new,
-      NoCamera.new,
-      PermissionDenied.new,
+      CameraMissing.new,
+      CameraPermissionDenied.new,
       Pulse.new,
       PreviewGeometry.new.call(imageWidth: 1, imageHeight: 1).toString,
     ];

@@ -43,7 +43,7 @@ final class CodePainter extends CustomPainter {
 
   late final List<LayerStrokes> _paints = layerPaints(scene, brushes);
   late final Paint? _tint = tintLogo
-      ? (brushes.of(LayerRole.data).toPaint(scene.bounds)
+      ? (brushes.fillOf(LayerRole.data).toPaint(scene.bounds)
           ..blendMode = BlendMode.srcIn)
       : null;
 

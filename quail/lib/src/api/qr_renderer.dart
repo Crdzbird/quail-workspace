@@ -30,7 +30,7 @@ final class QrRenderer {
   /// geometry can move between isolates. Throws a `QuailException` when the
   /// core rejects the style. On the web without the core (ADR 0023) a style
   /// of plain square modules is drawn in Dart and any other style, or a
-  /// logo, throws a `CoreUnavailable`.
+  /// logo, throws a `CoreUnavailableException`.
   QrGeometry geometry(QrCode code, {Uint8List? hidden}) {
     if (Quail.backend == QuailBackend.dartFallback &&
         isPlainStyle(style) &&
@@ -60,6 +60,6 @@ final class QrRenderer {
 
   /// Builds the geometry of [code] on a short-lived isolate (inline on the
   /// web, which has no isolates).
-  Future<QrGeometry> geometryInIsolate(QrCode code, {Uint8List? hidden}) =>
+  Future<QrGeometry> geometryInBackground(QrCode code, {Uint8List? hidden}) =>
       runOff(() => geometry(code, hidden: hidden));
 }

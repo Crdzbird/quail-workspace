@@ -67,7 +67,7 @@ final class ScannerController with WidgetsBindingObserver {
 
   /// Tracks codes under [policy] from now on.
   void setPolicy(QrScanPolicy policy) =>
-      _commands.session.tracker = ScanTracker(policy);
+      _commands.session.tracker = ScanTracker(policy: policy);
 
   /// Debounces hints under [policy] from now on.
   void setHintPolicy(QrHintPolicy policy) =>

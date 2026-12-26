@@ -14,9 +14,10 @@ Duration Function() _clock() {
 /// confirmation, dedupe by payload, cooldown, once mode and loss (R16).
 final class ScanTracker {
   /// Creates a tracker; [now] gives the time used for cooldowns.
-  factory(QrScanPolicy policy, {Duration Function()? now}) = ScanTracker._;
+  factory({QrScanPolicy policy, Duration Function()? now}) = ScanTracker._;
 
-  new _(this.policy, {Duration Function()? now}) : _now = now ?? _clock();
+  new _({this.policy = const QrScanPolicy(), Duration Function()? now})
+    : _now = now ?? _clock();
 
   /// The rules.
   final QrScanPolicy policy;

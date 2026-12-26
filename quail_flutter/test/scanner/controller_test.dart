@@ -61,12 +61,12 @@ void main() {
   test('failures from start become ScannerFailed', () async {
     final denied = FakeFrameSource(
       _geometry,
-      failure: const PermissionDenied(canAsk: false),
+      failure: const CameraPermissionDenied(canAsk: false),
     );
     final a = ScannerController(source: denied);
     await a.start();
     final state = a.state.value as ScannerFailed;
-    expect((state.failure as PermissionDenied).canAsk, isFalse);
+    expect((state.failure as CameraPermissionDenied).canAsk, isFalse);
     await a.dispose();
     final broken = FakeFrameSource(_geometry, failure: Exception('boom'));
     final b = ScannerController(source: broken);

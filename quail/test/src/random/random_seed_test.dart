@@ -42,7 +42,7 @@ Future<void> main() async {
   await useCore();
 
   test('neighbouring seeds give different looks', () {
-    final randomizer = QrRandomizer(_ojo);
+    final randomizer = QrRandomizer(options: _ojo);
     final looks = [
       for (var s = 0; s < 64; s++)
         randomizer.look(_payload, seed: s, logo: true),
@@ -65,7 +65,7 @@ Future<void> main() async {
   });
 
   test('a re-rolled look comes back from its own seed', () {
-    final randomizer = QrRandomizer(_ojo);
+    final randomizer = QrRandomizer(options: _ojo);
     for (var s = 0; s < 32; s++) {
       final look = randomizer.look(_payload, seed: s, logo: true);
       final again = randomizer.look(_payload, seed: look.seed, logo: true);

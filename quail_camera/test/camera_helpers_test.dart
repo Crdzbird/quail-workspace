@@ -101,11 +101,11 @@ void main() {
     );
     expect(
       failureOf(CameraException('CameraAccessDenied', null)),
-      isA<PermissionDenied>(),
+      isA<CameraPermissionDenied>(),
     );
     expect(
       (failureOf(CameraException('CameraAccessDeniedWithoutPrompt', null))!
-              as PermissionDenied)
+              as CameraPermissionDenied)
           .canAsk,
       isFalse,
     );

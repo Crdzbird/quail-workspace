@@ -52,7 +52,7 @@ void main() {
         'polygon',
       ],
       SilhouetteFit.values: ['symbol', 'quietZone', 'seamless'],
-      SilhouettePlacement.values: ['centre', 'widest'],
+      SilhouettePlacement.values: ['center', 'widest'],
       DecorationPattern.values: ['modules', 'rings'],
       QrPatternStyle.values: [
         'spiral',

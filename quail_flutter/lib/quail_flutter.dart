@@ -46,9 +46,9 @@ export 'src/scanner/scanner_controller.dart' show ScannerController;
 export 'src/scanner/scanner_controls.dart' show ScannerControls;
 export 'src/scanner/scanner_failure.dart'
     show
+        CameraMissing,
+        CameraPermissionDenied,
         CameraRestricted,
-        NoCamera,
-        PermissionDenied,
         ScannerFailure,
         SourceFailed;
 export 'src/scanner/scanner_feedback.dart' show ScannerFeedback;
@@ -65,7 +65,7 @@ export 'src/scanner/window_shape.dart' show WindowShape;
 export 'src/scene/quail_scene.dart' show QuailScene;
 export 'src/scene/scene_builder.dart' show buildScene, buildSceneInBackground;
 export 'src/shape/silhouette_from_path.dart' show silhouetteFromPath;
-export 'src/widget/qr_background.dart' show QrBackground;
+export 'src/widget/quail_background.dart' show QuailBackground;
 export 'src/widget/quail_brushes.dart' show QuailBrushes;
 export 'src/widget/quail_code.dart' show QuailCode;
 export 'src/widget/quail_logo.dart' show QuailLogo;

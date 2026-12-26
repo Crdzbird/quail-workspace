@@ -12,6 +12,6 @@ Stream<ScanEvent> scanEvents(
   Stream<FrameView> frames, {
   QrScanPolicy policy = const QrScanPolicy(),
 }) {
-  final tracker = ScanTracker(policy);
+  final tracker = ScanTracker(policy: policy);
   return reader.scan(frames).expand(tracker.add);
 }
