@@ -66,6 +66,21 @@
 | [0062](0062-print-grading.md) | Print grading | Accepted |
 | [0063](0063-micro-qr-and-rmqr.md) | Micro QR and rMQR | Accepted |
 | [0064](0064-picture-codes.md) | Picture codes | Accepted |
+| [0065](0065-eco-codes.md) | Eco codes | Accepted |
+| [0066](0066-fingerprint-art.md) | Fingerprint art | Accepted |
+| [0067](0067-tactile-codes.md) | Tactile codes | Accepted |
+| [0068](0068-compressed-payloads.md) | Compressed payloads | Accepted |
+| [0069](0069-sealed-codes.md) | Sealed codes | Accepted |
+| [0070](0070-curved-and-angled-codes.md) | Curved and angled codes | Accepted |
+| [0071](0071-nested-codes.md) | Nested codes | Accepted |
+| [0072](0072-scan-doctor.md) | Scan doctor | Accepted |
+| [0073](0073-anchored-overlays.md) | Anchored overlays | Accepted |
+| [0074](0074-sticker-swap-warning.md) | Sticker-swap warning | Accepted |
+| [0075](0075-phone-handshake.md) | Phone handshake | Accepted |
+| [0076](0076-data-streams.md) | Data streams | Accepted |
+| [0077](0077-colour-layers.md) | Colour layers | Accepted |
+| [0078](0078-hidden-watermark.md) | Hidden watermark | Accepted |
+| [0079](0079-copy-detection.md) | Copy detection | Accepted |
 
 Measurements recorded so far (M0, release builds, QR-only reader, `-O3`):
 

@@ -47,25 +47,26 @@ Second wave.
 
 On 2026-12-26, after the first 31 were merged, the owner chose 15 more,
 aimed at things QR libraries do not usually offer. They are in build
-order, smaller first, and none is built yet.
+order, smaller first, built on one branch in the same way as the first
+31.
 
 | # | Feature | What it is | Record |
 |---|---|---|---|
-| 32 | Eco codes | The look that uses the least ink while still scanning with a safe margin | Not yet |
-| 33 | Fingerprint art | Colours and a pattern drawn from a hash of the payload, so a swapped code looks different | Not yet |
-| 34 | Tactile codes | Raised, 3D-printable codes with a braille label | Not yet |
-| 35 | Compressed payloads | Text, JSON and contacts compressed with built-in dictionaries, with a fallback link | Not yet |
-| 36 | Sealed codes | A payload encrypted to one recipient's key | Not yet |
-| 37 | Curved and angled codes | Codes pre-warped for bottles and cups, or stretched to look square on a floor | Not yet |
-| 38 | Nested codes | A small code inside a big one: one link from far away, another up close | Not yet |
-| 39 | Scan doctor | Why a photo of a code fails, or how close it is to failing, and the fix | Not yet |
-| 40 | Anchored overlays | A widget pinned onto the code in the live camera view | Not yet |
-| 41 | Sticker-swap warning | The scanner warns when a code seems pasted over another one | Not yet |
-| 42 | Phone handshake | Two phones scan each other's codes to exchange keys or contacts offline | Not yet |
-| 43 | Data streams | A file sent from a screen to a camera as a looping series of codes | Not yet |
-| 44 | Colour layers | Three codes in the red, green and blue channels, still one normal code in grey | Not yet |
-| 45 | Hidden watermark | A second, invisible message in the module shapes that only quail reads | Not yet |
-| 46 | Copy detection | A fine noise patch that tells an original print from a photocopy | Not yet |
+| 32 | Eco codes | The look that uses the least ink while still scanning with a safe margin | [ADR 0065](../adr/0065-eco-codes.md) |
+| 33 | Fingerprint art | Colours and a pattern drawn from a hash of the payload, so a swapped code looks different | [ADR 0066](../adr/0066-fingerprint-art.md) |
+| 34 | Tactile codes | Raised, 3D-printable codes with a braille label | [ADR 0067](../adr/0067-tactile-codes.md) |
+| 35 | Compressed payloads | Text, JSON and contacts compressed with built-in dictionaries, with a fallback link | [ADR 0068](../adr/0068-compressed-payloads.md) |
+| 36 | Sealed codes | A payload encrypted to one recipient's key | [ADR 0069](../adr/0069-sealed-codes.md) |
+| 37 | Curved and angled codes | Codes pre-warped for bottles and cups, or stretched to look square on a floor | [ADR 0070](../adr/0070-curved-and-angled-codes.md) |
+| 38 | Nested codes | A small code inside a big one: one link from far away, another up close | [ADR 0071](../adr/0071-nested-codes.md) |
+| 39 | Scan doctor | Why a photo of a code fails, or how close it is to failing, and the fix | [ADR 0072](../adr/0072-scan-doctor.md) |
+| 40 | Anchored overlays | A widget pinned onto the code in the live camera view | [ADR 0073](../adr/0073-anchored-overlays.md) |
+| 41 | Sticker-swap warning | The scanner warns when a code seems pasted over another one | [ADR 0074](../adr/0074-sticker-swap-warning.md) |
+| 42 | Phone handshake | Two phones scan each other's codes to exchange keys or contacts offline | [ADR 0075](../adr/0075-phone-handshake.md) |
+| 43 | Data streams | A file sent from a screen to a camera as a looping series of codes | [ADR 0076](../adr/0076-data-streams.md) |
+| 44 | Colour layers | Three codes in the red, green and blue channels, still one normal code in grey | [ADR 0077](../adr/0077-colour-layers.md) |
+| 45 | Hidden watermark | A second, invisible message in the module shapes that only quail reads | [ADR 0078](../adr/0078-hidden-watermark.md) |
+| 46 | Copy detection | A fine noise patch that tells an original print from a photocopy | [ADR 0079](../adr/0079-copy-detection.md) |
 
 ## Left for later
 

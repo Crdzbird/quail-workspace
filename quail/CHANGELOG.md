@@ -2,6 +2,38 @@
 
 ## 1.0.0
 
+- Hidden watermark: `watermarkCode` hides a few bytes in corner notches on
+  dark data modules, and `readWatermark` reads them back through the
+  module grid, checked by CRC-16; standard decoding is unchanged (ADR
+  0078).
+- Colour layers: `colorLayers` puts three codes in one symbol, the first
+  in luma for any scanner and two in chroma; `readColorLayers` reads all
+  three and `colorLayersSvg` exports them (ADR 0077).
+- Data streams: `QrDataStream` sends a file as an endless LT fountain code
+  of binary frames, and `QrStreamReceiver` rebuilds it from frames in any
+  order, with repeats and losses, checked by CRC-32 (ADR 0076).
+- Sticker-swap warning: `QrStickerCheck` warns when a photographed code
+  seems stuck over another one, with a risk from 0 to 1 and its
+  `QrStickerReason`s; tuned on synthetic images only (ADR 0074).
+- Scan doctor: `diagnoseScan` explains why a photo of a code fails to
+  read, or how close it is to failing, as a ranked list of `QrFinding`s,
+  each with its evidence and a plain fix (ADR 0072).
+- Nested codes: `nestCodes` puts a small code in the centre of a level H
+  code, so the outer link reads from far away and the inner one up close
+  (ADR 0071).
+- Curved and angled codes: `warpCode` pre-warps a code for a cylinder
+  (`QrCylinderWarp`) or for a floor or wall seen at an angle
+  (`QrAngledWarp`) (ADR 0070).
+- Compressed payloads: `compressPayload` and `expandPayload` pack text,
+  JSON, contacts and Wi-Fi codes with built-in `QrDictionary` dictionaries
+  behind a fallback link, and `CompressedParser` reads them as their
+  expanded content (ADR 0068).
+- Tactile codes: `tactileMesh` and `tactileStl` build a 3D-printable
+  raised code with a Grade 1 braille label and an orientation mark;
+  `brailleCells` writes Grade 1 braille (ADR 0067).
+- Eco codes: `ecoCode` finds the module shape and scale that use the least
+  ink while the analyzer still scores the code safe with a margin, and
+  `inkCoverage` measures a styled code's ink (ADR 0065).
 - Picture codes: `pictureCode` and `QrPicture` draw a picture into the
   modules as a checked halftone (ADR 0064).
 - Micro QR and rMQR: the reader reads both, and `encodeMicro` and

@@ -2,6 +2,18 @@
 
 ## 1.0.0
 
+- `QuailWatermarkCode` paints a watermarked code (ADR 0078).
+- `QuailColorLayers` paints a colour-layered code (ADR 0077).
+- `QuailDataStream` shows the frames of a `QrDataStream` in a loop at a
+  chosen rate (ADR 0076).
+- Anchored overlays: `QuailAnchor` pins a widget onto the code in the live
+  camera view with a perspective matrix from the code's corners, smoothed
+  across frames; `anchorMatrix` and `AnchorSmoother` are public too (ADR
+  0073).
+- `QuailNestedCode` draws a nested code (ADR 0071).
+- Fingerprint art: `fingerprintArt` and `QuailFingerprint` draw colours,
+  module shape, eyes and gradient from a hash of the payload, so a swapped
+  code looks different; a hint for people, not security (ADR 0066).
 - Picture codes: `QuailPictureCode` (ADR 0064).
 - `QuailMicroCode` draws Micro QR codes (ADR 0063).
 - Code designer: `QuailDesigner`, `QuailDesign` and `designVerdict` (ADR
