@@ -6,7 +6,11 @@ const _vcard =
     'BEGIN:VCARD\r\nVERSION:3.0\r\nFN:Ada Quail\r\nTEL:+34 600 000 000\r\n'
     'EMAIL:ada@example.com\r\nORG:Quail Labs\r\nEND:VCARD';
 
-const _samples = ['https://example.com/', 'tel:+1 (555) 010-4477', _vcard];
+const List<String> _samples = [
+  'https://example.com/',
+  'tel:+1 (555) 010-4477',
+  _vcard,
+];
 
 Widget _pair(String text) {
   final s = const QrPayloadOptimizer().optimize(text);
