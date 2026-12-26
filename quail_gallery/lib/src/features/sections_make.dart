@@ -74,4 +74,16 @@ List<Widget> makeSections() => [
         'plate for 3D printing.',
     makerDemo(),
   ),
+  featureSection(
+    25,
+    'CLI and label sheets',
+    'quail_cli turns a CSV or a count into print-ready label sheets, PDF '
+        'or SVG, with {column} and {n} fields and Avery templates.',
+    const SelectableText(
+      'dart run bin/quail.dart sheet --csv stock.csv --data '
+      r"'https://example.com/item/{sku}' --text '{name}\nSKU {sku}' "
+      '--template avery-l7160 --out stock.pdf',
+      style: TextStyle(fontFamily: 'monospace', fontSize: 12),
+    ),
+  ),
 ];
