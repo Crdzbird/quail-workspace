@@ -123,6 +123,8 @@ hooks:
 
 - [docs/architecture.md](docs/architecture.md): how the pieces fit, where to
   change what.
+- [docs/roadmap-1.0.md](docs/roadmap-1.0.md): what comes before 1.0.0 is
+  published.
 - [docs/recipes.md](docs/recipes.md): looks to copy.
 - [docs/safe-envelope.md](docs/safe-envelope.md): which styles always scan.
 - [docs/c-abi.md](docs/c-abi.md): the C interface.
@@ -149,8 +151,9 @@ The web build needs Emscripten 7. `quail_web/assets/quail.js` and
 tool/build_wasm.sh
 ```
 
-Linux is tested in Docker (arm64 Ubuntu 24.04, clang 18). Windows builds
-are not verified yet.
+Every platform is tested: Android, iOS and macOS here, Linux in Docker
+(arm64 Ubuntu 24.04, clang 18) and Windows on a one-off GitHub runner (x64,
+Visual Studio 2026). The device tests run on each.
 
 The logo, icons and banner are in [brand/](brand) and are built by
 `brand/build.py`. How to release a version:

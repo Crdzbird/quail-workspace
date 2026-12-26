@@ -49,6 +49,20 @@ distinct style and set of reasons is reported once through
 `Quail.onEnvelopeWarning`, which prints by default; replace it to route the
 warnings elsewhere or to silence them. Release builds never check.
 
+## Fixing a style
+
+`QrStyleFixer` moves a style inside the envelope with the smallest changes
+it can find and lists them in words; with the code it also thickens thin
+modules until the analyzer says ok. `fixContrast` and `fixBrushContrast`
+in quail_flutter fix colours (ADR 0033).
+
+```dart
+final fix = QrStyleFixer(code: code).fix(style, logo: logo);
+for (final change in fix.changes) {
+  print(change.description);
+}
+```
+
 ## Beyond the envelope
 
 - `QrAnalyzer` (and `analyzeScene` in Flutter) scores any drawn code and

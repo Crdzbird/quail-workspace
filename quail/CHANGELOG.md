@@ -2,6 +2,9 @@
 
 ## 1.0.0
 
+- `QrStyleFixer` fixes a risky style with the smallest changes it finds,
+  until the analyzer says ok, and lists them (ADR 0033).
+- `QrPrintCheck` and `QrCamera` size prints for a scanning distance.
 - First stable version. The public API holds until 2.0 (ADR 0032).
 - Breaking:
   - `TrackedCode` is an immutable snapshot, and `ScanHintAdvisor.zoom` is
@@ -26,7 +29,7 @@
   URLs. SVG and PDF export fill decoration edges like the widget does.
 - Linux: the build hook no longer builds a separate static C library, so
   it needs no `llvm-ar`; Flutter's standard Linux setup is enough. Tested
-  on arm64 Ubuntu 24.04.
+  on arm64 Ubuntu 24.04, and on Windows x64 with Visual Studio 2026.
 
 ## 0.1.0-dev.2
 
