@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:quail_gallery/src/features/display_demo.dart';
 import 'package:quail_gallery/src/features/feature_section.dart';
 import 'package:quail_gallery/src/features/strings_demo.dart';
+import 'package:quail_gallery/src/features/vision_demo.dart';
 
 /// The features of the roadmap to 1.0 (`docs/roadmap-1.0.md`) that have no
 /// tab of their own, one section each.
@@ -21,6 +22,14 @@ Widget featuresPage() => ListView(
       'The scanner follows the app language: English, Spanish, French, '
           'German, Portuguese and Italian, with every line overridable.',
       stringsDemo(),
+    ),
+    featureSection(
+      4,
+      'Colour-blind checks',
+      'colorVisionContrast gives the worst contrast for typical vision, '
+          'protanopia, deuteranopia and tritanopia: this red reads for most '
+          'people, but falls under 3:1 without red cones.',
+      visionDemo(),
     ),
   ],
 );

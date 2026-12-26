@@ -2,6 +2,8 @@
 
 ## 1.0.0
 
+- Colour-blind checks: `QrColorVision`, `simulateColorVision` and
+  `colorVisionContrast` (ADR 0037).
 - Localized scanner: `ScannerStrings` and `ScanHintStrings` in six languages
   (ADR 0036).
 - Display mode: `QuailDisplay`, `DisplayBrightness` and `codePng` (ADR 0035).
