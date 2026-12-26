@@ -14,7 +14,7 @@ import 'package:quail_flutter/src/contrast/fix_contrast.dart';
 QrBrush fixBrushContrast(
   QrBrush brush,
   Color background, {
-  double minimum = 3,
+  double minimum = 4.5,
 }) {
   List<Color> fix(List<Color> colors) => [
     for (final c in colors) fixContrast(c, background, minimum: minimum),

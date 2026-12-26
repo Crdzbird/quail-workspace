@@ -1,3 +1,4 @@
+import 'package:quail/src/analyzer/ink_scale.dart';
 import 'package:quail/src/analyzer/qr_envelope_violation.dart';
 import 'package:quail/src/analyzer/qr_safe_envelope.dart';
 import 'package:quail/src/analyzer/qr_style_change.dart';
@@ -13,6 +14,8 @@ import 'package:quail/src/reference/qr_code.dart';
 /// Moves a style into the safe envelope with the smallest changes it can
 /// find (ADR 0033): for each bound the style is past, it tries the nearest
 /// allowed setting first and keeps the first one the envelope accepts.
+/// With a [code] it then scales thin data modules up until the analyzer
+/// judges their ink ok, so the result is ok rather than just inside.
 /// Contrast and module size are not part of a style: see `QrPrintCheck` and
 /// the contrast helpers of quail_flutter.
 final class QrStyleFixer {
@@ -47,6 +50,17 @@ final class QrStyleFixer {
           break;
         }
       }
+    }
+    final c = code;
+    final inkier = c == null
+        ? null
+        : inkScaled(c, s, (t) => check(t, l).isEmpty);
+    if (inkier != null) {
+      final text = styleChangeText(s, inkier);
+      changes.add(
+        QrStyleChange(QrEnvelopeViolation.dataShape, '$text for ink'),
+      );
+      s = inkier;
     }
     return QrStyleFix(
       style: s,

@@ -47,8 +47,10 @@ Future<void> main() async {
       expect(fix.inside, isTrue, reason: '${fix.remaining}');
       expect(fix.changes, isNotEmpty);
       expect(fix.changes.first.description, isNot(contains(';')));
-      final raster = QrRenderer(style: fix.style).geometry(code).rasterize(6);
-      expect(readRaster(raster), _text);
+      final geometry = QrRenderer(style: fix.style).geometry(code);
+      expect(readRaster(geometry.rasterize(6)), _text);
+      final report = const QrAnalyzer().analyze(code, geometry: geometry);
+      expect(report.verdict, QrScanVerdict.ok, reason: '${report.problems}');
     });
   }
 
@@ -82,8 +84,10 @@ Future<void> main() async {
       QrEnvelopeViolation.dataShape,
       QrEnvelopeViolation.finderShape,
       QrEnvelopeViolation.quietZone,
+      QrEnvelopeViolation.dataShape,
     ]);
+    expect(fix.changes.last.description, endsWith('for ink'));
     expect(fix.style.data.shape, ModuleShape.diamond);
-    expect(fix.style.data.scale, 0.8);
+    expect(fix.style.data.scale, greaterThan(0.8));
   });
 }

@@ -8,9 +8,9 @@ const _night = Color(0xFF101820);
 void main() {
   test('a pale colour darkens just enough and keeps its hue', () {
     const pale = Color(0xFFFFD54F);
-    expect(contrastRatio(pale, _white), lessThan(3));
+    expect(contrastRatio(pale, _white), lessThan(4.5));
     final fixed = fixContrast(pale, _white);
-    expect(contrastRatio(fixed, _white), inInclusiveRange(3, 3.05));
+    expect(contrastRatio(fixed, _white), inInclusiveRange(4.5, 4.55));
     expect(fixed.r, greaterThan(fixed.b));
     expect(fixed.g, greaterThan(fixed.b));
     expect(

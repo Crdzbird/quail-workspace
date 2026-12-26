@@ -4,9 +4,9 @@ import 'package:quail_flutter/src/contrast/contrast_guard.dart';
 
 /// [color] moved toward black on a light [background], or toward white on a
 /// dark one, just far enough to reach a contrast ratio of [minimum] (WCAG,
-/// at most 21). A colour that already reaches it comes back unchanged, so
+/// at most 21; 4.5 by default, above the safe envelope's 3). A colour that already reaches it comes back unchanged, so
 /// its hue stays as close as the ratio allows (ADR 0033).
-Color fixContrast(Color color, Color background, {double minimum = 3}) {
+Color fixContrast(Color color, Color background, {double minimum = 4.5}) {
   if (contrastRatio(color, background) >= minimum) {
     return color;
   }

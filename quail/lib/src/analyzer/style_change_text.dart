@@ -6,6 +6,7 @@ import 'package:quail/src/api/style_types.dart';
 String _module(ModuleStyle m) => '${m.shape.name} at scale ${m.scale}';
 
 String _eye(EyeStyle e) => switch (e.shape) {
+  EyeShape.rounded when e.radii.values.every((r) => r == 0) => 'square',
   EyeShape.rounded => 'rounded ${e.radii.values.join('/')}',
   _ => e.shape.name,
 };
