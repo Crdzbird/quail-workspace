@@ -59,6 +59,12 @@ export 'src/api/silhouette_kind.dart' show SilhouetteKind;
 export 'src/api/silhouette_placement.dart' show SilhouettePlacement;
 export 'src/batch/qr_batch.dart' show QrBatch;
 export 'src/batch/qr_batch_entry.dart' show QrBatchEntry;
+export 'src/compress/compress_code.dart' show compressCode;
+export 'src/compress/compressed_parser.dart' show CompressedParser;
+export 'src/compress/compressed_payload.dart'
+    show compressPayload, expandPayload;
+export 'src/compress/qr_compression.dart' show QrCompression;
+export 'src/compress/qr_dictionary.dart' show QrDictionary;
 export 'src/content/contact_format.dart' show ContactFormat;
 export 'src/content/content_parser.dart' show ContentParser;
 export 'src/content/content_registry.dart'

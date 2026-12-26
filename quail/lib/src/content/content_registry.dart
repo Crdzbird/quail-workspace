@@ -1,3 +1,4 @@
+import 'package:quail/src/compress/compressed_parser.dart';
 import 'package:quail/src/content/calendar_parser.dart';
 import 'package:quail/src/content/content_parser.dart';
 import 'package:quail/src/content/crypto_parser.dart';
@@ -32,6 +33,7 @@ final class ContentRegistry {
 
   /// A registry with every built-in parser.
   factory standard() => ContentRegistry()
+    ..register(const CompressedParser(), name: 'compressed', priority: 200)
     ..register(const WifiParser(), name: 'wifi', priority: 100)
     ..register(const MeCardParser(), name: 'mecard', priority: 100)
     ..register(const VCardParser(), name: 'vcard', priority: 100)
