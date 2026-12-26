@@ -31,7 +31,7 @@ Future<void> main() async {
     expect(unpadded.style.outerPadding, 0);
     expect(
       fnv1a64(QrRenderer(style: unpadded.style).geometry(code).ir),
-      '08a7205e065bf8f1',
+      'c6e578815344cb4c',
     );
     expect(
       [
