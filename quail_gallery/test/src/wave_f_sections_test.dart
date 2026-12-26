@@ -35,6 +35,10 @@ void main() {
       find.textContaining('3 cells still to colour: (23, 9)'),
       findsOneWidget,
     );
+    expect(find.text('58. Tiling patterns'), findsOneWidget);
+    await press('Read random crops');
+    expect(find.textContaining('10 turned crops'), findsOneWidget);
+    expect(find.textContaining('none'), findsNothing);
     await tester.pumpWidget(const SizedBox());
     expect(tester.takeException(), isNull);
   });
