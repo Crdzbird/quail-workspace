@@ -160,8 +160,9 @@ android() {
   step "Android release without the reader"
   cp quail_gallery/pubspec.yaml "$work/pubspec.keep"
   trap 'cp "$work/pubspec.keep" quail_gallery/pubspec.yaml' EXIT
-  printf '\nhooks:\n  user_defines:\n    quail:\n      reader: false\n' \
-    >> quail_gallery/pubspec.yaml
+  sed -i.bak 's/^      formats: .*/      reader: false/' quail_gallery/pubspec.yaml
+  rm quail_gallery/pubspec.yaml.bak
+  grep -q '^      reader: false' quail_gallery/pubspec.yaml
   inside quail_gallery flutter build apk --release
   cp "$work/pubspec.keep" quail_gallery/pubspec.yaml
   trap - EXIT
