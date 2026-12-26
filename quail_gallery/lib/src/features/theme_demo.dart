@@ -2,7 +2,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:quail_flutter/quail_flutter.dart';
 import 'package:quail_gallery/src/showcase/labelled_code.dart';
 
-const _payloads = {
+const Map<QrIcon, String> _payloads = {
   QrIcon.link: 'https://example.com',
   QrIcon.wifi: 'WIFI:T:WPA;S:quail;P:hello;;',
   QrIcon.contact: 'MECARD:N:Ada Quail;TEL:+34600000000;;',

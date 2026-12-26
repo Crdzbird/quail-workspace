@@ -52,7 +52,7 @@ Widget featuresPage() => ListView(
     featureSection(
       7,
       'Codes that fit the app',
-      'QuailTheme gives every code an app\'s colours with safe contrast, on '
+      "QuailTheme gives every code an app's colours with safe contrast, on "
           'a light plate in dark themes; QuailLogo.forContent draws the icon '
           'of what a code holds.',
       themeDemo(),
