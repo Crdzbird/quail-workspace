@@ -14,9 +14,10 @@ cp src/*.js src/quail.wasm test/element_test.html "$work/"
 chrome="${CHROME_EXECUTABLE:-/Applications/Google Chrome.app/Contents/MacOS/Google Chrome}"
 [ -x "$chrome" ] || chrome="$(command -v google-chrome || command -v chromium)"
 port=8792
-(cd "$work" && python3 -m http.server "$port" --bind 127.0.0.1 >/dev/null 2>&1) &
+python3 -m http.server "$port" --bind 127.0.0.1 --directory "$work" \
+  >/dev/null 2>&1 &
 server=$!
-trap 'kill $server' EXIT
+trap 'kill "$server" 2>/dev/null || true' EXIT
 sleep 1
 "$chrome" --headless=new --disable-gpu --virtual-time-budget=15000 \
   --dump-dom "http://127.0.0.1:$port/element_test.html" 2>/dev/null > "$work/dom.html"
