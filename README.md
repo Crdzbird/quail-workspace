@@ -28,6 +28,13 @@ dependencies:
   styled codes other readers miss, and tells what they contain (links, Wi-Fi,
   contacts, payments) and what looks dangerous.
 - **Exports** SVG, PDF and pixels.
+- **Goes further** than a QR library usually does: codes that carry a
+  photo, a hidden watermark or three layers of colour; nested, overlay,
+  tactile and pre-warped codes for bottles and floors; signed, sealed,
+  rotating and shared-secret codes and copy detection; files sent as a
+  stream of codes, backed up on paper or played as sound; and a scan
+  doctor, print grading and an X-ray of any code. The
+  [roadmap](docs/roadmap-1.0.md) lists all 58 features added for 1.0.
 
 It is also fast: a link becomes modules in 11 microseconds on an M3 Max, 2.4
 times faster than libqrencode and 7 times faster than the Dart package `qr`
@@ -97,6 +104,7 @@ void main() {
 | `quail_flutter` | `QuailCode`, brushes, animation and the scanner widget |
 | `quail_camera` | Camera frames for the scanner, on the official `camera` plugin |
 | `quail_web` | The core as WebAssembly and the reader's Worker |
+| `quail_trust` | Signed, rotating, sealed and shared-secret codes, a phone handshake and copy detection |
 | `quail_gallery` | The example app: every feature, and a page that times the core on your device |
 | `quail_extension` | A Chrome and Firefox extension that draws a random code for the current page |
 | `quail_element` | A `<quail-code>` web component and JavaScript API on the WebAssembly core; not published |
@@ -124,8 +132,8 @@ hooks:
 
 - [docs/architecture.md](docs/architecture.md): how the pieces fit, where to
   change what.
-- [docs/roadmap-1.0.md](docs/roadmap-1.0.md): what comes before 1.0.0 is
-  published.
+- [docs/roadmap-1.0.md](docs/roadmap-1.0.md): the 58 features added for
+  1.0, each with its design record.
 - [docs/recipes.md](docs/recipes.md): looks to copy.
 - [docs/safe-envelope.md](docs/safe-envelope.md): which styles always scan.
 - [docs/c-abi.md](docs/c-abi.md): the C interface.

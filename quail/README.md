@@ -118,6 +118,7 @@ final pipeline = QrReadPipeline.styled.withFormats(compiledFormats());
 
 ## Learn more
 
+- [Features](https://github.com/Crdzbird/quail-workspace/blob/main/docs/roadmap-1.0.md): the 58 features added for 1.0, from picture codes to paper backups.
 - [Recipes](https://github.com/Crdzbird/quail-workspace/blob/main/docs/recipes.md): looks to copy.
 - [Safe envelope](https://github.com/Crdzbird/quail-workspace/blob/main/docs/safe-envelope.md): which styles always scan.
 - [Architecture](https://github.com/Crdzbird/quail-workspace/blob/main/docs/architecture.md): how the pieces fit.
