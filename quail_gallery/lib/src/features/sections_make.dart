@@ -5,6 +5,7 @@ import 'package:quail_gallery/src/features/feature_section.dart';
 import 'package:quail_gallery/src/features/glyphs_demo.dart';
 import 'package:quail_gallery/src/features/placement_demo.dart';
 import 'package:quail_gallery/src/features/rotating_demo.dart';
+import 'package:quail_gallery/src/features/split_demo.dart';
 import 'package:quail_gallery/src/features/trust_demo.dart';
 
 /// Sections of the features about making codes your own, 17 on.
@@ -56,5 +57,12 @@ List<Widget> makeSections() => [
         'QuailRotatingCode morphs to the next one on time, so screenshots '
         'expire within seconds.',
     rotatingDemo(),
+  ),
+  featureSection(
+    23,
+    'Split codes',
+    'splitCodes spreads a long payload over up to 16 linked codes with '
+        'structured append; QrSplitAssembler joins them in any order.',
+    splitDemo(),
   ),
 ];

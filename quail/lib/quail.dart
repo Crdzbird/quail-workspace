@@ -132,3 +132,6 @@ export 'src/reference/qr_code.dart' show QrCode;
 export 'src/simulate/qr_condition.dart' show QrCondition;
 export 'src/simulate/qr_simulation.dart' show QrSimulation;
 export 'src/simulate/scan_simulator.dart' show simulateScan;
+
+export 'src/split/qr_split_assembler.dart' show QrSplitAssembler;
+export 'src/split/split_symbols.dart' show splitCodes;

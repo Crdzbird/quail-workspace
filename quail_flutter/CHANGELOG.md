@@ -2,6 +2,7 @@
 
 ## 1.0.0
 
+- `QuailSymbol` draws an already encoded `QrCode` (ADR 0056).
 - Rotating ticket codes: `QuailRotatingCode` (ADR 0055).
 - Brand kit: `brandFromLogo` and `QuailBrand` (ADR 0052).
 - Full exports: `codeSvg` and `codePdf` with gradients and the logo

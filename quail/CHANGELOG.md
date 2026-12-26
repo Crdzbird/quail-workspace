@@ -2,6 +2,8 @@
 
 ## 1.0.0
 
+- Split codes: `splitCodes` writes structured append sequences and
+  `QrSplitAssembler` joins them (ADR 0056).
 - Smart placement: `placeCode` and `QrPlacement` (ADR 0053).
 - Custom shapes: `QrGlyph`, `QrGlyphIssue`, `glyphPolygons` and `glyphSvg`
   (ADR 0050).

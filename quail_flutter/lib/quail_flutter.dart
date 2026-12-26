@@ -32,6 +32,7 @@ export 'src/export/code_pdf.dart' show codePdf;
 export 'src/export/code_svg.dart' show codeSvg;
 export 'src/glyph/glyph_from_path.dart' show glyphFromPath;
 export 'src/glyph/quail_glyph_code.dart' show QuailGlyphCode;
+export 'src/glyph/quail_symbol.dart' show QuailSymbol;
 export 'src/icons/icon_image.dart' show IconImage;
 export 'src/icons/qr_icon.dart' show QrIcon;
 export 'src/label/text_image.dart' show TextImage;
