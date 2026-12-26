@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:quail_gallery/src/features/display_demo.dart';
 import 'package:quail_gallery/src/features/feature_section.dart';
+import 'package:quail_gallery/src/features/presets_demo.dart';
 import 'package:quail_gallery/src/features/smaller_demo.dart';
 import 'package:quail_gallery/src/features/strings_demo.dart';
 import 'package:quail_gallery/src/features/theme_demo.dart';
@@ -64,6 +65,13 @@ Widget featuresPage() => ListView(
           '"Move closer" or "More light needed", in the app language, with '
           'a light tick; ScannerFeedback(speakHints:) forces it on or off.',
       const SizedBox.shrink(),
+    ),
+    featureSection(
+      9,
+      'Preset library',
+      'QrPresets: ten shapes in five palettes, each inside the safe envelope '
+          'with at least 4.5:1 contrast and read back by the tests.',
+      presetsDemo(),
     ),
   ],
 );

@@ -43,6 +43,7 @@
 | [0039](0039-smaller-codes.md) | Smaller codes | Accepted |
 | [0040](0040-codes-that-fit-the-app.md) | Codes that fit the app | Accepted |
 | [0041](0041-accessible-scanner.md) | Accessible scanner | Accepted |
+| [0042](0042-preset-library.md) | Preset library | Accepted |
 
 Measurements recorded so far (M0, release builds, QR-only reader, `-O3`):
 
