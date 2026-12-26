@@ -226,3 +226,5 @@ export 'src/watermark/read_watermark.dart' show readWatermark;
 export 'src/watermark/watermark_code.dart'
     show watermarkCapacity, watermarkCode, watermarkRepeats;
 export 'src/watermark/watermark_svg.dart' show watermarkSvg;
+export 'src/xray/qr_xray.dart' show QrXray;
+export 'src/xray/qr_xray_part.dart' show QrXrayPart;

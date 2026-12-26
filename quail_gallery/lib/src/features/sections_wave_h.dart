@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:quail_gallery/src/features/card_demo.dart';
 import 'package:quail_gallery/src/features/feature_section.dart';
 import 'package:quail_gallery/src/features/restore_demo.dart';
+import 'package:quail_gallery/src/features/xray_demo.dart';
 
 /// Sections of the final round's features 50 and 54 to 56.
 List<Widget> waveHSections() => [
@@ -22,5 +23,14 @@ List<Widget> waveHSections() => [
         'matches the photo best, so the reprint is identical to the '
         'original module for module.',
     const RestoreDemo(),
+  ),
+  featureSection(
+    55,
+    'X-ray view',
+    'QuailXray paints what every module is for: finders, separators, '
+        'timing and alignment patterns, format and version information, '
+        'and data and error correction codewords coloured by block, with '
+        'their placement order and the mask, from the QrXray model.',
+    const XrayDemo(),
   ),
 ];

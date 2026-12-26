@@ -1,5 +1,6 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:quail_flutter/quail_flutter.dart';
 import 'package:quail_gallery/src/features/sections_wave_h.dart';
 
 void main() {
@@ -27,6 +28,9 @@ void main() {
       find.textContaining('original, module for module: yes'),
       findsOneWidget,
     );
+    expect(find.byType(QuailXray), findsOneWidget);
+    await press('mask');
+    expect(find.text('version 36'), findsOneWidget);
     await tester.pumpWidget(const SizedBox());
     expect(tester.takeException(), isNull);
   });

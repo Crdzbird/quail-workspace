@@ -115,3 +115,4 @@ export 'src/widget/quail_brushes.dart' show QuailBrushes;
 export 'src/widget/quail_code.dart' show QuailCode;
 export 'src/widget/quail_logo.dart' show QuailLogo;
 export 'src/widget/quail_painter.dart' show QuailPainter;
+export 'src/xray/quail_xray.dart' show QuailXray;
