@@ -178,10 +178,13 @@ apple() {
 
 device() {
   step "integration tests on ${QUAIL_DEVICE:?set QUAIL_DEVICE to a device id}"
-  for t in reader_bench motion_render logo_render motion_perf; do
+  for t in reader_bench motion_render logo_render; do
     inside quail_gallery flutter test "integration_test/${t}_test.dart" \
       -d "$QUAIL_DEVICE"
   done
+  inside quail_gallery flutter drive --profile --no-dds \
+    --driver=test_driver/perf_driver.dart \
+    --target=integration_test/motion_perf_test.dart -d "$QUAIL_DEVICE"
 }
 
 mkdir -p "$work"

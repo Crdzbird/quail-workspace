@@ -1,0 +1,13 @@
+# Keep LF everywhere, so golden files and generated sources compare the same
+# on Windows checkouts.
+* text=auto eol=lf
+*.png binary
+*.jpg binary
+*.ico binary
+*.wasm binary
+*.pdf binary
+*.pgm binary
+*.ttf binary
+*.otf binary
+*.webp binary
+*.gz binary
