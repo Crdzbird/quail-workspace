@@ -112,6 +112,8 @@ export 'src/payments/swiss_parser.dart' show SwissQrBillParser;
 export 'src/payments/swiss_qr_bill.dart' show SwissQrBill;
 export 'src/payments/upi_parser.dart' show UpiParser;
 export 'src/payments/upi_payment_content.dart' show UpiPaymentContent;
+export 'src/placement/place_code.dart' show placeCode;
+export 'src/placement/qr_placement.dart' show QrPlacement;
 export 'src/random/qr_color_scheme.dart' show QrColorScheme;
 export 'src/random/qr_fill_mode.dart' show QrFillMode;
 export 'src/random/qr_random_colors.dart' show QrRandomColors;

@@ -2,6 +2,7 @@
 
 ## 1.0.0
 
+- Smart placement: `placeCode` and `QrPlacement` (ADR 0053).
 - Custom shapes: `QrGlyph`, `QrGlyphIssue`, `glyphPolygons` and `glyphSvg`
   (ADR 0050).
 - Payment and device codes: `EmvMerchantContent` and `EmvCodes` (Pix,

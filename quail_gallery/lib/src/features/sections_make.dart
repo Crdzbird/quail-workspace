@@ -3,6 +3,7 @@ import 'package:quail_gallery/src/features/brand_demo.dart';
 import 'package:quail_gallery/src/features/export_demo.dart';
 import 'package:quail_gallery/src/features/feature_section.dart';
 import 'package:quail_gallery/src/features/glyphs_demo.dart';
+import 'package:quail_gallery/src/features/placement_demo.dart';
 
 /// Sections of the features about making codes your own, 17 on.
 List<Widget> makeSections() => [
@@ -29,5 +30,13 @@ List<Widget> makeSections() => [
         'as a gradient fixed to 4.5:1, shapes that echo its outline, a '
         'tinted ground and the logo wrapped by the code.',
     brandDemo(),
+  ),
+  featureSection(
+    20,
+    'Smart placement',
+    'placeCode finds the calmest, brightest square of a picture for a '
+        'code, at least the size a poster read from a distance needs, and '
+        'says when the code needs a light plate.',
+    placementDemo(),
   ),
 ];

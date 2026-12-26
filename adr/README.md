@@ -54,6 +54,7 @@
 | [0050](0050-custom-shapes.md) | Custom shapes | Accepted |
 | [0051](0051-full-exports.md) | Full exports | Accepted |
 | [0052](0052-brand-kit.md) | Brand kit | Accepted |
+| [0053](0053-smart-placement.md) | Smart placement | Accepted |
 
 Measurements recorded so far (M0, release builds, QR-only reader, `-O3`):
 
