@@ -21,6 +21,12 @@ void main() {
     expect(find.text('43. Data streams'), findsOneWidget);
     await press('Simulate a camera, 30% of frames lost');
     expect(find.textContaining('the file is identical'), findsOneWidget);
+    await press('Read the three layers');
+    expect(find.textContaining('Layer three: hidden'), findsOneWidget);
+    expect(
+      find.textContaining('a grey scanner reads: https://pub.dev'),
+      findsOneWidget,
+    );
     await press('Send the file');
     await tester.pump(const Duration(seconds: 1));
     expect(find.byType(QuailDataStream), findsOneWidget);

@@ -42,6 +42,7 @@ export 'src/glyph/quail_symbol.dart' show QuailSymbol;
 export 'src/icons/icon_image.dart' show IconImage;
 export 'src/icons/qr_icon.dart' show QrIcon;
 export 'src/label/text_image.dart' show TextImage;
+export 'src/layers/quail_color_layers.dart' show QuailColorLayers;
 export 'src/micro/quail_micro_code.dart' show QuailMicroCode;
 export 'src/motion/qr_effect_easing.dart' show QrEffectEasing;
 export 'src/motion/qr_effect_look.dart' show QrEffectLook;
