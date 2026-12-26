@@ -123,6 +123,8 @@ hooks:
 
 - [docs/architecture.md](docs/architecture.md): how the pieces fit, where to
   change what.
+- [docs/roadmap-1.0.md](docs/roadmap-1.0.md): what comes before 1.0.0 is
+  published.
 - [docs/recipes.md](docs/recipes.md): looks to copy.
 - [docs/safe-envelope.md](docs/safe-envelope.md): which styles always scan.
 - [docs/c-abi.md](docs/c-abi.md): the C interface.
