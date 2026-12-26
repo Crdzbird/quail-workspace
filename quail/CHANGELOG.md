@@ -2,6 +2,9 @@
 
 ## 1.0.0
 
+- Payment and device codes: `EmvMerchantContent` and `EmvCodes` (Pix,
+  PromptPay), `UpiPaymentContent`, `SwissQrBill`, `MatterSetupContent`
+  (ADR 0049).
 - Scan simulator: `simulateScan`, `QrCondition` and `QrSimulation` (ADR
   0048).
 - Damage map: `QrDamageMap` weighs every module, and `scratchTest`

@@ -1,16 +1,15 @@
 import 'dart:math' as math;
 
 import 'package:flutter/painting.dart';
+import 'package:quail_flutter/src/icons/draw_swiss_cross.dart';
 import 'package:quail_flutter/src/icons/qr_icon.dart';
 
-Paint _pen(double unit) => Paint()
+Paint _pen() => Paint()
   ..color = const Color(0xFF000000)
   ..style = PaintingStyle.stroke
-  ..strokeWidth = 2.2 * unit
+  ..strokeWidth = 2.2
   ..strokeCap = StrokeCap.round
   ..strokeJoin = StrokeJoin.round;
-
-Paint _ink() => Paint()..color = const Color(0xFF000000);
 
 RRect _box(double l, double t, double r, double b, double radius) =>
     RRect.fromLTRBR(l, t, r, b, Radius.circular(radius));
@@ -21,8 +20,8 @@ void drawIcon(Canvas canvas, QrIcon icon, double size) {
   canvas
     ..save()
     ..scale(u);
-  final pen = _pen(1);
-  final ink = _ink();
+  final pen = _pen();
+  final ink = Paint()..color = const Color(0xFF000000);
   switch (icon) {
     case QrIcon.link:
       canvas
@@ -88,6 +87,8 @@ void drawIcon(Canvas canvas, QrIcon icon, double size) {
         ..drawLine(const Offset(3.5, 10), const Offset(20.5, 10), pen)
         ..drawLine(const Offset(8, 2.5), const Offset(8, 6.5), pen)
         ..drawLine(const Offset(16, 2.5), const Offset(16, 6.5), pen);
+    case QrIcon.swissCross:
+      drawSwissCross(canvas);
     case QrIcon.payment:
       canvas
         ..drawRRect(_box(2.5, 5.5, 21.5, 18.5, 2), pen)

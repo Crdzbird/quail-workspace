@@ -14,6 +14,10 @@ import 'package:quail/src/content/tel_parser.dart';
 import 'package:quail/src/content/url_parser.dart';
 import 'package:quail/src/content/vcard_parser.dart';
 import 'package:quail/src/content/wifi_parser.dart';
+import 'package:quail/src/matter/matter_parser.dart';
+import 'package:quail/src/payments/emv_parser.dart';
+import 'package:quail/src/payments/swiss_parser.dart';
+import 'package:quail/src/payments/upi_parser.dart';
 
 /// Largest payload parsed: the capacity of a version 40-L numeric symbol.
 const int maxPayloadLength = 7089;
@@ -39,6 +43,10 @@ final class ContentRegistry {
     ..register(const SmsParser(), name: 'sms', priority: 100)
     ..register(const MailtoParser(), name: 'mailto', priority: 100)
     ..register(const CryptoParser(), name: 'crypto', priority: 100)
+    ..register(const EmvParser(), name: 'emv', priority: 100)
+    ..register(const UpiParser(), name: 'upi', priority: 100)
+    ..register(const SwissQrBillParser(), name: 'swiss', priority: 100)
+    ..register(const MatterParser(), name: 'matter', priority: 100)
     ..register(const UrlParser(), name: 'url', priority: 50)
     ..register(const DeepLinkParser(), name: 'deeplink', priority: 10);
 

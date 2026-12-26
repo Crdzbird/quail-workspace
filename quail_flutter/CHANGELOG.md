@@ -2,6 +2,8 @@
 
 ## 1.0.0
 
+- `QuailLogo.swissCross` and `QrIcon.swissCross` for Swiss QR-bills
+  (ADR 0049).
 - Scan from anywhere: `scanImage` reads codes from any encoded image
   (ADR 0045).
 - Batch scanning: `ScanBatch` collects a scanner's codes (ADR 0044).

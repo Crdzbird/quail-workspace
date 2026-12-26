@@ -5,6 +5,7 @@ import 'package:quail_gallery/src/features/anywhere_demo.dart';
 import 'package:quail_gallery/src/features/batch_demo.dart';
 import 'package:quail_gallery/src/features/damage_demo.dart';
 import 'package:quail_gallery/src/features/feature_section.dart';
+import 'package:quail_gallery/src/features/payments_demo.dart';
 import 'package:quail_gallery/src/features/simulate_demo.dart';
 
 /// Sections of the features about scanning and content, 10 on.
@@ -56,5 +57,13 @@ List<Widget> scanSections() => [
         'distance, reads it as a live scanner would, and reports how far '
         'each condition can go.',
     const SimulateDemo(),
+  ),
+  featureSection(
+    16,
+    'Payment and device codes',
+    'Builders and parsers for EMVCo merchant codes (Pix, PromptPay), UPI, '
+        'Swiss QR-bills with their cross, and Matter pairing codes with the '
+        'manual code.',
+    paymentsDemo(),
   ),
 ];

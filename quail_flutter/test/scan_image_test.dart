@@ -8,7 +8,7 @@ void main() {
         const QuailCode(data: 'from the clipboard'),
         size: 300,
       );
-      return scanImage(png);
+      return await scanImage(png);
     });
     expect(frame!.results.single.text, 'from the clipboard');
   });

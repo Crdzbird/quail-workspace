@@ -25,7 +25,11 @@ enum QrIcon {
   calendar,
 
   /// A payment.
-  payment;
+  payment,
+
+  /// The Swiss cross a Swiss QR-bill must carry, black with a white cross
+  /// and border (ADR 0049).
+  swissCross;
 
   /// The icon for what [data] holds, or null for plain text and kinds
   /// without an icon.
@@ -38,7 +42,11 @@ enum QrIcon {
         PhoneContent() || SmsContent() => QrIcon.phone,
         GeoContent() => QrIcon.location,
         CalendarContent() => QrIcon.calendar,
-        EpcPaymentContent() || CryptoPaymentContent() => QrIcon.payment,
+        EpcPaymentContent() ||
+        CryptoPaymentContent() ||
+        EmvMerchantContent() ||
+        UpiPaymentContent() => QrIcon.payment,
+        SwissQrBill() => QrIcon.swissCross,
         _ => null,
       };
 }

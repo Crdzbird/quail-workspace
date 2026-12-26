@@ -50,6 +50,13 @@ final class QuailLogo {
         tint: tint,
       );
 
+  /// The Swiss cross of a Swiss QR-bill: 7 mm in a 46 mm code, square and
+  /// untinted (ADR 0049).
+  factory swissCross() => const QuailLogo._(
+    image: IconImage(QrIcon.swissCross),
+    spec: QrLogo.share(7 / 46),
+  );
+
   const new _({
     required this.image,
     required this.spec,
