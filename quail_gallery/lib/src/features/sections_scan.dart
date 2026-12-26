@@ -5,6 +5,7 @@ import 'package:quail_gallery/src/features/anywhere_demo.dart';
 import 'package:quail_gallery/src/features/batch_demo.dart';
 import 'package:quail_gallery/src/features/damage_demo.dart';
 import 'package:quail_gallery/src/features/feature_section.dart';
+import 'package:quail_gallery/src/features/simulate_demo.dart';
 
 /// Sections of the features about scanning and content, 10 on.
 List<Widget> scanSections() => [
@@ -47,5 +48,13 @@ List<Widget> scanSections() => [
         "its block's correction it uses. scratchTest blots a rendered code "
         'until it stops reading.',
     damageDemo(),
+  ),
+  featureSection(
+    15,
+    'Scan simulator',
+    'simulateScan renders a code under blur, tilt, glare, dim light and '
+        'distance, reads it as a live scanner would, and reports how far '
+        'each condition can go.',
+    const SimulateDemo(),
   ),
 ];

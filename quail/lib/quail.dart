@@ -110,3 +110,6 @@ export 'src/reference/encode_error_code.dart' show EncodeErrorCode;
 export 'src/reference/encode_exception.dart' show EncodeException;
 export 'src/reference/encode_options.dart' show EncodeOptions;
 export 'src/reference/qr_code.dart' show QrCode;
+export 'src/simulate/qr_condition.dart' show QrCondition;
+export 'src/simulate/qr_simulation.dart' show QrSimulation;
+export 'src/simulate/scan_simulator.dart' show simulateScan;

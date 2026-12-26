@@ -2,6 +2,8 @@
 
 ## 1.0.0
 
+- Scan simulator: `simulateScan`, `QrCondition` and `QrSimulation` (ADR
+  0048).
 - Damage map: `QrDamageMap` weighs every module, and `scratchTest`
   scratches a code until it stops reading (ADR 0047).
 - Content actions: `actionsFor`, `QrAction`, and `QrLinkCheck` link safety

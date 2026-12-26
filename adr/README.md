@@ -49,6 +49,7 @@
 | [0045](0045-scan-from-anywhere.md) | Scan from anywhere | Accepted |
 | [0046](0046-content-actions.md) | Content actions | Accepted |
 | [0047](0047-damage-map.md) | Damage map | Accepted |
+| [0048](0048-scan-simulator.md) | Scan simulator | Accepted |
 
 Measurements recorded so far (M0, release builds, QR-only reader, `-O3`):
 
