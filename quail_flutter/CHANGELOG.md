@@ -2,6 +2,8 @@
 
 ## 1.0.0
 
+- Accessible scanner: hints are spoken for screen reader users,
+  `ScannerFeedback.speakHints` (ADR 0041).
 - Codes that fit the app: `QuailTheme`, `QuailThemeData`, and drawn icons
   with `QrIcon`, `IconImage` and `QuailLogo.icon` (ADR 0040).
 - The scanner zooms and lights by itself when `QrHintPolicy.autoZoom` and

@@ -57,5 +57,13 @@ Widget featuresPage() => ListView(
           'of what a code holds.',
       themeDemo(),
     ),
+    featureSection(
+      8,
+      'Accessible scanner',
+      'With a screen reader on, the scanner speaks its hints, such as '
+          '"Move closer" or "More light needed", in the app language, with '
+          'a light tick; ScannerFeedback(speakHints:) forces it on or off.',
+      const SizedBox.shrink(),
+    ),
   ],
 );
