@@ -2,6 +2,7 @@ import 'package:flutter/widgets.dart';
 import 'package:quail_flutter/src/scanner/control_button.dart';
 import 'package:quail_flutter/src/scanner/scanner_failure.dart';
 import 'package:quail_flutter/src/scanner/scanner_state.dart';
+import 'package:quail_flutter/src/scanner/strings/scanner_strings.dart';
 
 /// The default view for states without a preview (ADR 0020): progress
 /// while starting, an explanation and a retry after a failure, and the
@@ -26,27 +27,26 @@ final class ScannerMessage extends StatelessWidget {
   /// Picks an image instead, if the app offers it.
   final VoidCallback? onPick;
 
-  static String? _text(ScannerState state) => switch (state) {
-    ScannerIdle() => 'The camera is off.',
+  static String? _text(ScannerState state, ScannerStrings s) => switch (state) {
+    ScannerIdle() => s.cameraOff,
     ScannerFailed(failure: CameraPermissionDenied(canAsk: true)) =>
-      'Camera access is needed to scan codes.',
-    ScannerFailed(failure: CameraPermissionDenied()) =>
-      'Camera access is off. Turn it on in Settings, then try again.',
-    ScannerFailed(failure: CameraRestricted()) =>
-      'Camera access is restricted on this device.',
-    ScannerFailed(failure: CameraMissing()) => 'No camera was found.',
-    ScannerFailed(failure: SourceFailed()) => 'The camera could not start.',
+      s.permissionNeeded,
+    ScannerFailed(failure: CameraPermissionDenied()) => s.permissionOff,
+    ScannerFailed(failure: CameraRestricted()) => s.restricted,
+    ScannerFailed(failure: CameraMissing()) => s.noCamera,
+    ScannerFailed(failure: SourceFailed()) => s.cameraFailed,
     ScannerStarting() || ScannerRunning() || ScannerPaused() => null,
   };
 
   @override
   Widget build(BuildContext context) {
-    final text = _text(state);
+    final strings = ScannerStrings.of(context);
+    final text = _text(state, strings);
     if (text == null) {
-      return const Center(
+      return Center(
         child: Text(
-          'Starting the camera',
-          style: TextStyle(color: Color(0xFFFFFFFF)),
+          strings.starting,
+          style: const TextStyle(color: Color(0xFFFFFFFF)),
         ),
       );
     }
@@ -67,10 +67,11 @@ final class ScannerMessage extends StatelessWidget {
               style: const TextStyle(color: Color(0xFFFFFFFF)),
             ),
             const SizedBox(height: 16),
-            if (retry) ControlButton(label: 'Try again', onPressed: onRetry),
+            if (retry)
+              ControlButton(label: strings.tryAgain, onPressed: onRetry),
             if (pick != null) ...[
               const SizedBox(height: 12),
-              ControlButton(label: 'Pick an image', onPressed: pick),
+              ControlButton(label: strings.pickImage, onPressed: pick),
             ],
           ],
         ),

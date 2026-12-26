@@ -67,6 +67,8 @@ export 'src/scanner/scanner_state.dart'
         ScannerRunning,
         ScannerStarting,
         ScannerState;
+export 'src/scanner/strings/scan_hint_strings.dart' show ScanHintStrings;
+export 'src/scanner/strings/scanner_strings.dart' show ScannerStrings;
 export 'src/scanner/window_shape.dart' show WindowShape;
 export 'src/scene/quail_scene.dart' show QuailScene;
 export 'src/scene/scene_builder.dart' show buildScene, buildSceneInBackground;

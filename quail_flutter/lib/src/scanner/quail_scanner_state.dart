@@ -1,15 +1,15 @@
 import 'dart:async';
 
-import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 import 'package:quail/quail.dart';
+import 'package:quail_flutter/src/scanner/found_feedback.dart';
 import 'package:quail_flutter/src/scanner/quail_scanner.dart';
 import 'package:quail_flutter/src/scanner/scanner_layers.dart';
 import 'package:quail_flutter/src/scanner/scanner_message.dart';
 import 'package:quail_flutter/src/scanner/scanner_state.dart';
+import 'package:quail_flutter/src/scanner/strings/scanner_strings.dart';
 
-/// State of [QuailScanner]: lifecycle, animations, feedback and the
-/// window the user moved.
+/// State of [QuailScanner]: lifecycle, animation, feedback and window.
 final class QuailScannerState extends State<QuailScanner>
     with TickerProviderStateMixin {
   late final AnimationController _phase = AnimationController(
@@ -43,15 +43,16 @@ final class QuailScannerState extends State<QuailScanner>
     if (!mounted) {
       return;
     }
-    final f = widget.feedback;
-    setState(() => _announced = code.result.text ?? 'Code read');
-    final still = MediaQuery.disableAnimationsOf(context);
-    _success.value = still ? 1 : 0;
-    await (still ? null : _success.forward());
-    await (f.haptics ? HapticFeedback.mediumImpact() : null);
-    f.onSound?.call();
-    await (f.freezeOnResult ? widget.controller.freeze() : null);
-    widget.onDetect?.call(code);
+    final read = ScannerStrings.of(context).codeRead;
+    setState(() => _announced = code.result.text ?? read);
+    await foundFeedback(
+      feedback: widget.feedback,
+      success: _success,
+      controller: widget.controller,
+      code: code,
+      still: MediaQuery.disableAnimationsOf(context),
+      onDetect: widget.onDetect,
+    );
   }
 
   @override

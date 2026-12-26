@@ -2,6 +2,8 @@
 
 ## 1.0.0
 
+- Localized scanner: `ScannerStrings` and `ScanHintStrings` in six languages
+  (ADR 0036).
 - Display mode: `QuailDisplay`, `DisplayBrightness` and `codePng` (ADR 0035).
 - Words carved into codes: `QuailLogo.text` and `TextImage` (ADR 0034).
 - `fixContrast` and `fixBrushContrast` fix colours to a contrast ratio

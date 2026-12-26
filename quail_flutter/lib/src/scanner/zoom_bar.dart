@@ -1,4 +1,5 @@
 import 'package:flutter/widgets.dart';
+import 'package:quail_flutter/src/scanner/strings/scanner_strings.dart';
 import 'package:quail_flutter/src/scanner/zoom_track.dart';
 
 /// A horizontal zoom track: drag or tap to set [value] between [min] and
@@ -42,7 +43,7 @@ final class ZoomBar extends StatelessWidget {
       final share = (value - min) / (max - min);
       return Semantics(
         slider: true,
-        label: 'Zoom',
+        label: ScannerStrings.of(context).zoom,
         value: '${value.toStringAsFixed(1)}x',
         child: GestureDetector(
           onTapDown: (d) => at(d.localPosition.dx),
