@@ -29,6 +29,12 @@ void main() {
       find.textContaining('Bricks: https://example.com/craft'),
       findsOneWidget,
     );
+    expect(find.text('48. Colour-in codes'), findsOneWidget);
+    await press('Check the coloured page');
+    expect(
+      find.textContaining('3 cells still to colour: (23, 9)'),
+      findsOneWidget,
+    );
     await tester.pumpWidget(const SizedBox());
     expect(tester.takeException(), isNull);
   });

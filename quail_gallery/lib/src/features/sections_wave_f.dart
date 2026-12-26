@@ -1,4 +1,5 @@
 import 'package:material_ui/material_ui.dart';
+import 'package:quail_gallery/src/features/color_in_demo.dart';
 import 'package:quail_gallery/src/features/craft_demo.dart';
 import 'package:quail_gallery/src/features/feature_section.dart';
 
@@ -13,5 +14,15 @@ List<Widget> waveFSections() => [
         'its thread and finished size, and a grid for block games. Each '
         'has a preview of how it looks built, which quail reads back.',
     const CraftDemo(),
+  ),
+  featureSection(
+    48,
+    'Colour-in codes',
+    'QrColorInPage prints a light grid with a dot in each cell to colour '
+        'and the finder patterns already filled. Once the dots are '
+        'coloured it is a working code, and checkColoring reads a photo of '
+        'the page and names any cell still to colour or coloured by '
+        'mistake.',
+    const ColorInDemo(),
   ),
 ];

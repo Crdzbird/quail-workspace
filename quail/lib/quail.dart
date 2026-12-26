@@ -59,6 +59,11 @@ export 'src/api/silhouette_kind.dart' show SilhouetteKind;
 export 'src/api/silhouette_placement.dart' show SilhouettePlacement;
 export 'src/batch/qr_batch.dart' show QrBatch;
 export 'src/batch/qr_batch_entry.dart' show QrBatchEntry;
+export 'src/colorin/check_coloring.dart' show checkColoring;
+export 'src/colorin/color_in_raster.dart' show colorInRaster;
+export 'src/colorin/color_in_svg.dart' show colorInSvg;
+export 'src/colorin/qr_color_in_page.dart' show QrColorInPage;
+export 'src/colorin/qr_coloring_check.dart' show QrColoringCheck;
 export 'src/compress/compress_code.dart' show compressCode;
 export 'src/compress/compressed_parser.dart' show CompressedParser;
 export 'src/compress/compressed_payload.dart'
