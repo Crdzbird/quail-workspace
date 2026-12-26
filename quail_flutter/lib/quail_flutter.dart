@@ -45,6 +45,7 @@ export 'src/presets/qr_preset.dart' show QrPreset;
 export 'src/presets/qr_presets.dart' show QrPresets;
 export 'src/random/quail_random_text.dart' show QuailRandomText;
 export 'src/random/random_look_paint.dart' show QrRandomLookPaint;
+export 'src/rotating/quail_rotating_code.dart' show QuailRotatingCode;
 export 'src/scanner/control_button.dart' show ControlButton;
 export 'src/scanner/control_glyph.dart' show ControlGlyph;
 export 'src/scanner/flutter_image_decoder.dart' show decodeImageBytes;

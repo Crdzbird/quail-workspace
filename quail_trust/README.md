@@ -32,7 +32,8 @@ switch (result.status) {
 - A verified code was signed by the holder of that key and not changed
   since. Keep the seed secret, as you would a password.
 - A copy of a signed code is still valid: signatures stop fakes, not
-  photocopies. Rotating codes (quail's `QrRotatingCode`) limit copies.
+  photocopies. `QrRotatingCode` makes codes that expire every few
+  seconds, so screenshots go stale.
 - Structured payloads such as Wi-Fi or vCard text are not meant to carry a
   signature line.
 

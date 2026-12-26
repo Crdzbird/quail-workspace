@@ -4,6 +4,7 @@ import 'package:quail_gallery/src/features/export_demo.dart';
 import 'package:quail_gallery/src/features/feature_section.dart';
 import 'package:quail_gallery/src/features/glyphs_demo.dart';
 import 'package:quail_gallery/src/features/placement_demo.dart';
+import 'package:quail_gallery/src/features/rotating_demo.dart';
 import 'package:quail_gallery/src/features/trust_demo.dart';
 
 /// Sections of the features about making codes your own, 17 on.
@@ -47,5 +48,13 @@ List<Widget> makeSections() => [
         'line that ordinary scanners ignore, and tells a scanner who made a '
         'code, or that it was changed or faked.',
     trustDemo(),
+  ),
+  featureSection(
+    22,
+    'Rotating ticket codes',
+    'QrRotatingCode tags a payload with its time window and an HMAC, and '
+        'QuailRotatingCode morphs to the next one on time, so screenshots '
+        'expire within seconds.',
+    rotatingDemo(),
   ),
 ];

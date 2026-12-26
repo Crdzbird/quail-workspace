@@ -2,6 +2,7 @@
 
 ## 1.0.0
 
+- Rotating ticket codes: `QuailRotatingCode` (ADR 0055).
 - Brand kit: `brandFromLogo` and `QuailBrand` (ADR 0052).
 - Full exports: `codeSvg` and `codePdf` with gradients and the logo
   (ADR 0051).
