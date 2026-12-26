@@ -11,9 +11,13 @@ void main() {
         ),
       );
       await tester.pump();
+      await Future<void>.delayed(const Duration(milliseconds: 500));
+      await tester.pump();
     });
     expect(tester.takeException(), isNull);
     expect(find.textContaining('35. Compressed payloads'), findsOneWidget);
     expect(find.textContaining('identical'), findsWidgets);
+    expect(find.textContaining('Ana scans it: opened'), findsOneWidget);
+    expect(find.textContaining('changed: tampered'), findsOneWidget);
   });
 }
