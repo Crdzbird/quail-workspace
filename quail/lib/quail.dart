@@ -97,6 +97,10 @@ export 'src/guard/content_guard.dart' show ContentGuard;
 export 'src/guard/guard_code.dart' show GuardCode;
 export 'src/guard/guard_finding.dart' show GuardFinding;
 export 'src/guard/guard_severity.dart' show GuardSeverity;
+export 'src/maker/maker_files.dart' show outlineDxf, outlineSvg;
+export 'src/maker/module_outline.dart' show Outline, moduleOutlines;
+export 'src/maker/stl_file.dart' show codeStl;
+export 'src/maker/stl_mesh.dart' show Triangle, Vertex, codeMesh;
 export 'src/matter/matter_parser.dart' show MatterParser;
 export 'src/matter/matter_setup_content.dart' show MatterSetupContent;
 export 'src/optimize/qr_payload_optimizer.dart' show QrPayloadOptimizer;
@@ -132,6 +136,5 @@ export 'src/reference/qr_code.dart' show QrCode;
 export 'src/simulate/qr_condition.dart' show QrCondition;
 export 'src/simulate/qr_simulation.dart' show QrSimulation;
 export 'src/simulate/scan_simulator.dart' show simulateScan;
-
 export 'src/split/qr_split_assembler.dart' show QrSplitAssembler;
 export 'src/split/split_symbols.dart' show splitCodes;

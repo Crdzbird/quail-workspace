@@ -3,6 +3,7 @@ import 'package:quail_gallery/src/features/brand_demo.dart';
 import 'package:quail_gallery/src/features/export_demo.dart';
 import 'package:quail_gallery/src/features/feature_section.dart';
 import 'package:quail_gallery/src/features/glyphs_demo.dart';
+import 'package:quail_gallery/src/features/maker_demo.dart';
 import 'package:quail_gallery/src/features/placement_demo.dart';
 import 'package:quail_gallery/src/features/rotating_demo.dart';
 import 'package:quail_gallery/src/features/split_demo.dart';
@@ -64,5 +65,13 @@ List<Widget> makeSections() => [
     'splitCodes spreads a long payload over up to 16 linked codes with '
         'structured append; QrSplitAssembler joins them in any order.',
     splitDemo(),
+  ),
+  featureSection(
+    24,
+    'Maker exports',
+    'Merged module outlines as SVG or DXF in millimetres for laser cutting, '
+        'vinyl and embroidery, and a closed STL of raised modules on a '
+        'plate for 3D printing.',
+    makerDemo(),
   ),
 ];

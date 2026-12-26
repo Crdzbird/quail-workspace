@@ -58,6 +58,7 @@
 | [0054](0054-signed-codes.md) | Signed codes | Accepted |
 | [0055](0055-rotating-ticket-codes.md) | Rotating ticket codes | Accepted |
 | [0056](0056-split-codes.md) | Split codes | Accepted |
+| [0057](0057-maker-exports.md) | Maker exports | Accepted |
 
 Measurements recorded so far (M0, release builds, QR-only reader, `-O3`):
 

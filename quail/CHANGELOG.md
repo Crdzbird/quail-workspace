@@ -2,6 +2,8 @@
 
 ## 1.0.0
 
+- Maker exports: `moduleOutlines`, `outlineSvg`, `outlineDxf`, `codeMesh`
+  and `codeStl` (ADR 0057).
 - Split codes: `splitCodes` writes structured append sequences and
   `QrSplitAssembler` joins them (ADR 0056).
 - Smart placement: `placeCode` and `QrPlacement` (ADR 0053).
