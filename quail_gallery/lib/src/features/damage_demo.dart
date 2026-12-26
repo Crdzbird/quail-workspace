@@ -1,8 +1,7 @@
-import 'dart:async';
-
 import 'package:material_ui/material_ui.dart';
 import 'package:quail_flutter/quail_flutter.dart';
 import 'package:quail_gallery/src/features/damage_painter.dart';
+import 'package:quail_gallery/src/features/scratch_button.dart';
 
 const String _text = 'https://example.com/ticket/0042';
 
@@ -15,12 +14,6 @@ QrCode _code(EccLevel ecc) => QrEncoder(
   ),
 ).encode(_text);
 
-Future<String> _scratch(EccLevel ecc) async {
-  await Future<void>.delayed(const Duration(milliseconds: 50));
-  final r = scratchTest(_code(ecc), _text, trials: 5, spareFinders: true);
-  return 'survives ${(r.mean * 100).toStringAsFixed(1)}% of modules covered';
-}
-
 Widget _panel(EccLevel ecc) => Column(
   mainAxisSize: MainAxisSize.min,
   children: [
@@ -30,15 +23,12 @@ Widget _panel(EccLevel ecc) => Column(
     ),
     const SizedBox(height: 4),
     Text('level ${ecc.name}'),
-    FutureBuilder<String>(
-      future: _scratch(ecc),
-      builder: (_, s) => Text(s.data ?? 'scratching...'),
-    ),
+    ScratchButton(_code(ecc), _text),
   ],
 );
 
-/// Damage maps of the same payload at low and high correction, and how
-/// much scratching each survives with its finders spared.
+/// Damage maps of the same payload at low and high correction, and a
+/// scratch test of each with its finders spared.
 Widget damageDemo() => Wrap(
   spacing: 24,
   runSpacing: 16,
