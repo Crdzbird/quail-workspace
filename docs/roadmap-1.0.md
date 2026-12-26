@@ -2,11 +2,12 @@
 
 quail 1.0.0 is ready in the code but not published: the owner chose 31
 features first (2026-12-26), so that quail is more than one more QR
-library. All 31 are built on one branch, one commit each, with a design
-record, tests and a section on the gallery's Features tab, to be checked
-together in one pull request. Before them came logos the code wraps (ADR
-0031), the 1.0 API (ADR 0032), and fixing risky styles and sizing prints
-(ADR 0033).
+library. All 31 were built on one branch, one commit each, with a design
+record, tests and a section on the gallery's Features tab, checked
+together and merged in pull request 23. Before them came logos the code
+wraps (ADR 0031), the 1.0 API (ADR 0032), and fixing risky styles and
+sizing prints (ADR 0033). The owner then chose 15 more, listed under
+Second wave.
 
 | # | Feature | What it is | Record |
 |---|---|---|---|
@@ -41,6 +42,30 @@ together in one pull request. Before them came logos the code wraps (ADR
 | 29 | Print grading | Grading a photo of a printed code under ISO/IEC 15415 | [ADR 0062](../adr/0062-print-grading.md) |
 | 30 | Micro QR and rMQR | Reading both small variants, writing Micro QR | [ADR 0063](../adr/0063-micro-qr-and-rmqr.md) |
 | 31 | Picture codes | A photo or illustration drawn into the modules (halftone) | [ADR 0064](../adr/0064-picture-codes.md) |
+
+## Second wave
+
+On 2026-12-26, after the first 31 were merged, the owner chose 15 more,
+aimed at things QR libraries do not usually offer. They are in build
+order, smaller first, and none is built yet.
+
+| # | Feature | What it is | Record |
+|---|---|---|---|
+| 32 | Eco codes | The look that uses the least ink while still scanning with a safe margin | Not yet |
+| 33 | Fingerprint art | Colours and a pattern drawn from a hash of the payload, so a swapped code looks different | Not yet |
+| 34 | Tactile codes | Raised, 3D-printable codes with a braille label | Not yet |
+| 35 | Compressed payloads | Text, JSON and contacts compressed with built-in dictionaries, with a fallback link | Not yet |
+| 36 | Sealed codes | A payload encrypted to one recipient's key | Not yet |
+| 37 | Curved and angled codes | Codes pre-warped for bottles and cups, or stretched to look square on a floor | Not yet |
+| 38 | Nested codes | A small code inside a big one: one link from far away, another up close | Not yet |
+| 39 | Scan doctor | Why a photo of a code fails, or how close it is to failing, and the fix | Not yet |
+| 40 | Anchored overlays | A widget pinned onto the code in the live camera view | Not yet |
+| 41 | Sticker-swap warning | The scanner warns when a code seems pasted over another one | Not yet |
+| 42 | Phone handshake | Two phones scan each other's codes to exchange keys or contacts offline | Not yet |
+| 43 | Data streams | A file sent from a screen to a camera as a looping series of codes | Not yet |
+| 44 | Colour layers | Three codes in the red, green and blue channels, still one normal code in grey | Not yet |
+| 45 | Hidden watermark | A second, invisible message in the module shapes that only quail reads | Not yet |
+| 46 | Copy detection | A fine noise patch that tells an original print from a photocopy | Not yet |
 
 ## Left for later
 
