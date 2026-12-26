@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:quail_gallery/src/features/card_demo.dart';
+import 'package:quail_gallery/src/features/diff_demo.dart';
 import 'package:quail_gallery/src/features/feature_section.dart';
 import 'package:quail_gallery/src/features/restore_demo.dart';
 import 'package:quail_gallery/src/features/xray_demo.dart';
@@ -32,5 +33,14 @@ List<Widget> waveHSections() => [
         'and data and error correction codewords coloured by block, with '
         'their placement order and the mask, from the QrXray model.',
     const XrayDemo(),
+  ),
+  featureSection(
+    56,
+    'Code diff',
+    'QrCodeDiff lists the modules that changed between two codes, such '
+        'as two printings of a menu, and QuailCodeDiff highlights them; '
+        'checkProof samples a photo of a printed proof module by module '
+        'and lists where it differs from the code it should show.',
+    const DiffDemo(),
   ),
 ];

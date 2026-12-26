@@ -31,6 +31,7 @@ export 'src/contrast/simulate_color_vision.dart' show simulateColorVision;
 export 'src/designer/design_verdict.dart' show DesignVerdict, designVerdict;
 export 'src/designer/quail_design.dart' show QuailDesign;
 export 'src/designer/quail_designer.dart' show QuailDesigner;
+export 'src/diff/quail_code_diff.dart' show QuailCodeDiff;
 export 'src/display/code_png.dart' show codePng;
 export 'src/display/display_brightness.dart' show DisplayBrightness;
 export 'src/display/quail_display.dart' show QuailDisplay;

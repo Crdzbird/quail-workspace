@@ -31,6 +31,9 @@ void main() {
     expect(find.byType(QuailXray), findsOneWidget);
     await press('mask');
     expect(find.text('version 36'), findsOneWidget);
+    expect(find.textContaining('64 modules changed'), findsOneWidget);
+    await press('Check a printed proof');
+    expect(find.textContaining('differs at 4 modules'), findsOneWidget);
     await tester.pumpWidget(const SizedBox());
     expect(tester.takeException(), isNull);
   });
