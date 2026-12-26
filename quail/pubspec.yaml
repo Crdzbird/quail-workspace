@@ -2,7 +2,7 @@ name: quail
 description: >-
   Draws and reads QR codes in pure Dart or Flutter on one C++ core: styled
   shapes, logos, SVG and PDF export, a scannability check and a fast reader.
-version: 0.1.0-dev.2
+version: 1.0.0
 repository: https://github.com/Crdzbird/quail-workspace/tree/main/quail
 issue_tracker: https://github.com/Crdzbird/quail-workspace/issues
 topics:

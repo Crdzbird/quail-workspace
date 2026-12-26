@@ -13,13 +13,13 @@ For widgets and the camera scanner, use
 
 ```yaml
 dependencies:
-  quail: ^0.1.0-dev.2
+  quail: ^1.0.0
 ```
 
 The core is compiled from source when your app is built, so the machine
 that builds needs the C++ compiler Flutter already asks for on that
 platform (Xcode, the Android NDK, Visual Studio or clang). There is nothing
-else to install. This is a preview: the API may still change.
+else to install.
 
 ## Draw
 
@@ -81,7 +81,8 @@ hooks:
 |---|---|
 | Android, iOS, macOS | Built and tested |
 | Web | Tested in Chrome, as JavaScript and WebAssembly. Needs [quail_web](https://pub.dev/packages/quail_web) in Flutter apps |
-| Windows, Linux | The build supports them, but nobody has tested them yet |
+| Linux | Built and tested on arm64 Ubuntu 24.04 with clang 18: native, Dart and Flutter tests and a release app |
+| Windows | The build supports it, but nobody has tested it yet |
 
 ## Learn more
 

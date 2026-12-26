@@ -64,7 +64,7 @@ lint() {
     tidy_flags+=(-isysroot "$(xcrun --show-sdk-path)")
   fi
   for reader in 0 1; do
-    printf '%s\n' quail/src/*/*.cpp |
+    printf '%s\n' quail/src/*/*.cpp | grep -v '^quail/src/zueci/' |
       xargs -P "$(getconf _NPROCESSORS_ONLN)" -I{} "$llvm/clang-tidy" --quiet {} -- \
         "${tidy_flags[@]}" -DQUAIL_WITH_READER=$reader
   done

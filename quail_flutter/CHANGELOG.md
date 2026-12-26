@@ -1,5 +1,23 @@
 # Changelog
 
+## 1.0.0
+
+- First stable version. The public API holds until 2.0 (ADR 0032).
+- Breaking:
+  - `QrBackground` is `QuailBackground`; `QuailBrushes.layers` and `of` are
+    `fills` and `fillOf`.
+  - `PermissionDenied` and `NoCamera` are `CameraPermissionDenied` and
+    `CameraMissing`.
+  - `ScannerController.state`, `frame` and `hints` are `ValueListenable`s.
+  - `QrBrush` and `ScannerOverlay` are abstract classes.
+  - Moved out of the public API: `moduleDelay`, `moduleProgress`,
+    `moduleLook`, `buildLayerPath`, `windowCrop`, `sceneModulePixels` and
+    `backgroundBuildBytes`. The scannability checks are the
+    `QrEffectScannability` extension on `QrModuleEffect`.
+- `QuailCode` needs no `Directionality` above it, and prints an encoding
+  failure once in debug builds when it has no `errorBuilder`.
+- The web build no longer imports `dart:isolate`, so pub.dev lists the web.
+
 ## 0.1.0-dev.2
 
 - Logos look part of the code (ADR 0031). `QuailLogo` measures where its

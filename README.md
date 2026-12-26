@@ -7,14 +7,13 @@ C++20 core. C++ computes, Flutter paints: the same payload and style give the
 same bytes on Android, iOS, macOS, Windows, Linux and the web.
 
 The bird above is a working code: quail drew it, and it opens the package
-page. The current version is a preview, 0.1.0-dev.2, and the public API may
-still change.
+page. Version 1.0 keeps its public API stable until 2.0 (ADR 0032).
 
 ```yaml
 dependencies:
-  quail_flutter: ^0.1.0-dev.2
-  quail_camera: ^0.1.0-dev.2 # to scan with the camera
-  quail_web: ^0.1.0-dev.2 # for web apps
+  quail_flutter: ^1.0.0
+  quail_camera: ^1.0.0 # to scan with the camera
+  quail_web: ^1.0.0 # for web apps
 ```
 
 ## What it does
@@ -150,7 +149,8 @@ The web build needs Emscripten 7. `quail_web/assets/quail.js` and
 tool/build_wasm.sh
 ```
 
-Windows and Linux builds are not verified: everything here runs on macOS.
+Linux is tested in Docker (arm64 Ubuntu 24.04, clang 18). Windows builds
+are not verified yet.
 
 The logo, icons and banner are in [brand/](brand) and are built by
 `brand/build.py`. How to release a version:

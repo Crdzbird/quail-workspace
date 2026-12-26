@@ -9,12 +9,11 @@ and scan them, on the C++ core of [quail](https://pub.dev/packages/quail).
 
 ```yaml
 dependencies:
-  quail_flutter: ^0.1.0-dev.2
+  quail_flutter: ^1.0.0
 ```
 
 It exports everything in `quail`, so one import is enough. The core is
-compiled when your app is built; there is no CMake or CocoaPods step. This
-is a preview: the API may still change.
+compiled when your app is built; there is no CMake or CocoaPods step.
 
 ## Draw a code
 

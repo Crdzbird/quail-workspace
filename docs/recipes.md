@@ -127,7 +127,7 @@ QuailCode goldDots(String data) => QuailCode(
       Color(0xFFFB8C00),
       Color(0xFFFFE0B2),
     ]),
-    layers: {
+    fills: {
       LayerRole.finderFrame: _gold,
       LayerRole.finderBall: _gold,
       LayerRole.alignmentFrame: _gold,
