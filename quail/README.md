@@ -48,6 +48,20 @@ palettes and logos placed from the error correction budget. With
 `QrLogo.artwork` the code wraps the visible part of a logo instead of
 leaving a box around it.
 
+## Fix and size
+
+```dart
+final fix = QrStyleFixer(code: code).fix(style);
+print(fix.changes);
+
+const check = QrPrintCheck();
+final mm = check.minimumWidth(geometry.widthModules, distance: 300);
+```
+
+`QrStyleFixer` moves a risky style into the safe envelope with the
+smallest changes it can find and lists them. `QrPrintCheck` says how
+large to print a code so a phone reads it from a given distance.
+
 ## Read
 
 ```dart

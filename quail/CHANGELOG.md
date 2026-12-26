@@ -2,6 +2,9 @@
 
 ## 1.0.0
 
+- `QrStyleFixer` fixes a risky style with the smallest changes it finds,
+  until the analyzer says ok, and lists them (ADR 0033).
+- `QrPrintCheck` and `QrCamera` size prints for a scanning distance.
 - First stable version. The public API holds until 2.0 (ADR 0032).
 - Breaking:
   - `TrackedCode` is an immutable snapshot, and `ScanHintAdvisor.zoom` is

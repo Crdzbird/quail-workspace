@@ -2,6 +2,8 @@
 
 ## 1.0.0
 
+- `fixContrast` and `fixBrushContrast` fix colours to a contrast ratio
+  (ADR 0033).
 - First stable version. The public API holds until 2.0 (ADR 0032).
 - Breaking:
   - `QrBackground` is `QuailBackground`; `QuailBrushes.layers` and `of` are

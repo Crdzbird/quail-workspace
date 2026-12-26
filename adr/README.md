@@ -34,6 +34,7 @@
 | [0030](0030-finder-eye-shapes.md) | Finder eye shapes: squircle, flower, petals, dotted frames and leaf radii | Accepted |
 | [0031](0031-embedded-logos.md) | Logos the code wraps | Accepted |
 | [0032](0032-api-for-1-0.md) | The public API for 1.0 | Accepted |
+| [0033](0033-auto-fix-and-print-check.md) | Fixing risky styles and sizing prints | Accepted |
 
 Measurements recorded so far (M0, release builds, QR-only reader, `-O3`):
 
