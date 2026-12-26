@@ -2,6 +2,8 @@
 
 ## 1.0.0
 
+- Picture codes: `pictureCode` and `QrPicture` draw a picture into the
+  modules as a checked halftone (ADR 0064).
 - Micro QR and rMQR: the reader reads both, and `encodeMicro` and
   `QrMicroCode` write Micro QR (ADR 0063). C ABI: format bits 2 and 4 now
   read instead of returning `QR_ERR_UNSUPPORTED`.

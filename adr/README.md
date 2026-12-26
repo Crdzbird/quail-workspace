@@ -65,6 +65,7 @@
 | [0061](0061-web-component.md) | Web component | Accepted |
 | [0062](0062-print-grading.md) | Print grading | Accepted |
 | [0063](0063-micro-qr-and-rmqr.md) | Micro QR and rMQR | Accepted |
+| [0064](0064-picture-codes.md) | Picture codes | Accepted |
 
 Measurements recorded so far (M0, release builds, QR-only reader, `-O3`):
 

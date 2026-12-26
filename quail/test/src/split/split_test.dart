@@ -41,7 +41,7 @@ void main() {
   });
 
   test('ASCII needs no ECI and plain codes are ignored', () {
-    final codes = splitCodes('A' * 900, ecc: EccLevel.high, maxVersion: 10);
+    final codes = splitCodes('A' * 900, ecc: EccLevel.high);
     expect(codes.length, greaterThan(1));
     final assembler = QrSplitAssembler();
     String? whole;

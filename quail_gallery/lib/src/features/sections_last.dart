@@ -3,6 +3,7 @@ import 'package:quail_flutter/quail_flutter.dart';
 import 'package:quail_gallery/src/features/feature_section.dart';
 import 'package:quail_gallery/src/features/grading_demo.dart';
 import 'package:quail_gallery/src/features/micro_demo.dart';
+import 'package:quail_gallery/src/features/picture_demo.dart';
 
 /// Sections of the last features of the roadmap, 27 on.
 List<Widget> lastSections() => [
@@ -40,5 +41,13 @@ List<Widget> lastSections() => [
         'tiny labels; the reader now reads Micro QR and rectangular rMQR '
         'codes too.',
     microDemo(),
+  ),
+  featureSection(
+    31,
+    'Picture codes',
+    'pictureCode draws a photo or illustration into the modules as a '
+        'halftone, keeping each module centre where scanners look, and '
+        'reads every result back, sharp and blurred, before it is shown.',
+    pictureDemo(),
   ),
 ];
